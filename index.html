@@ -20,9 +20,33 @@
     select, input[type="date"], input[type="number"], input[type="text"] { width: 100%; padding: 12px; margin-top: 6px; border-radius: 8px; border: 2px solid #b0bec5; font-size: 17px; background: #fff; box-sizing: border-box; }
     
     .item-group { background: #f9fbe7; border: 2px dashed #9e9d24; padding: 12px; border-radius: 10px; margin-top: 10px; position: relative; }
+    .item-group.is-fert { background: #e0f2f1; border-color: #26a69a; }
     .btn-add { background: #e8f5e9; color: #2e7d32; border: 1px solid #2e7d32; font-weight: bold; margin-top: 12px; padding: 12px; border-radius: 8px; cursor: pointer; width: 100%; font-size: 16px; }
     .btn-submit { background: #2e7d32; color: #fff; border: none; font-weight: bold; margin-top: 24px; font-size: 18px; padding: 14px; border-radius: 10px; width: 100%; box-shadow: 0 4px 8px rgba(46,125,50,0.3); cursor: pointer; }
     .water-box { background: #e0f2f1; border: 2px solid #26a69a; padding: 12px; border-radius: 10px; margin-bottom: 12px; }
+
+    /* 多選田區觸發框樣式 */
+    .field-trigger-box { width: 100%; padding: 12px; margin-top: 6px; border-radius: 8px; border: 2px solid #2e7d32; background: #f1f8e9; box-sizing: border-box; cursor: pointer; display: flex; justify-content: space-between; align-items: center; min-height: 48px; }
+    .field-tags-wrap { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; }
+    .field-tag { background: #2e7d32; color: #fff; padding: 4px 10px; border-radius: 16px; font-size: 14px; font-weight: bold; }
+    .field-placeholder { color: #666; font-size: 16px; }
+
+    /* 彈窗內田區方塊選項 */
+    .field-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 8px 0; }
+    .field-chip { padding: 14px 10px; border: 2px solid #cfd8dc; border-radius: 10px; text-align: center; font-weight: bold; font-size: 15px; cursor: pointer; background: #fff; color: #37474f; transition: all 0.15s; }
+    .field-chip.selected { background: #e8f5e9; border-color: #2e7d32; color: #1b5e20; box-shadow: 0 2px 6px rgba(46,125,50,0.2); }
+
+    /* 農藥/營養劑切換標籤 */
+    .type-toggle-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 6px; }
+    .type-pill-group { display: flex; gap: 6px; }
+    .type-pill { padding: 5px 12px; border-radius: 16px; border: 1.5px solid #b0bec5; background: #fff; font-size: 13px; font-weight: bold; color: #546e7a; cursor: pointer; }
+    .type-pill.active-pest { background: #ef6c00; border-color: #ef6c00; color: #fff; }
+    .type-pill.active-fert { background: #00897b; border-color: #00897b; color: #fff; }
+    .btn-remove-item { background: none; border: none; color: #c62828; font-size: 16px; font-weight: bold; cursor: pointer; padding: 2px 6px; }
+
+    /* 歷史紀錄再記一次按鈕 */
+    .btn-repeat { background: #e8f5e9; color: #1b5e20; border: 1.5px solid #2e7d32; border-radius: 8px; padding: 6px 12px; font-size: 13px; font-weight: bold; cursor: pointer; white-space: nowrap; }
+    .btn-repeat:active { background: #2e7d32; color: #fff; }
     
     /* 一鍵清空框與挑選按鈕組合樣式 */
     .input-btn-group { display: flex; gap: 6px; align-items: center; margin-top: 6px; width: 100%; }
@@ -78,8 +102,13 @@
     <label>1. 📅 請選擇作業日期：</label>
     <input type="date" id="workDateSelect" />
 
-    <label style="margin-top:12px;">2. 🌱 請選擇田區：</label>
-    <select id="fieldSelect"><option value="">-- 讀取中 --</option></select>
+    <label style="margin-top:12px;">2. 🌱 請選擇田區（可複選）：</label>
+    <div id="fieldTriggerBox" class="field-trigger-box" onclick="openFieldModal()">
+      <div id="selectedFieldTags" class="field-tags-wrap">
+        <span class="field-placeholder">-- 讀取中 --</span>
+      </div>
+      <span style="color:#2e7d32; font-weight:bold; margin-left:8px; white-space:nowrap;">點此挑選 ▾</span>
+    </div>
 
     <label style="margin-top:12px;">3. 🛠️ 請選擇作業種類：</label>
     <select id="actionCategorySelect" onchange="onActionCategoryChange()">
@@ -89,6 +118,7 @@
     <label style="margin-top:12px;">4. 📝 作業內容 / 資材明細：</label>
 
     <div id="materialSection">
+      <!-- 🚰 原本噴藥總水量區塊完全保留不動 -->
       <div id="pesticideWaterBox" class="water-box" style="display:none;">
         <label style="margin-top:0; color:#00695c;">🚰 本次噴藥總水量：</label>
         <div style="display: flex; align-items: center; gap: 6px; margin-top: 6px;">
@@ -101,7 +131,7 @@
       </div>
 
       <div id="itemList"></div>
-      <button type="button" class="btn-add" id="btnAddItemGroup" onclick="addItemGroup()">➕ 增加一種資材/混藥</button>
+      <button type="button" class="btn-add" id="btnAddItemGroup" onclick="addItemGroup()">➕ 增加一種資材 / 混用營養劑</button>
     </div>
 
     <div id="generalTaskSection" style="display:none;">
@@ -120,11 +150,10 @@
     <div id="historyList">⏳ 正在讀取歷史紀錄...</div>
   </div>
 
-<!-- 頁面 3：栽培行事曆 (含顏色圖例 + 篩選選單) -->
+  <!-- 頁面 3：栽培行事曆 -->
   <div id="tabCalendar" class="card" style="display:none;">
     <h4 style="margin-top:0; color:#2e7d32; margin-bottom:8px;">📅 栽培行事曆紀錄</h4>
     
-    <!-- 🎨 顏色分類對照表 -->
     <div style="display: flex; flex-wrap: wrap; gap: 10px; background: #f9f9f9; padding: 10px; border-radius: 8px; margin-bottom: 12px; font-size: 13px; font-weight: bold; border: 1px solid #e0e0e0;">
       <div style="display: flex; align-items: center; gap: 4px;">
         <span style="width: 12px; height: 12px; background-color: #e53935; border-radius: 50%; display: inline-block;"></span> 噴藥 / 防治
@@ -140,7 +169,6 @@
       </div>
     </div>
 
-    <!-- 🔍 行事曆篩選條件列 -->
     <div style="display: flex; gap: 8px; margin-bottom: 14px;">
       <select id="calFilterField" onchange="filterCalendarEvents()" style="flex: 1; margin-top: 0; padding: 8px; font-size: 14px; font-weight: bold; border-color: #2e7d32;">
         <option value="ALL">🌱 所有田區</option>
@@ -150,10 +178,36 @@
       </select>
     </div>
 
-    <!-- 日曆區塊 -->
     <div id="calendar"></div>
   </div>
     
+  <!-- 🌟 新增：多選田區彈窗 -->
+  <div id="fieldModal" class="modal-overlay">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="modal-title">🌱 挑選作業田區（可複選）</div>
+        <button type="button" class="btn-modal-close" onclick="closeFieldModal()">✕</button>
+      </div>
+      <div class="modal-search-box">
+        <div class="clearable-container">
+          <input type="text" id="fieldSearchInput" placeholder="🔍 搜尋田區名稱..." class="clearable-input" oninput="renderFieldChips(this.value)" />
+          <button type="button" class="btn-clear" onclick="clearFieldSearch()">✕</button>
+        </div>
+        <div style="display: flex; gap: 8px; margin-top: 8px;">
+          <button type="button" onclick="selectAllFields()" style="flex: 1; padding: 8px; background: #e8f5e9; color: #2e7d32; border: 1px solid #2e7d32; border-radius: 6px; font-weight: bold; cursor: pointer;">✅ 全選</button>
+          <button type="button" onclick="clearAllFields()" style="flex: 1; padding: 8px; background: #ffebee; color: #c62828; border: 1px solid #ef9a9a; border-radius: 6px; font-weight: bold; cursor: pointer;">🗑️ 清除重選</button>
+        </div>
+      </div>
+      <div class="modal-list-container">
+        <div id="fieldChipGrid" class="field-grid"></div>
+      </div>
+      <button type="button" onclick="closeFieldModal()" style="width: 100%; padding: 14px; background: #2e7d32; color: #fff; border: none; border-radius: 10px; font-size: 17px; font-weight: bold; margin-top: 10px; cursor: pointer;">
+        確定選擇 (<span id="modalSelectedCount">0</span> 區)
+      </button>
+    </div>
+  </div>
+
+  <!-- 資材挑選彈窗 -->
   <div id="materialModal" class="modal-overlay">
     <div class="modal-content">
       <div class="modal-header">
@@ -176,9 +230,12 @@
     const GAS_API_URL = "https://script.google.com/macros/s/AKfycbwq1GZ2BN6j1GlTeXzjtraD0-HKsBwPwZrdF5_tqeavGY8ekDl_vLy_QMdjS_go6pItqw/exec";
 
     let currentUserId = "", currentUserName = "", actionData = {}, materialData = {};
+    let farmerFieldsList = [];     // 該農友擁有的所有田區
+    let selectedFields = [];       // 目前勾選的田區陣列
+    let historyRecordsCache = [];  // 暫存歷史紀錄供「再記一次」使用
     let itemGroupCount = 0;
     let activeTargetInputId = "";
-    let calendarObj = null; // FullCalendar 實例
+    let calendarObj = null;
 
     window.onload = function() {
       const today = new Date().toISOString().split('T')[0];
@@ -218,17 +275,14 @@
             bindModal.style.display = 'flex';
           }
           
-          const fieldSelect = document.getElementById('fieldSelect');
-          fieldSelect.innerHTML = '';
+          // 初始化多選田區清單（預設自動選中第一個田區）
           if (data.farmer && data.farmer.fields && data.farmer.fields.length > 0) {
-            data.farmer.fields.forEach(f => {
-              let opt = document.createElement('option');
-              opt.value = f; opt.innerHTML = f;
-              fieldSelect.appendChild(opt);
-            });
+            farmerFieldsList = data.farmer.fields;
           } else {
-            fieldSelect.innerHTML = '<option value="通用田區">通用田區</option>';
+            farmerFieldsList = ['通用田區'];
           }
+          selectedFields = [farmerFieldsList[0]];
+          renderSelectedFieldTags();
 
           actionData = data.actions || {};
           const actionSelect = document.getElementById('actionCategorySelect');
@@ -242,6 +296,71 @@
           materialData = data.pesticides || {};
           onActionCategoryChange();
         });
+    }
+
+    // =========================================================
+    // 🌱 多選田區彈窗控制邏輯
+    // =========================================================
+    function openFieldModal() {
+      document.getElementById('fieldSearchInput').value = '';
+      renderFieldChips('');
+      document.getElementById('fieldModal').classList.add('open');
+    }
+
+    function closeFieldModal() {
+      document.getElementById('fieldModal').classList.remove('open');
+      renderSelectedFieldTags();
+    }
+
+    function clearFieldSearch() {
+      const el = document.getElementById('fieldSearchInput');
+      el.value = '';
+      renderFieldChips('');
+      el.focus();
+    }
+
+    function renderFieldChips(keyword) {
+      const grid = document.getElementById('fieldChipGrid');
+      const cleanKey = (keyword || '').trim().toLowerCase();
+      grid.innerHTML = '';
+
+      farmerFieldsList.forEach(fieldName => {
+        if (cleanKey && !fieldName.toLowerCase().includes(cleanKey)) return;
+        const isSel = selectedFields.includes(fieldName);
+        const chip = document.createElement('div');
+        chip.className = `field-chip ${isSel ? 'selected' : ''}`;
+        chip.innerHTML = `${isSel ? '✓ ' : ''}${fieldName}`;
+        chip.onclick = function() {
+          if (selectedFields.includes(fieldName)) {
+            selectedFields = selectedFields.filter(f => f !== fieldName);
+          } else {
+            selectedFields.push(fieldName);
+          }
+          renderFieldChips(document.getElementById('fieldSearchInput').value);
+        };
+        grid.appendChild(chip);
+      });
+
+      document.getElementById('modalSelectedCount').innerText = selectedFields.length;
+    }
+
+    function selectAllFields() {
+      selectedFields = [...farmerFieldsList];
+      renderFieldChips(document.getElementById('fieldSearchInput').value);
+    }
+
+    function clearAllFields() {
+      selectedFields = [];
+      renderFieldChips(document.getElementById('fieldSearchInput').value);
+    }
+
+    function renderSelectedFieldTags() {
+      const wrap = document.getElementById('selectedFieldTags');
+      if (selectedFields.length === 0) {
+        wrap.innerHTML = '<span class="field-placeholder">⚠️ 請點此至少選擇 1 個田區</span>';
+        return;
+      }
+      wrap.innerHTML = selectedFields.map(f => `<span class="field-tag">${f}</span>`).join('');
     }
 
     function submitBinding() {
@@ -306,7 +425,10 @@
       }
     }
 
-    function addItemGroup(forcedCategory) {
+    // =========================================================
+    // 🧪 資材品項卡（支援單張切換「農藥 / 營養劑」自由混用）
+    // =========================================================
+    function addItemGroup(forcedCategory, presetName = '', presetNum = '', presetUnit = '包') {
       const itemList = document.getElementById('itemList');
       const selectedCat = document.getElementById('actionCategorySelect').value;
       
@@ -318,55 +440,93 @@
       }
 
       const index = itemGroupCount++;
-      const inputId = `itemName_${index}`;
-      const fertilizerNumId = `fertilizerNum_${index}`;
-
       const newGroup = document.createElement('div');
       newGroup.className = 'item-group';
-      newGroup.setAttribute('data-cat', defaultCat);
+      newGroup.id = `itemGroup_${index}`;
+      itemList.appendChild(newGroup);
 
-      if (defaultCat === '農藥') {
-        newGroup.innerHTML = `
-          <label style="margin-top:0; font-size:14px; color:#1b5e20;">🧪 農藥 / 防治資材品項 ${itemList.children.length + 1}：</label>
+      renderItemGroupInner(newGroup, index, defaultCat, presetName, presetNum, presetUnit);
+    }
+
+    function switchItemGroupCat(groupId, index, newCat) {
+      const groupEl = document.getElementById(groupId);
+      if (!groupEl) return;
+      renderItemGroupInner(groupEl, index, newCat, '', '', '包');
+    }
+
+    function renderItemGroupInner(groupEl, index, cat, presetName, presetNum, presetUnit) {
+      const inputId = `itemName_${index}`;
+      const fertilizerNumId = `fertilizerNum_${index}`;
+      const isPest = (cat === '農藥');
+      const isSprayMode = (document.getElementById('pesticideWaterBox').style.display !== 'none');
+
+      groupEl.setAttribute('data-cat', cat);
+      if (isPest) groupEl.classList.remove('is-fert');
+      else groupEl.classList.add('is-fert');
+
+      const toggleBarHtml = `
+        <div class="type-toggle-bar">
+          <div class="type-pill-group">
+            <button type="button" class="type-pill ${isPest ? 'active-pest' : ''}" onclick="switchItemGroupCat('${groupEl.id}', ${index}, '農藥')">🧪 農藥</button>
+            <button type="button" class="type-pill ${!isPest ? 'active-fert' : ''}" onclick="switchItemGroupCat('${groupEl.id}', ${index}, '肥料')">🌾 營養劑/肥料</button>
+          </div>
+          <button type="button" class="btn-remove-item" onclick="removeItemGroup('${groupEl.id}')">✕ 移除</button>
+        </div>
+      `;
+
+      if (isPest) {
+        groupEl.innerHTML = `
+          ${toggleBarHtml}
+          <label style="margin-top:0; font-size:14px; color:#e65100;">🧪 農藥 / 防治資材品項：</label>
           <div class="input-btn-group">
             <div class="clearable-container">
-              <input type="text" id="${inputId}" class="item-name clearable-input" placeholder="輸入關鍵字或點右側挑選" />
+              <input type="text" id="${inputId}" class="item-name clearable-input" value="${presetName}" placeholder="輸入關鍵字或點右側挑選" />
               <button type="button" class="btn-clear" onclick="clearInput('${inputId}')">✕</button>
             </div>
             <button type="button" class="btn-pick-list" onclick="openMaterialModal('${inputId}', '農藥')">📋 挑選資材</button>
           </div>
         `;
       } else {
-        newGroup.innerHTML = `
-          <label style="margin-top:0; font-size:14px; color:#1b5e20;">🌾 肥料 / 營養劑品項 ${itemList.children.length + 1}：</label>
+        groupEl.innerHTML = `
+          ${toggleBarHtml}
+          <label style="margin-top:0; font-size:14px; color:#00695c;">🌾 肥料 / 營養劑品項：</label>
           <div class="input-btn-group">
             <div class="clearable-container">
-              <input type="text" id="${inputId}" class="item-name clearable-input" placeholder="輸入關鍵字或點右側挑選" />
+              <input type="text" id="${inputId}" class="item-name clearable-input" value="${presetName}" placeholder="輸入關鍵字或點右側挑選" />
               <button type="button" class="btn-clear" onclick="clearInput('${inputId}')">✕</button>
             </div>
             <button type="button" class="btn-pick-list" onclick="openMaterialModal('${inputId}', '肥料')">📋 挑選資材</button>
           </div>
 
           <div style="margin-top:8px;">
-            <label style="margin-top:0; font-size:14px; color:#1b5e20;">📦 本次肥料用量：</label>
+            <label style="margin-top:0; font-size:14px; color:#00695c;">📦 用量${isSprayMode ? ' (混藥可選填)' : ''}：</label>
             <div style="display: flex; gap: 8px;">
               <div class="clearable-container" style="flex: 2; margin-top:6px;">
-                <input type="number" id="${fertilizerNumId}" class="fertilizer-num clearable-input" placeholder="數量 (如: 2)" />
+                <input type="number" id="${fertilizerNumId}" class="fertilizer-num clearable-input" value="${presetNum}" placeholder="數量 (如: 2)" />
                 <button type="button" class="btn-clear" onclick="clearInput('${fertilizerNumId}')">✕</button>
               </div>
               <select class="fertilizer-unit" style="flex: 1; margin-top: 6px;">
-                <option value="包">包</option>
-                <option value="公斤">公斤</option>
-                <option value="瓶">瓶</option>
-                <option value="罐">罐</option>
-                <option value="公升">公升</option>
+                <option value="包" ${presetUnit === '包' ? 'selected' : ''}>包</option>
+                <option value="公斤" ${presetUnit === '公斤' ? 'selected' : ''}>公斤</option>
+                <option value="瓶" ${presetUnit === '瓶' ? 'selected' : ''}>瓶</option>
+                <option value="罐" ${presetUnit === '罐' ? 'selected' : ''}>罐</option>
+                <option value="公升" ${presetUnit === '公升' ? 'selected' : ''}>公升</option>
+                <option value="毫升" ${presetUnit === '毫升' ? 'selected' : ''}>毫升</option>
               </select>
             </div>
           </div>
         `;
       }
+    }
 
-      itemList.appendChild(newGroup);
+    function removeItemGroup(groupId) {
+      const itemList = document.getElementById('itemList');
+      if (itemList.children.length <= 1) {
+        alert('至少需保留一項資材喔！');
+        return;
+      }
+      const el = document.getElementById(groupId);
+      if (el) el.remove();
     }
 
     function clearInput(targetInputId) {
@@ -452,7 +612,7 @@
       } else if (tab === 'calendar') {
         document.getElementById('tabCalendar').style.display = 'block';
         document.getElementById('btnTabCalendar').classList.add('active');
-        loadMyCalendar(); // 載入日曆資料
+        loadMyCalendar();
       }
     }
 
@@ -462,38 +622,112 @@
       fetch(`${GAS_API_URL}?action=getMyHistory&userId=${currentUserId}`)
         .then(res => res.json())
         .then(records => {
-          if (!records || records.length === 0) { listDiv.innerHTML = '<p style="text-align:center;">尚無紀錄</p>'; return; }
+          historyRecordsCache = records || [];
+          if (historyRecordsCache.length === 0) {
+            listDiv.innerHTML = '<p style="text-align:center;">尚無紀錄</p>';
+            return;
+          }
           let html = '';
-          records.forEach(r => {
+          historyRecordsCache.forEach((r, idx) => {
             let badge = r.status === '已登錄履歷' ? '<b style="color:green;">✅ 已登產銷履歷</b>' : '<b style="color:orange;">⏳ 審核中</b>';
-            html += `<div style="border-bottom:1px solid #eee; padding:8px 0;">
-              <div style="font-size:12px; color:#777;">📅 ${r.workDate} 【${r.field}】</div>
-              <div style="font-size:15px; font-weight:bold;">${r.action}：${r.detail}</div>
-              <div style="font-size:12px;">狀態：${badge}</div>
+            html += `<div style="border-bottom:1px solid #eee; padding:10px 0; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <div style="flex:1;">
+                <div style="font-size:12px; color:#777;">📅 ${r.workDate} 【${r.field}】</div>
+                <div style="font-size:15px; font-weight:bold; margin:2px 0;">${r.action}：${r.detail}</div>
+                <div style="font-size:12px;">狀態：${badge}</div>
+              </div>
+              <button type="button" class="btn-repeat" onclick="repeatRecord(${idx})">🔁 再記一次</button>
             </div>`;
           });
           listDiv.innerHTML = html;
         });
     }
 
- let rawCalendarRecords = []; // 儲存原始紀錄資料
+    // =========================================================
+    // 🔁 歷史紀錄一鍵帶入（日期自動維持今天）
+    // =========================================================
+    function repeatRecord(idx) {
+      const r = historyRecordsCache[idx];
+      if (!r) return;
 
-    /* 📅 載入與初始化行事曆 */
+      // 1. 切回填報頁籤並捲到最上方，日期維持今天（防呆）
+      switchTab('input');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('workDateSelect').value = today;
+
+      // 2. 帶入田區
+      if (r.field) {
+        selectedFields = r.field.split(/[,、]/).map(f => f.trim()).filter(f => f !== '');
+        renderSelectedFieldTags();
+      }
+
+      // 3. 帶入作業種類
+      const actionSelect = document.getElementById('actionCategorySelect');
+      let matchedAction = Array.from(actionSelect.options).find(opt => opt.value === r.action);
+      if (matchedAction) {
+        actionSelect.value = r.action;
+      }
+      onActionCategoryChange();
+
+      // 4. 解析並帶入明細
+      const currentAction = actionSelect.value;
+      const detail = r.detail || '';
+
+      if (actionData[currentAction] === 'MATERIAL_MENU') {
+        // 抓出 [總水量: XXX公升]
+        const waterMatch = detail.match(/\[總水量:\s*([\d.]+)\s*公升\]/);
+        if (waterMatch) {
+          document.getElementById('commonWaterAmount').value = waterMatch[1];
+        }
+
+        // 移除總水量標籤後，拆解各項資材
+        const cleanDetail = detail.replace(/\[總水量:[^\]]+\]/g, '').trim();
+        const itemParts = cleanDetail.split(' ; ').map(s => s.trim()).filter(s => s !== '');
+
+        const isFertAction = currentAction.includes("施肥") || currentAction.includes("肥料") || currentAction.includes("土壤");
+        const itemList = document.getElementById('itemList');
+        itemList.innerHTML = '';
+
+        if (itemParts.length > 0) {
+          itemParts.forEach(part => {
+            const amtMatch = part.match(/\[用量:\s*([\d.]+)\s*([^\]]+)\]/);
+            const itemName = part.replace(/\[用量:[^\]]+\]/g, '').trim();
+            const cat = (isFertAction || amtMatch) ? '肥料' : '農藥';
+            const num = amtMatch ? amtMatch[1] : '';
+            const unit = amtMatch ? amtMatch[2].trim() : '包';
+            addItemGroup(cat, itemName, num, unit);
+          });
+        } else {
+          addItemGroup(isFertAction ? '肥料' : '農藥');
+        }
+      } else {
+        // 一般農事：解析「項目 [備註]」
+        const amtMatch = detail.match(/^(.*?)\s*\[([^\]]+)\]$/);
+        const taskName = amtMatch ? amtMatch[1].trim() : detail.trim();
+        const amount = amtMatch ? amtMatch[2].trim() : '';
+        const taskSelect = document.getElementById('generalTaskSelect');
+        if (Array.from(taskSelect.options).some(opt => opt.value === taskName)) {
+          taskSelect.value = taskName;
+        }
+        document.getElementById('generalTaskAmount').value = amount;
+      }
+
+      alert(`✅ 已帶入「${r.field} - ${r.action}」的配方！\n日期已自動設為今天 (${today})，確認無誤即可送出。`);
+    }
+
+    let rawCalendarRecords = [];
+
     function loadMyCalendar() {
       fetch(`${GAS_API_URL}?action=getMyHistory&userId=${currentUserId}`)
         .then(res => res.json())
         .then(records => {
           rawCalendarRecords = records || [];
-
-          // 1. 動態建立「田區」與「作業」篩選下拉選單的選項
           setupCalendarFilterOptions(rawCalendarRecords);
-
-          // 2. 渲染日曆
           renderCalendar(rawCalendarRecords);
         });
     }
 
-    // 設定篩選選單內容
     function setupCalendarFilterOptions(records) {
       const fieldSelect = document.getElementById('calFilterField');
       const actionSelect = document.getElementById('calFilterAction');
@@ -513,7 +747,6 @@
       actions.forEach(a => actionSelect.innerHTML += `<option value="${a}">${a}</option>`);
     }
 
-    // 觸發篩選過濾
     function filterCalendarEvents() {
       const selectedField = document.getElementById('calFilterField').value;
       const selectedAction = document.getElementById('calFilterAction').value;
@@ -527,13 +760,12 @@
       renderCalendar(filtered);
     }
 
-    // 真正的日曆渲染邏輯
     function renderCalendar(records) {
       const events = records.map(r => {
-        let bgColor = '#2e7d32'; // 預設綠色
-        if (r.action.includes('病蟲害') || r.action.includes('噴藥')) bgColor = '#e53935'; // 紅色
-        else if (r.action.includes('施肥')) bgColor = '#f57c00'; // 橘色
-        else if (r.action.includes('採收')) bgColor = '#8e24aa'; // 紫色
+        let bgColor = '#2e7d32';
+        if (r.action.includes('病蟲害') || r.action.includes('噴藥')) bgColor = '#e53935';
+        else if (r.action.includes('施肥')) bgColor = '#f57c00';
+        else if (r.action.includes('採收')) bgColor = '#8e24aa';
 
         return {
           title: `${r.field} - ${r.action}`,
@@ -550,7 +782,7 @@
 
       const calendarEl = document.getElementById('calendar');
       if (calendarObj) {
-        calendarObj.destroy(); // 避免重複建立
+        calendarObj.destroy();
       }
 
       calendarObj = new FullCalendar.Calendar(calendarEl, {
@@ -572,54 +804,97 @@
       calendarObj.render();
     }
 
+    // 協助找出對應的「施肥」或「噴藥」作業種類名稱
+    function findActionNameByType(typeKeywordList, fallbackName) {
+      for (let cat in actionData) {
+        if (actionData[cat] === 'MATERIAL_MENU') {
+          if (typeKeywordList.some(kw => cat.includes(kw))) return cat;
+        }
+      }
+      return fallbackName;
+    }
+
     function submitData() {
       const workDate = document.getElementById('workDateSelect').value;
-      const field = document.getElementById('fieldSelect').value;
       const actionCat = document.getElementById('actionCategorySelect').value;
 
-      if (!workDate || !field) { alert('請選擇作業日期與田區！'); return; }
+      if (!workDate || selectedFields.length === 0) {
+        alert('請選擇作業日期與至少一個田區！');
+        return;
+      }
 
-      let detailString = "";
+      const fieldStr = selectedFields.join(',');
+      let messageLines = [];
+
       if (actionData[actionCat] === 'MATERIAL_MENU') {
         const groups = document.querySelectorAll('.item-group');
-        let items = [];
+        const isSprayMode = (document.getElementById('pesticideWaterBox').style.display !== 'none');
+        const commonWater = document.getElementById('commonWaterAmount').value.trim() || "0";
 
-        if (actionCat.includes("施肥") || actionCat.includes("肥料") || actionCat.includes("土壤")) {
-          groups.forEach(group => {
-            const name = group.querySelector('.item-name').value.trim();
-            if (name) {
-              const num = group.querySelector('.fertilizer-num').value.trim() || "1";
-              const unit = group.querySelector('.fertilizer-unit').value;
-              items.push(`${name} [用量: ${num} ${unit}]`);
+        let pestItems = [];
+        let fertItems = [];
+
+        groups.forEach(group => {
+          const cat = group.getAttribute('data-cat');
+          const name = group.querySelector('.item-name').value.trim();
+          if (!name) return;
+
+          if (cat === '農藥') {
+            pestItems.push(name);
+          } else {
+            const numEl = group.querySelector('.fertilizer-num');
+            const unitEl = group.querySelector('.fertilizer-unit');
+            const num = numEl ? numEl.value.trim() : '';
+            const unit = unitEl ? unitEl.value : '包';
+            if (num) {
+              fertItems.push(`${name} [用量: ${num} ${unit}]`);
+            } else {
+              fertItems.push(name);
             }
-          });
-        } else {
-          const commonWater = document.getElementById('commonWaterAmount').value.trim() || "0";
-          groups.forEach(group => {
-            const name = group.querySelector('.item-name').value.trim();
-            if (name) items.push(name);
-          });
-          if (items.length > 0) {
-            detailString = `${items.join(' ; ')} [總水量: ${commonWater}公升]`;
           }
+        });
+
+        if (pestItems.length === 0 && fertItems.length === 0) {
+          alert('請輸入或挑選資材品項！');
+          return;
         }
 
-        if (items.length === 0) { alert('請輸入或挑選資材品項！'); return; }
-        if (!detailString) detailString = items.join(' ; ');
+        // 1. 農藥類別行
+        if (pestItems.length > 0) {
+          const pestActionName = (actionCat.includes("施肥") || actionCat.includes("肥料") || actionCat.includes("土壤"))
+            ? findActionNameByType(['病蟲害', '噴藥', '防治'], '病蟲害防治')
+            : actionCat;
+          const pestDetail = isSprayMode
+            ? `${pestItems.join(' ; ')} [總水量: ${commonWater}公升]`
+            : pestItems.join(' ; ');
+          messageLines.push(`${currentUserName} | ${workDate} | ${fieldStr} | ${pestActionName} | ${pestDetail}`);
+        }
+
+        // 2. 營養劑/肥料類別行
+        if (fertItems.length > 0) {
+          const fertActionName = (actionCat.includes("施肥") || actionCat.includes("肥料") || actionCat.includes("土壤"))
+            ? actionCat
+            : findActionNameByType(['施肥', '肥料', '營養'], '施肥管理');
+          const fertDetail = (isSprayMode && commonWater !== "0")
+            ? `${fertItems.join(' ; ')} [總水量: ${commonWater}公升]`
+            : fertItems.join(' ; ');
+          messageLines.push(`${currentUserName} | ${workDate} | ${fieldStr} | ${fertActionName} | ${fertDetail}`);
+        }
 
       } else {
         const taskName = document.getElementById('generalTaskSelect').value;
         const amount = document.getElementById('generalTaskAmount').value.trim();
-        detailString = amount ? `${taskName} [${amount}]` : taskName;
+        const detailString = amount ? `${taskName} [${amount}]` : taskName;
+        messageLines.push(`${currentUserName} | ${workDate} | ${fieldStr} | ${actionCat} | ${detailString}`);
       }
 
       const btnSubmit = document.getElementById('btnSubmit');
       btnSubmit.disabled = true;
       btnSubmit.innerHTML = '⚡ 正在送出...';
 
-      const recordText = `${currentUserName} | ${workDate} | ${field} | ${actionCat} | ${detailString}`;
+      const finalRecordText = messageLines.join('\n');
       
-      liff.sendMessages([{ type: 'text', text: recordText }]).then(() => { 
+      liff.sendMessages([{ type: 'text', text: finalRecordText }]).then(() => { 
         liff.closeWindow(); 
       }).catch(err => {
         alert('紀錄送出失敗，請重試！');
