@@ -118,7 +118,6 @@
     <label style="margin-top:12px;">4. 📝 作業內容 / 資材明細：</label>
 
     <div id="materialSection">
-      <!-- 🚰 原本噴藥總水量區塊完全保留不動 -->
       <div id="pesticideWaterBox" class="water-box" style="display:none;">
         <label style="margin-top:0; color:#00695c;">🚰 本次噴藥總水量：</label>
         <div style="display: flex; align-items: center; gap: 6px; margin-top: 6px;">
@@ -181,7 +180,7 @@
     <div id="calendar"></div>
   </div>
     
-  <!-- 🌟 新增：多選田區彈窗 -->
+  <!-- 多選田區彈窗 -->
   <div id="fieldModal" class="modal-overlay">
     <div class="modal-content">
       <div class="modal-header">
@@ -230,9 +229,9 @@
     const GAS_API_URL = "https://script.google.com/macros/s/AKfycbwq1GZ2BN6j1GlTeXzjtraD0-HKsBwPwZrdF5_tqeavGY8ekDl_vLy_QMdjS_go6pItqw/exec";
 
     let currentUserId = "", currentUserName = "", actionData = {}, materialData = {};
-    let farmerFieldsList = [];     // 該農友擁有的所有田區
-    let selectedFields = [];       // 目前勾選的田區陣列
-    let historyRecordsCache = [];  // 暫存歷史紀錄供「再記一次」使用
+    let farmerFieldsList = [];
+    let selectedFields = [];
+    let historyRecordsCache = [];
     let itemGroupCount = 0;
     let activeTargetInputId = "";
     let calendarObj = null;
@@ -275,7 +274,6 @@
             bindModal.style.display = 'flex';
           }
           
-          // 初始化多選田區清單（預設自動選中第一個田區）
           if (data.farmer && data.farmer.fields && data.farmer.fields.length > 0) {
             farmerFieldsList = data.farmer.fields;
           } else {
@@ -298,9 +296,6 @@
         });
     }
 
-    // =========================================================
-    // 🌱 多選田區彈窗控制邏輯
-    // =========================================================
     function openFieldModal() {
       document.getElementById('fieldSearchInput').value = '';
       renderFieldChips('');
@@ -425,9 +420,6 @@
       }
     }
 
-    // =========================================================
-    // 🧪 資材品項卡（支援單張切換「農藥 / 營養劑」自由混用）
-    // =========================================================
     function addItemGroup(forcedCategory, presetName = '', presetNum = '', presetUnit = '包') {
       const itemList = document.getElementById('itemList');
       const selectedCat = document.getElementById('actionCategorySelect').value;
@@ -592,7 +584,6 @@
       closeMaterialModal();
     }
 
-    /* 切換頁籤邏輯 */
     function switchTab(tab) {
       document.getElementById('tabInput').style.display = 'none';
       document.getElementById('tabHistory').style.display = 'none';
@@ -643,26 +634,20 @@
         });
     }
 
-    // =========================================================
-    // 🔁 歷史紀錄一鍵帶入（日期自動維持今天）
-    // =========================================================
     function repeatRecord(idx) {
       const r = historyRecordsCache[idx];
       if (!r) return;
 
-      // 1. 切回填報頁籤並捲到最上方，日期維持今天（防呆）
       switchTab('input');
       window.scrollTo({ top: 0, behavior: 'smooth' });
       const today = new Date().toISOString().split('T')[0];
       document.getElementById('workDateSelect').value = today;
 
-      // 2. 帶入田區
       if (r.field) {
         selectedFields = r.field.split(/[,、]/).map(f => f.trim()).filter(f => f !== '');
         renderSelectedFieldTags();
       }
 
-      // 3. 帶入作業種類
       const actionSelect = document.getElementById('actionCategorySelect');
       let matchedAction = Array.from(actionSelect.options).find(opt => opt.value === r.action);
       if (matchedAction) {
@@ -670,18 +655,15 @@
       }
       onActionCategoryChange();
 
-      // 4. 解析並帶入明細
       const currentAction = actionSelect.value;
       const detail = r.detail || '';
 
       if (actionData[currentAction] === 'MATERIAL_MENU') {
-        // 抓出 [總水量: XXX公升]
         const waterMatch = detail.match(/\[總水量:\s*([\d.]+)\s*公升\]/);
         if (waterMatch) {
           document.getElementById('commonWaterAmount').value = waterMatch[1];
         }
 
-        // 移除總水量標籤後，拆解各項資材
         const cleanDetail = detail.replace(/\[總水量:[^\]]+\]/g, '').trim();
         const itemParts = cleanDetail.split(' ; ').map(s => s.trim()).filter(s => s !== '');
 
@@ -702,7 +684,6 @@
           addItemGroup(isFertAction ? '肥料' : '農藥');
         }
       } else {
-        // 一般農事：解析「項目 [備註]」
         const amtMatch = detail.match(/^(.*?)\s*\[([^\]]+)\]$/);
         const taskName = amtMatch ? amtMatch[1].trim() : detail.trim();
         const amount = amtMatch ? amtMatch[2].trim() : '';
@@ -804,7 +785,6 @@
       calendarObj.render();
     }
 
-    // 協助找出對應的「施肥」或「噴藥」作業種類名稱
     function findActionNameByType(typeKeywordList, fallbackName) {
       for (let cat in actionData) {
         if (actionData[cat] === 'MATERIAL_MENU') {
@@ -859,7 +839,6 @@
           return;
         }
 
-        // 1. 農藥類別行
         if (pestItems.length > 0) {
           const pestActionName = (actionCat.includes("施肥") || actionCat.includes("肥料") || actionCat.includes("土壤"))
             ? findActionNameByType(['病蟲害', '噴藥', '防治'], '病蟲害防治')
@@ -870,7 +849,6 @@
           messageLines.push(`${currentUserName} | ${workDate} | ${fieldStr} | ${pestActionName} | ${pestDetail}`);
         }
 
-        // 2. 營養劑/肥料類別行
         if (fertItems.length > 0) {
           const fertActionName = (actionCat.includes("施肥") || actionCat.includes("肥料") || actionCat.includes("土壤"))
             ? actionCat
@@ -890,13 +868,29 @@
 
       const btnSubmit = document.getElementById('btnSubmit');
       btnSubmit.disabled = true;
-      btnSubmit.innerHTML = '⚡ 正在送出...';
+      btnSubmit.innerHTML = '⏳ 資料寫入中...';
 
-      const finalRecordText = messageLines.join('\n');
-      
-      liff.sendMessages([{ type: 'text', text: finalRecordText }]).then(() => { 
-        liff.closeWindow(); 
-      }).catch(err => {
+      fetch(GAS_API_URL, {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'addTapRecord',
+          lineUserId: currentUserId,
+          lines: messageLines
+        })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.status === 'success' && data.receiptId) {
+          liff.sendMessages([{ type: 'text', text: `🌿 產銷履歷回執 #${data.receiptId}` }])
+            .catch(err => console.log('回執發送失敗:', err))
+            .finally(() => {
+              liff.closeWindow();
+            });
+        } else {
+          throw new Error(data.message || '寫入失敗');
+        }
+      })
+      .catch(err => {
         alert('紀錄送出失敗，請重試！');
         btnSubmit.disabled = false;
         btnSubmit.innerHTML = '🚀 點擊送出栽培紀錄';
