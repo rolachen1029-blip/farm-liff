@@ -103,7 +103,6 @@
 
     .btn-dir-verify { background: #2e7d32; color: #fff; border: none; border-radius: 8px; padding: 8px 14px; font-weight: bold; font-size: 14px; cursor: pointer; }
     .btn-dir-settle { background: #4a148c; color: #fff; border: none; border-radius: 8px; padding: 8px 14px; font-weight: bold; font-size: 14px; cursor: pointer; width: 100%; margin-top: 8px; }
-    .btn-dir-save { background: #1565c0; color: #fff; border: none; border-radius: 8px; padding: 10px; font-weight: bold; font-size: 15px; cursor: pointer; width: 100%; margin-top: 8px; }
   </style>
 </head>
 <body>
@@ -350,11 +349,29 @@
     </div>
 
     <div id="dirView4" style="display:none;">
-      <p style="font-size:13px; color:#666; margin-top:0;">修改單價或期別備註後按儲存，農友手機與 Google 試算表會立即同步更新（全部品項統一以「斤」計價）：</p>
+      <!-- 品項快速分類按鈕 + 關鍵字搜尋 -->
+      <div id="dirPriceCatTabs" style="display:flex; gap:6px; overflow-x:auto; padding-bottom:6px; margin-bottom:8px;"></div>
+      <div style="margin-bottom:10px;">
+        <input type="text" id="dirPriceSearchInput" placeholder="🔍 搜尋品種（例：玉女、珍珠、11號）..." oninput="renderDirectorPriceEditor()" style="margin-top:0; padding:8px 12px; font-size:15px;">
+      </div>
+
+      <!-- 隨目前所選分類連動的批次換期面板 -->
+      <div style="background:#f3e5f5; border:1.5px solid #ce93d8; border-radius:10px; padding:10px 12px; margin-bottom:12px;">
+        <div style="font-size:13px; font-weight:bold; color:#4a148c; margin-bottom:6px;">
+          🗓️ 批次更換期別備註（目前對象：<span id="batchTargetLabel" style="text-decoration:underline;">全部品項</span>）
+        </div>
+        <div style="display:flex; gap:6px;">
+          <input type="text" id="batchPeriodInput" placeholder="輸入新期別（例：115年12月第2期）" style="margin-top:0; padding:8px 10px; font-size:14px; flex:2;">
+          <button type="button" id="btnBatchPeriod" onclick="applyBatchPeriod()" style="background:#6a1b9a; color:#fff; border:none; border-radius:8px; padding:8px 12px; font-weight:bold; font-size:13px; white-space:nowrap; cursor:pointer;">套用至「全部品項」</button>
+        </div>
+      </div>
+
+      <!-- 緊湊表格式單價清單 -->
       <div id="dirPriceEditorList"></div>
 
-      <div style="background:#f3e5f5; border:1.5px dashed #8e24aa; border-radius:10px; padding:12px; margin-top:16px;">
-        <b style="color:#4a148c;">➕ 新增收購品項／品種</b>
+      <!-- 新增收購品項／品種 -->
+      <div style="background:#f8fafc; border:1.5px dashed #94a3b8; border-radius:10px; padding:12px; margin-top:16px;">
+        <b style="color:#334155;">➕ 新增收購品項／品種</b>
         <div class="row-2col">
           <div>
             <label style="margin-top:6px; font-size:14px;">品項：</label>
@@ -416,6 +433,7 @@
     let allMyDeliveries = [];
     let allMyForecasts = [];
     let directorData = { deliveries: [], forecasts: [], prices: [], farmers: [] };
+    let selectedAdminPriceCat = 'ALL';
 
     let forecastCount = 0;
     let deliveryCount = 0;
@@ -995,29 +1013,112 @@
       }).join('');
     }
 
+    // =========================================================
+    // 💰 管理員單價期別：分類按鈕 + 搜尋 + 緊湊清單 + 分類連動批次換期
+    // =========================================================
+    function selectAdminPriceCategory(cat) {
+      selectedAdminPriceCat = cat;
+      renderDirectorPriceEditor();
+    }
+
     function renderDirectorPriceEditor() {
+      const catTabsEl = document.getElementById('dirPriceCatTabs');
+      const cats = ['ALL', ...new Set(directorData.prices.map(p => p.category))];
+
+      catTabsEl.innerHTML = cats.map(c => {
+        const label = c === 'ALL' ? '📋 全部' : c;
+        const isActive = selectedAdminPriceCat === c;
+        const style = isActive
+          ? 'background:#4a148c; color:#fff; border-color:#4a148c;'
+          : 'background:#fff; color:#475569; border-color:#cbd5e1;';
+        return `<button type="button" onclick="selectAdminPriceCategory('${escapeHtml(c)}')" style="${style} border:1.5px solid; border-radius:16px; padding:6px 14px; font-size:13px; font-weight:bold; white-space:nowrap; cursor:pointer;">${escapeHtml(label)}</button>`;
+      }).join('');
+
+      const targetName = selectedAdminPriceCat === 'ALL' ? '全部品項' : selectedAdminPriceCat;
+      document.getElementById('batchTargetLabel').innerText = targetName;
+      document.getElementById('btnBatchPeriod').innerText = `套用至「${targetName}」`;
+
+      const keyword = (document.getElementById('dirPriceSearchInput')?.value || '').trim().toLowerCase();
+      const filteredList = directorData.prices.filter(p => {
+        const matchCat = selectedAdminPriceCat === 'ALL' || p.category === selectedAdminPriceCat;
+        const matchKey = !keyword || p.variety.toLowerCase().includes(keyword) || p.category.toLowerCase().includes(keyword);
+        return matchCat && matchKey;
+      });
+
       const container = document.getElementById('dirPriceEditorList');
-      container.innerHTML = directorData.prices.map(p => {
+      if (filteredList.length === 0) {
+        container.innerHTML = '<p style="text-align:center; color:#777; padding:16px 0;">找不到符合條件的品種</p>';
+        return;
+      }
+
+      container.innerHTML = filteredList.map(p => {
         return `
-          <div class="item-card">
-            <div style="font-weight:bold; color:#1565c0; font-size:16px;">🌾 ${escapeHtml(p.category)}－${escapeHtml(p.variety)}</div>
-            <div class="row-2col">
-              <div>
-                <label style="margin-top:6px; font-size:13px;">單價(元/斤)：</label>
-                <input type="number" id="pPrice_${p.rowIndex}" value="${p.unitPrice}" style="padding:8px; font-size:16px;">
+          <div style="border:1.5px solid #e2e8f0; border-radius:10px; padding:10px 12px; margin-bottom:8px; background:#fff;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <div style="flex:1; min-width:0;">
+                <div style="font-weight:bold; font-size:15px; color:#1e293b;">
+                  <span style="font-size:12px; background:#f1f5f9; color:#475569; padding:2px 6px; border-radius:4px; margin-right:4px;">${escapeHtml(p.category)}</span>${escapeHtml(p.variety)}
+                </div>
               </div>
-              <div>
-                <label style="margin-top:6px; font-size:13px;">計價單位：</label>
-                <input type="text" value="斤" readonly style="padding:8px; font-size:16px; background:#f1f5f9; color:#475569;">
+              <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+                <span style="font-size:13px; color:#64748b;">$</span>
+                <input type="number" id="pPrice_${p.rowIndex}" value="${p.unitPrice}" style="width:72px; margin-top:0; padding:6px 8px; font-size:16px; font-weight:bold; text-align:right;">
+                <span style="font-size:12px; color:#64748b;">/斤</span>
+                <button type="button" data-row="${p.rowIndex}" data-var="${escapeHtml(p.variety)}" onclick="updateExistingPrice(this)" style="background:#1565c0; color:#fff; border:none; border-radius:6px; padding:7px 10px; font-weight:bold; font-size:13px; cursor:pointer;">儲存</button>
               </div>
             </div>
-            <input type="hidden" id="pWeight_${p.rowIndex}" value="1">
-            <label style="margin-top:6px; font-size:13px;">單價期別備註（防呆）：</label>
-            <input type="text" id="pPeriod_${p.rowIndex}" value="${escapeHtml(p.periodNote)}" style="padding:8px; font-size:15px;">
-            <button type="button" class="btn-dir-save" data-row="${p.rowIndex}" data-var="${escapeHtml(p.variety)}" onclick="updateExistingPrice(this)">💾 儲存「${escapeHtml(p.variety)}」新單價</button>
+            <div style="margin-top:6px; display:flex; align-items:center; gap:6px;">
+              <span style="font-size:12px; color:#64748b; white-space:nowrap;">期別：</span>
+              <input type="text" id="pPeriod_${p.rowIndex}" value="${escapeHtml(p.periodNote)}" style="margin-top:0; padding:4px 8px; font-size:13px; color:#334155; background:#f8fafc;">
+            </div>
           </div>
         `;
       }).join('');
+    }
+
+    function applyBatchPeriod() {
+      const newPeriod = document.getElementById('batchPeriodInput').value.trim();
+      if (!newPeriod) {
+        alert('請先輸入新的單價期別備註！');
+        return;
+      }
+      const targetName = selectedAdminPriceCat === 'ALL' ? '全部品項' : selectedAdminPriceCat;
+      if (!confirm(`確定要將「${targetName}」的單價期別全部更新為「${newPeriod}」嗎？`)) return;
+
+      const idToken = getValidIdToken();
+      if (!idToken) return;
+
+      const btn = document.getElementById('btnBatchPeriod');
+      btn.disabled = true;
+      btn.innerText = '⏳ 套用中...';
+
+      fetch(GAS_API_URL, {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'batchUpdatePeriod',
+          idToken: idToken,
+          targetCategory: selectedAdminPriceCat,
+          periodNote: newPeriod
+        })
+      })
+      .then(res => res.json())
+      .then(data => {
+        btn.disabled = false;
+        btn.innerText = `套用至「${targetName}」`;
+        if (handleAuthError(data)) return;
+        if (data.status === 'success') {
+          alert(`✅ 已將「${targetName}」（共 ${data.updatedCount} 個品種）期別更新為「${newPeriod}」，並寫入單價歷史紀錄！`);
+          document.getElementById('batchPeriodInput').value = '';
+          loadInitData();
+        } else {
+          alert('批次更新失敗：' + data.message);
+        }
+      })
+      .catch(err => {
+        btn.disabled = false;
+        btn.innerText = `套用至「${targetName}」`;
+        alert('批次更新發生錯誤：' + err.message);
+      });
     }
 
     function updateExistingPrice(btn) {
