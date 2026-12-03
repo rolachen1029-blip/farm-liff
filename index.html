@@ -236,6 +236,37 @@
     let activeTargetInputId = "";
     let calendarObj = null;
 
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getAuthQuery() {
+      const idToken = liff.getIDToken();
+      if (idToken) {
+        return `idToken=${encodeURIComponent(idToken)}`;
+      }
+      return `userId=${encodeURIComponent(currentUserId)}`;
+    }
+
+    function handleAuthError(resObj) {
+      if (resObj && resObj.status === 'auth_error') {
+        alert('登入憑證已過期，正在重新驗證 LINE 身分...');
+        liff.login();
+        return true;
+      }
+      if (resObj && resObj.status === 'disabled') {
+        alert(resObj.message || '此帳號已停用');
+        return true;
+      }
+      return false;
+    }
+
     window.onload = function() {
       const today = new Date().toISOString().split('T')[0];
       document.getElementById('workDateSelect').value = today;
@@ -255,16 +286,18 @@
     };
 
     function loadAllData(userId) {
-      fetch(`${GAS_API_URL}?action=getAllInitData&userId=${userId}`)
+      fetch(`${GAS_API_URL}?action=getAllInitData&${getAuthQuery()}`)
         .then(res => res.json())
         .then(data => {
+          if (handleAuthError(data)) return;
+
           currentUserName = data.farmer ? data.farmer.name : '未綁定農友';
           
           const userInfo = document.getElementById('userInfo');
           const bindModal = document.getElementById('bindModal');
 
           if (currentUserName !== '未綁定農友') {
-            userInfo.innerHTML = `👤 農友：<b>${currentUserName}</b>`;
+            userInfo.innerHTML = `👤 農友：<b>${escapeHtml(currentUserName)}</b>`;
             bindModal.style.display = 'none';
           } else {
             userInfo.innerHTML = `⚠️ 尚未綁定身分`;
@@ -287,7 +320,7 @@
           actionSelect.innerHTML = '';
           for (let cat in actionData) {
             let opt = document.createElement('option');
-            opt.value = cat; opt.innerHTML = cat;
+            opt.value = cat; opt.innerHTML = escapeHtml(cat);
             actionSelect.appendChild(opt);
           }
 
@@ -324,7 +357,7 @@
         const isSel = selectedFields.includes(fieldName);
         const chip = document.createElement('div');
         chip.className = `field-chip ${isSel ? 'selected' : ''}`;
-        chip.innerHTML = `${isSel ? '✓ ' : ''}${fieldName}`;
+        chip.innerHTML = `${isSel ? '✓ ' : ''}${escapeHtml(fieldName)}`;
         chip.onclick = function() {
           if (selectedFields.includes(fieldName)) {
             selectedFields = selectedFields.filter(f => f !== fieldName);
@@ -355,7 +388,7 @@
         wrap.innerHTML = '<span class="field-placeholder">⚠️ 請點此至少選擇 1 個田區</span>';
         return;
       }
-      wrap.innerHTML = selectedFields.map(f => `<span class="field-tag">${f}</span>`).join('');
+      wrap.innerHTML = selectedFields.map(f => `<span class="field-tag">${escapeHtml(f)}</span>`).join('');
     }
 
     function submitBinding() {
@@ -369,12 +402,14 @@
         method: "POST",
         body: JSON.stringify({
           action: "bindFarmer",
+          idToken: liff.getIDToken() || "",
           lineUserId: currentUserId,
           userName: nameInput
         })
       })
       .then(res => res.json())
       .then(data => {
+        if (handleAuthError(data)) return;
         alert("綁定成功！歡迎 " + nameInput + " 農友");
         document.getElementById("bindModal").style.display = "none";
         loadAllData(currentUserId);
@@ -413,7 +448,7 @@
         if (Array.isArray(actionData[selectedCat])) {
           actionData[selectedCat].forEach(task => {
             let opt = document.createElement('option');
-            opt.value = task; opt.innerHTML = task;
+            opt.value = task; opt.innerHTML = escapeHtml(task);
             generalTaskSelect.appendChild(opt);
           });
         }
@@ -472,7 +507,7 @@
           <label style="margin-top:0; font-size:14px; color:#e65100;">🧪 農藥 / 防治資材品項：</label>
           <div class="input-btn-group">
             <div class="clearable-container">
-              <input type="text" id="${inputId}" class="item-name clearable-input" value="${presetName}" placeholder="輸入關鍵字或點右側挑選" />
+              <input type="text" id="${inputId}" class="item-name clearable-input" value="${escapeHtml(presetName)}" placeholder="輸入關鍵字或點右側挑選" />
               <button type="button" class="btn-clear" onclick="clearInput('${inputId}')">✕</button>
             </div>
             <button type="button" class="btn-pick-list" onclick="openMaterialModal('${inputId}', '農藥')">📋 挑選資材</button>
@@ -484,7 +519,7 @@
           <label style="margin-top:0; font-size:14px; color:#00695c;">🌾 肥料 / 營養劑品項：</label>
           <div class="input-btn-group">
             <div class="clearable-container">
-              <input type="text" id="${inputId}" class="item-name clearable-input" value="${presetName}" placeholder="輸入關鍵字或點右側挑選" />
+              <input type="text" id="${inputId}" class="item-name clearable-input" value="${escapeHtml(presetName)}" placeholder="輸入關鍵字或點右側挑選" />
               <button type="button" class="btn-clear" onclick="clearInput('${inputId}')">✕</button>
             </div>
             <button type="button" class="btn-pick-list" onclick="openMaterialModal('${inputId}', '肥料')">📋 挑選資材</button>
@@ -494,7 +529,7 @@
             <label style="margin-top:0; font-size:14px; color:#00695c;">📦 用量${isSprayMode ? ' (混藥可選填)' : ''}：</label>
             <div style="display: flex; gap: 8px;">
               <div class="clearable-container" style="flex: 2; margin-top:6px;">
-                <input type="number" id="${fertilizerNumId}" class="fertilizer-num clearable-input" value="${presetNum}" placeholder="數量 (如: 2)" />
+                <input type="number" id="${fertilizerNumId}" class="fertilizer-num clearable-input" value="${escapeHtml(presetNum)}" placeholder="數量 (如: 2)" />
                 <button type="button" class="btn-clear" onclick="clearInput('${fertilizerNumId}')">✕</button>
               </div>
               <select class="fertilizer-unit" style="flex: 1; margin-top: 6px;">
@@ -536,7 +571,7 @@
 
     function openMaterialModal(targetInputId, category) {
       activeTargetInputId = targetInputId;
-      document.getElementById('modalTitle').innerHTML = `📋 請選擇${category}品項`;
+      document.getElementById('modalTitle').innerHTML = `📋 請選擇${escapeHtml(category)}品項`;
       document.getElementById('modalSearchInput').value = '';
       
       const container = document.getElementById('modalListContainer');
@@ -547,7 +582,7 @@
           if (!itemFullName.includes("---")) {
             const itemDiv = document.createElement('div');
             itemDiv.className = 'list-item';
-            itemDiv.innerHTML = itemFullName;
+            itemDiv.innerHTML = escapeHtml(itemFullName);
             itemDiv.onclick = function() {
               selectMaterialItem(itemFullName);
             };
@@ -610,9 +645,10 @@
     function loadMyHistory() {
       const listDiv = document.getElementById('historyList');
       listDiv.innerHTML = '⏳ 讀取中...';
-      fetch(`${GAS_API_URL}?action=getMyHistory&userId=${currentUserId}`)
+      fetch(`${GAS_API_URL}?action=getMyHistory&${getAuthQuery()}`)
         .then(res => res.json())
         .then(records => {
+          if (handleAuthError(records)) return;
           historyRecordsCache = records || [];
           if (historyRecordsCache.length === 0) {
             listDiv.innerHTML = '<p style="text-align:center;">尚無紀錄</p>';
@@ -623,8 +659,8 @@
             let badge = r.status === '已登錄履歷' ? '<b style="color:green;">✅ 已登產銷履歷</b>' : '<b style="color:orange;">⏳ 審核中</b>';
             html += `<div style="border-bottom:1px solid #eee; padding:10px 0; display:flex; justify-content:space-between; align-items:center; gap:8px;">
               <div style="flex:1;">
-                <div style="font-size:12px; color:#777;">📅 ${r.workDate} 【${r.field}】</div>
-                <div style="font-size:15px; font-weight:bold; margin:2px 0;">${r.action}：${r.detail}</div>
+                <div style="font-size:12px; color:#777;">📅 ${escapeHtml(r.workDate)} 【${escapeHtml(r.field)}】</div>
+                <div style="font-size:15px; font-weight:bold; margin:2px 0;">${escapeHtml(r.action)}：${escapeHtml(r.detail)}</div>
                 <div style="font-size:12px;">狀態：${badge}</div>
               </div>
               <button type="button" class="btn-repeat" onclick="repeatRecord(${idx})">🔁 再記一次</button>
@@ -700,9 +736,10 @@
     let rawCalendarRecords = [];
 
     function loadMyCalendar() {
-      fetch(`${GAS_API_URL}?action=getMyHistory&userId=${currentUserId}`)
+      fetch(`${GAS_API_URL}?action=getMyHistory&${getAuthQuery()}`)
         .then(res => res.json())
         .then(records => {
+          if (handleAuthError(records)) return;
           rawCalendarRecords = records || [];
           setupCalendarFilterOptions(rawCalendarRecords);
           renderCalendar(rawCalendarRecords);
@@ -722,10 +759,10 @@
       });
 
       fieldSelect.innerHTML = '<option value="ALL">🌱 所有田區</option>';
-      fields.forEach(f => fieldSelect.innerHTML += `<option value="${f}">${f}</option>`);
+      fields.forEach(f => fieldSelect.innerHTML += `<option value="${escapeHtml(f)}">${escapeHtml(f)}</option>`);
 
       actionSelect.innerHTML = '<option value="ALL">🛠️ 所有作業種類</option>';
-      actions.forEach(a => actionSelect.innerHTML += `<option value="${a}">${a}</option>`);
+      actions.forEach(a => actionSelect.innerHTML += `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`);
     }
 
     function filterCalendarEvents() {
@@ -874,12 +911,14 @@
         method: 'POST',
         body: JSON.stringify({
           action: 'addTapRecord',
+          idToken: liff.getIDToken() || "",
           lineUserId: currentUserId,
           lines: messageLines
         })
       })
       .then(res => res.json())
       .then(data => {
+        if (handleAuthError(data)) return;
         if (data.status === 'success' && data.receiptId) {
           liff.sendMessages([{ type: 'text', text: `🌿 產銷履歷回執 #${data.receiptId}` }])
             .catch(err => console.log('回執發送失敗:', err))
