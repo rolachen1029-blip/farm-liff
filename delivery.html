@@ -928,7 +928,7 @@
 
       container.innerHTML = list.map(r => {
         const sigLink = (r.signatureUrl && r.signatureUrl.startsWith('https://'))
-          ? `<a href="${escapeHtml(r.signatureUrl)}" target="_blank" rel="noopener noreferrer" class="proof-link">✍️ 檢視手寫簽名檔</a>` : '';
+          ? `<a href="${escapeHtml(r.signatureUrl)}" target="_blank" rel="noopener noreferrer" class="proof-link">✍️ 檢視電子簽收單圖檔</a>` : '';
         const photoLink = (r.photoUrl && r.photoUrl.startsWith('https://'))
           ? `<a href="${escapeHtml(r.photoUrl)}" target="_blank" rel="noopener noreferrer" class="proof-link">📷 檢視現場照片</a>` : '';
 
@@ -1271,7 +1271,7 @@
         delContainer.innerHTML = filteredDeliveries.map(r => {
           const isPaid = r.payStatus.includes('已結算') || r.payStatus.includes('已撥款');
           const sigLink = (r.signatureUrl && r.signatureUrl.startsWith('https://'))
-            ? `<a href="${escapeHtml(r.signatureUrl)}" target="_blank" rel="noopener noreferrer" class="proof-link">✍️ 電子簽名憑證</a>` : '';
+            ? `<a href="${escapeHtml(r.signatureUrl)}" target="_blank" rel="noopener noreferrer" class="proof-link">✍️ 電子簽收單圖檔</a>` : '';
           const photoLink = (r.photoUrl && r.photoUrl.startsWith('https://'))
             ? `<a href="${escapeHtml(r.photoUrl)}" target="_blank" rel="noopener noreferrer" class="proof-link">📷 現場照片</a>` : '';
 
@@ -1578,6 +1578,125 @@
       hasSigned = false;
     }
 
+    function buildCompositeReceiptDataUrl(deliveryDate, items, signatureCanvas) {
+      const totalCatties = items.reduce((sum, it) => sum + (parseFloat(it.catties) || 0), 0);
+      const grandTotal = items.reduce((sum, it) => sum + Math.round((parseFloat(it.catties) || 0) * (parseFloat(it.unitPrice) || 0)), 0);
+      const nowText = new Date().toLocaleString('zh-TW', { hour12: false });
+
+      const rowHeight = 56;
+      const baseHeight = 250;
+      const totalBoxHeight = 72;
+      const sigSectionHeight = 165;
+      const totalHeight = baseHeight + items.length * rowHeight + totalBoxHeight + sigSectionHeight;
+
+      const outCanvas = document.createElement('canvas');
+      outCanvas.width = 720;
+      outCanvas.height = totalHeight;
+      const c = outCanvas.getContext('2d');
+
+      c.fillStyle = '#ffffff';
+      c.fillRect(0, 0, outCanvas.width, outCanvas.height);
+      c.strokeStyle = '#e65100';
+      c.lineWidth = 4;
+      c.strokeRect(12, 12, outCanvas.width - 24, outCanvas.height - 24);
+
+      c.fillStyle = '#e65100';
+      c.fillRect(14, 14, outCanvas.width - 28, 76);
+      c.fillStyle = '#ffffff';
+      c.font = 'bold 28px sans-serif';
+      c.fillText('然婕軒合作社｜交貨電子簽收單', 32, 62);
+
+      c.fillStyle = '#212121';
+      c.font = 'bold 22px sans-serif';
+      c.fillText(`農友：${currentUserName || '未綁定農友'}`, 32, 126);
+      c.fillText(`交貨日期：${deliveryDate}`, 380, 126);
+
+      c.fillStyle = '#546e7a';
+      c.font = '18px sans-serif';
+      c.fillText(`製單時間：${nowText}`, 32, 160);
+      c.fillText('計價單位：斤 (台斤)', 380, 160);
+
+      let y = 190;
+      c.fillStyle = '#fff3e0';
+      c.fillRect(30, y, outCanvas.width - 60, 42);
+      c.strokeStyle = '#ffb74d';
+      c.lineWidth = 1.5;
+      c.strokeRect(30, y, outCanvas.width - 60, 42);
+
+      c.fillStyle = '#bf360c';
+      c.font = 'bold 18px sans-serif';
+      c.fillText('品項 / 品種', 42, y + 28);
+      c.fillText('交貨斤數', 320, y + 28);
+      c.fillText('單價', 445, y + 28);
+      c.fillText('小計', 555, y + 28);
+
+      y += 42;
+      items.forEach((it, idx) => {
+        const catties = Math.round((parseFloat(it.catties) || 0) * 10) / 10;
+        const price = parseFloat(it.unitPrice) || 0;
+        const sub = Math.round(catties * price);
+
+        c.fillStyle = idx % 2 === 0 ? '#ffffff' : '#fafafa';
+        c.fillRect(30, y, outCanvas.width - 60, rowHeight);
+        c.strokeStyle = '#e0e0e0';
+        c.lineWidth = 1;
+        c.strokeRect(30, y, outCanvas.width - 60, rowHeight);
+
+        c.fillStyle = '#212121';
+        c.font = 'bold 19px sans-serif';
+        c.fillText(`${it.category}－${it.variety}`, 42, y + 25);
+
+        c.fillStyle = '#666666';
+        c.font = '14px sans-serif';
+        c.fillText(`期別：${it.periodNote || '-'}`, 42, y + 46);
+
+        c.fillStyle = '#0d47a1';
+        c.font = 'bold 19px sans-serif';
+        c.fillText(`${catties} 斤`, 320, y + 34);
+
+        c.fillStyle = '#334155';
+        c.font = '18px sans-serif';
+        c.fillText(`$${price}`, 445, y + 34);
+
+        c.fillStyle = '#bf360c';
+        c.font = 'bold 19px sans-serif';
+        c.fillText(`$${sub.toLocaleString()}`, 555, y + 34);
+
+        y += rowHeight;
+      });
+
+      y += 14;
+      c.fillStyle = '#fbe9e7';
+      c.fillRect(30, y, outCanvas.width - 60, 56);
+      c.strokeStyle = '#ff8a65';
+      c.lineWidth = 1.5;
+      c.strokeRect(30, y, outCanvas.width - 60, 56);
+
+      c.fillStyle = '#212121';
+      c.font = 'bold 21px sans-serif';
+      c.fillText(`總斤數：${Math.round(totalCatties * 10) / 10} 斤`, 46, y + 36);
+
+      c.fillStyle = '#bf360c';
+      c.font = 'bold 23px sans-serif';
+      c.fillText(`預估總貨款：$${grandTotal.toLocaleString()} 元`, 365, y + 36);
+
+      y += 72;
+      c.fillStyle = '#e65100';
+      c.font = 'bold 19px sans-serif';
+      c.fillText('農友手寫簽名：', 32, y + 22);
+
+      const sigAreaY = y + 32;
+      c.fillStyle = '#fffdf9';
+      c.fillRect(32, sigAreaY, outCanvas.width - 64, 120);
+      c.strokeStyle = '#bdbdbd';
+      c.lineWidth = 1.5;
+      c.strokeRect(32, sigAreaY, outCanvas.width - 64, 120);
+
+      c.drawImage(signatureCanvas, 44, sigAreaY + 6, outCanvas.width - 88, 108);
+
+      return outCanvas.toDataURL('image/png');
+    }
+
     function submitForecast() {
       const forecastDate = document.getElementById('forecastDate').value;
       const note = document.getElementById('forecastNote').value.trim();
@@ -1671,7 +1790,7 @@
       btn.disabled = true;
       btn.innerText = '⏳ 簽收憑證存檔中...';
 
-      const signatureBase64 = canvas.toDataURL('image/png');
+      const compositeSignatureBase64 = buildCompositeReceiptDataUrl(deliveryDate, items, canvas);
 
       fetch(GAS_API_URL, {
         method: 'POST',
@@ -1682,7 +1801,7 @@
           deliveryDate: deliveryDate,
           items: items,
           forecastRowIndices: forecastRowIndices,
-          signatureBase64: signatureBase64,
+          signatureBase64: compositeSignatureBase64,
           photoBase64: compressedPhotoBase64
         })
       })
