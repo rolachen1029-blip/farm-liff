@@ -214,11 +214,9 @@
       <div style="margin-top:4px;">預估總貨款：<span class="amt" id="grandTotalDisplay">$0 元</span></div>
     </div>
 
-    <label style="color:#546e7a;">2. 📷 現場拍照存證（選填，不強制）：</label>
-    <input type="file" id="photoInput" accept="image/*" capture="environment" onchange="handlePhotoSelect(this)" style="margin-top:6px; font-size:15px;">
-    <div id="photoPreviewWrap" style="margin-top:8px; display:none;">
-      <img id="photoPreview" style="max-width:100%; max-height:160px; border-radius:8px; border:1px solid #ccc;">
-    </div>
+    <label style="color:#546e7a;">2. 🖼️ 從手機相簿上傳照片（選填，不限張數，可多次選取）：</label>
+    <input type="file" id="photoInput" accept="image/*" multiple onchange="handlePhotoSelect(this)" style="margin-top:6px; font-size:15px;">
+    <div id="photoPreviewWrap" style="margin-top:8px; display:none; flex-wrap:wrap; gap:8px;"></div>
 
     <label style="color:#e65100;">3. ✍️ 農友電子簽收（請在框內手寫簽名）：</label>
     <div class="sig-box">
@@ -437,7 +435,7 @@
 
     let forecastCount = 0;
     let deliveryCount = 0;
-    let compressedPhotoBase64 = "";
+    let compressedPhotosBase64 = [];
     let canvas, ctx, isDrawing = false, hasSigned = false;
 
     function escapeHtml(str) {
@@ -929,8 +927,7 @@
       container.innerHTML = list.map(r => {
         const sigLink = (r.signatureUrl && r.signatureUrl.startsWith('https://'))
           ? `<a href="${escapeHtml(r.signatureUrl)}" target="_blank" rel="noopener noreferrer" class="proof-link">✍️ 檢視電子簽收單圖檔</a>` : '';
-        const photoLink = (r.photoUrl && r.photoUrl.startsWith('https://'))
-          ? `<a href="${escapeHtml(r.photoUrl)}" target="_blank" rel="noopener noreferrer" class="proof-link">📷 檢視現場照片</a>` : '';
+        const photoLink = buildPhotoLinksHtml(r.photoUrl);
 
         return `
           <div class="hist-item">
@@ -1272,8 +1269,7 @@
           const isPaid = r.payStatus.includes('已結算') || r.payStatus.includes('已撥款');
           const sigLink = (r.signatureUrl && r.signatureUrl.startsWith('https://'))
             ? `<a href="${escapeHtml(r.signatureUrl)}" target="_blank" rel="noopener noreferrer" class="proof-link">✍️ 電子簽收單圖檔</a>` : '';
-          const photoLink = (r.photoUrl && r.photoUrl.startsWith('https://'))
-            ? `<a href="${escapeHtml(r.photoUrl)}" target="_blank" rel="noopener noreferrer" class="proof-link">📷 現場照片</a>` : '';
+          const photoLink = buildPhotoLinksHtml(r.photoUrl);
 
           return `
             <div class="hist-item">
@@ -1501,26 +1497,62 @@
       if (isDelivery) recalcGrandTotal();
     }
 
+    // =========================================================
+    // 🖼️ 多張照片相簿選取、壓縮與預覽管理（不限張數）
+    // =========================================================
     function handlePhotoSelect(input) {
-      const file = input.files[0];
-      if (!file) { compressedPhotoBase64 = ""; return; }
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        const img = new Image();
-        img.onload = function() {
-          const maxW = 900;
-          const scale = img.width > maxW ? (maxW / img.width) : 1;
-          const tmpCanvas = document.createElement('canvas');
-          tmpCanvas.width = img.width * scale;
-          tmpCanvas.height = img.height * scale;
-          tmpCanvas.getContext('2d').drawImage(img, 0, 0, tmpCanvas.width, tmpCanvas.height);
-          compressedPhotoBase64 = tmpCanvas.toDataURL('image/jpeg', 0.75);
-          document.getElementById('photoPreview').src = compressedPhotoBase64;
-          document.getElementById('photoPreviewWrap').style.display = 'block';
+      const files = Array.from(input.files || []);
+      if (files.length === 0) return;
+
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const img = new Image();
+          img.onload = function() {
+            const maxW = 900;
+            const scale = img.width > maxW ? (maxW / img.width) : 1;
+            const tmpCanvas = document.createElement('canvas');
+            tmpCanvas.width = img.width * scale;
+            tmpCanvas.height = img.height * scale;
+            tmpCanvas.getContext('2d').drawImage(img, 0, 0, tmpCanvas.width, tmpCanvas.height);
+            compressedPhotosBase64.push(tmpCanvas.toDataURL('image/jpeg', 0.7));
+            renderPhotoPreviews();
+          };
+          img.src = e.target.result;
         };
-        img.src = e.target.result;
-      };
-      reader.readAsDataURL(file);
+        reader.readAsDataURL(file);
+      });
+
+      input.value = "";
+    }
+
+    function renderPhotoPreviews() {
+      const wrap = document.getElementById('photoPreviewWrap');
+      if (compressedPhotosBase64.length === 0) {
+        wrap.style.display = 'none';
+        wrap.innerHTML = '';
+        return;
+      }
+      wrap.style.display = 'flex';
+      wrap.innerHTML = compressedPhotosBase64.map((src, idx) => `
+        <div style="position:relative; width:88px; height:88px; border-radius:8px; overflow:hidden; border:1px solid #cbd5e1;">
+          <img src="${src}" style="width:100%; height:100%; object-fit:cover;">
+          <button type="button" onclick="removePhoto(${idx})" style="position:absolute; top:2px; right:2px; background:rgba(198,40,40,0.9); color:#fff; border:none; border-radius:50%; width:22px; height:22px; font-size:12px; font-weight:bold; cursor:pointer; line-height:22px; padding:0;">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function removePhoto(idx) {
+      compressedPhotosBase64.splice(idx, 1);
+      renderPhotoPreviews();
+    }
+
+    function buildPhotoLinksHtml(photoUrlStr) {
+      if (!photoUrlStr) return '';
+      const urls = String(photoUrlStr).split(/\s+/).filter(u => u.startsWith('https://'));
+      return urls.map((u, i) =>
+        `<a href="${escapeHtml(u)}" target="_blank" rel="noopener noreferrer" class="proof-link">📷 現場照片${urls.length > 1 ? ' ' + (i + 1) : ''}</a>`
+      ).join('');
     }
 
     function initSignaturePad() {
@@ -1802,7 +1834,7 @@
           items: items,
           forecastRowIndices: forecastRowIndices,
           signatureBase64: compositeSignatureBase64,
-          photoBase64: compressedPhotoBase64
+          photosBase64: compressedPhotosBase64
         })
       })
       .then(res => res.json())
