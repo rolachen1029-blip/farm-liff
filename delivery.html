@@ -214,7 +214,10 @@
       <div style="margin-top:4px;">預估總貨款：<span class="amt" id="grandTotalDisplay">$0 元</span></div>
     </div>
 
-    <label style="color:#546e7a;">2. 🖼️ 從手機相簿上傳照片（選填，不限張數，可多次選取）：</label>
+    <label style="color:#c62828;">2. 🖼️ 從手機相簿上傳照片（必填，不限張數，可多次選取）：</label>
+    <div style="font-size:13px; color:#c62828; background:#ffebee; border:1px solid #ef9a9a; border-radius:6px; padding:6px 10px; margin-top:4px; font-weight:bold;">
+      ⚠️ 備註：請務必上傳甜度檢測照片
+    </div>
     <input type="file" id="photoInput" accept="image/*" multiple onchange="handlePhotoSelect(this)" style="margin-top:6px; font-size:15px;">
     <div id="photoPreviewWrap" style="margin-top:8px; display:none; flex-wrap:wrap; gap:8px;"></div>
 
@@ -1808,6 +1811,10 @@
 
       if (!deliveryDate || items.length === 0) {
         alert('請填寫交貨斤數！');
+        return;
+      }
+      if (compressedPhotosBase64.length === 0) {
+        alert('請務必上傳甜度檢測照片後再送出！');
         return;
       }
       if (!hasSigned) {
