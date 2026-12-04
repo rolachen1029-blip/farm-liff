@@ -89,7 +89,7 @@
     }
 
     .sub-tabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
-    .sub-tab-btn { flex: 1; min-width: 75px; padding: 9px 4px; border-radius: 8px; border: 1.5px solid #cbd5e1; background: #fff; font-weight: bold; font-size: 13px; color: #475569; cursor: pointer; }
+    .sub-tab-btn { flex: 1; min-width: 68px; padding: 9px 4px; border-radius: 8px; border: 1.5px solid #cbd5e1; background: #fff; font-weight: bold; font-size: 12px; color: #475569; cursor: pointer; }
     .sub-tab-btn.active { background: #1565c0; border-color: #1565c0; color: #fff; }
     .sub-tab-btn.active-purple { background: #4a148c; border-color: #4a148c; color: #fff; }
 
@@ -127,7 +127,7 @@
       <input type="hidden" id="editFcRowIndex">
 
       <label style="margin-top:10px;">🗓️ 預計交貨日期：</label>
-      <input type="date" id="editFcDate">
+      <select id="editFcDate"></select>
 
       <div class="row-2col">
         <div>
@@ -176,8 +176,10 @@
     <div class="user-badge user-name-display">⏳ 驗證 LINE 身分中...</div>
     <h3 style="margin: 4px 0 10px 0; color: #00695c;">📅 每週預報下週交貨量（單位：斤）</h3>
 
-    <label>1. 🗓️ 預計交貨日期（預設下週一）：</label>
-    <input type="date" id="forecastDate">
+    <label>1. 🗓️ 預計交貨日期（請從合作社開放日期挑選）：</label>
+    <select id="forecastDate">
+      <option value="">⏳ 載入開放日期中...</option>
+    </select>
 
     <div id="forecastItemList"></div>
     <button type="button" class="btn-add" onclick="addForecastItem()">➕ 增加其他品項 / 品種</button>
@@ -296,12 +298,14 @@
     </div>
 
     <div class="sub-tabs">
-      <button id="btnDirSub1" class="sub-tab-btn active-purple" onclick="switchDirSubTab(1)">📊 結算總表</button>
-      <button id="btnDirSub2" class="sub-tab-btn" onclick="switchDirSubTab(2)">🧾 驗收簽名</button>
-      <button id="btnDirSub3" class="sub-tab-btn" onclick="switchDirSubTab(3)">📅 預報彙整</button>
-      <button id="btnDirSub4" class="sub-tab-btn" onclick="switchDirSubTab(4)">💰 單價期別</button>
+      <button id="btnDirSub1" class="sub-tab-btn active-purple" onclick="switchDirSubTab(1)">📊 結算</button>
+      <button id="btnDirSub2" class="sub-tab-btn" onclick="switchDirSubTab(2)">🧾 驗收</button>
+      <button id="btnDirSub3" class="sub-tab-btn" onclick="switchDirSubTab(3)">📅 預報</button>
+      <button id="btnDirSub4" class="sub-tab-btn" onclick="switchDirSubTab(4)">💰 單價</button>
+      <button id="btnDirSub5" class="sub-tab-btn" onclick="switchDirSubTab(5)">⚙️ 選單</button>
     </div>
 
+    <!-- 子分頁 1：結算總表 -->
     <div id="dirView1">
       <div class="dash-filter-bar">
         <div style="flex:1;"><span style="font-size:12px; color:#666;">起始日</span><input type="date" id="dirStartDate" onchange="renderDirectorViews()"></div>
@@ -331,6 +335,7 @@
       <div id="dirFarmerSummaryList">⏳ 讀取中...</div>
     </div>
 
+    <!-- 子分頁 2：驗收簽名 -->
     <div id="dirView2" style="display:none;">
       <div class="dash-filter-bar">
         <select id="dirVerifyFilter" onchange="renderDirectorVerifyList()">
@@ -342,6 +347,7 @@
       <div id="dirVerifyList"></div>
     </div>
 
+    <!-- 子分頁 3：預報彙整 -->
     <div id="dirView3" style="display:none;">
       <h4 style="margin:4px 0 8px 0; color:#00695c;">📦 各品項／品種有效預報總量統計</h4>
       <div id="dirForecastSummary"></div>
@@ -349,25 +355,24 @@
       <div id="dirForecastDetailList"></div>
     </div>
 
+    <!-- 子分頁 4：單價期別 -->
     <div id="dirView4" style="display:none;">
-      <!-- 品項快速分類按鈕 + 關鍵字搜尋 -->
       <div id="dirPriceCatTabs" style="display:flex; gap:6px; overflow-x:auto; padding-bottom:6px; margin-bottom:8px;"></div>
       <div style="margin-bottom:10px;">
         <input type="text" id="dirPriceSearchInput" placeholder="🔍 搜尋品種（例：玉女、珍珠、11號）..." oninput="renderDirectorPriceEditor()" style="margin-top:0; padding:8px 12px; font-size:15px;">
       </div>
 
-      <!-- 隨目前所選分類連動的批次換期面板 -->
+      <!-- 隨目前所選分類連動的批次換期面板（下拉選單挑選） -->
       <div style="background:#f3e5f5; border:1.5px solid #ce93d8; border-radius:10px; padding:10px 12px; margin-bottom:12px;">
         <div style="font-size:13px; font-weight:bold; color:#4a148c; margin-bottom:6px;">
           🗓️ 批次更換期別備註（目前對象：<span id="batchTargetLabel" style="text-decoration:underline;">全部品項</span>）
         </div>
-        <div style="display:flex; gap:6px;">
-          <input type="text" id="batchPeriodInput" placeholder="輸入新期別（例：115年12月第2期）" style="margin-top:0; padding:8px 10px; font-size:14px; flex:2;">
-          <button type="button" id="btnBatchPeriod" onclick="applyBatchPeriod()" style="background:#6a1b9a; color:#fff; border:none; border-radius:8px; padding:8px 12px; font-weight:bold; font-size:13px; white-space:nowrap; cursor:pointer;">套用至「全部品項」</button>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <select id="batchPeriodSelect" style="margin-top:0; padding:8px; font-size:14px; flex:2;"></select>
+          <button type="button" id="btnBatchPeriod" onclick="applyBatchPeriod()" style="background:#6a1b9a; color:#fff; border:none; border-radius:8px; padding:10px 12px; font-weight:bold; font-size:13px; white-space:nowrap; cursor:pointer;">套用至「全部品項」</button>
         </div>
       </div>
 
-      <!-- 緊湊表格式單價清單 -->
       <div id="dirPriceEditorList"></div>
 
       <!-- 新增收購品項／品種 -->
@@ -398,8 +403,29 @@
           </div>
         </div>
         <label style="margin-top:6px; font-size:14px;">單價期別備註：</label>
-        <input type="text" id="newProdPeriod" placeholder="例：115年12月第1期 (12/01~12/07)">
+        <select id="newProdPeriod" style="font-size:15px;"></select>
         <button type="button" class="btn-dir-settle" onclick="addNewProductPrice()">➕ 新增至價目表</button>
+      </div>
+    </div>
+
+    <!-- 子分頁 5：⚙️ 選單設定（單價期別 & 預計交貨日） -->
+    <div id="dirView5" style="display:none;">
+      <div style="background:#f3e5f5; border:1.5px solid #ce93d8; border-radius:10px; padding:12px; margin-bottom:16px;">
+        <h4 style="margin:0 0 8px 0; color:#4a148c;">💰 單價期別選單設定</h4>
+        <div style="display:flex; gap:6px;">
+          <input type="text" id="inputNewMenuPeriod" placeholder="例：115年12月第2期 (12/08~12/14)" style="margin-top:0; padding:8px 10px; font-size:14px; flex:2;">
+          <button type="button" onclick="addMenuOptionItem('period')" style="background:#4a148c; color:#fff; border:none; border-radius:8px; padding:8px 14px; font-weight:bold; font-size:14px; white-space:nowrap; cursor:pointer;">＋ 新增</button>
+        </div>
+        <div id="dirMenuPeriodList" style="margin-top:10px;"></div>
+      </div>
+
+      <div style="background:#e0f2f1; border:1.5px solid #4db6ac; border-radius:10px; padding:12px;">
+        <h4 style="margin:0 0 8px 0; color:#00695c;">📅 預計交貨日選單設定（農友預報用）</h4>
+        <div style="display:flex; gap:6px;">
+          <input type="date" id="inputNewMenuDate" style="margin-top:0; padding:8px 10px; font-size:15px; flex:2;">
+          <button type="button" onclick="addMenuOptionItem('forecastDate')" style="background:#00695c; color:#fff; border:none; border-radius:8px; padding:8px 14px; font-weight:bold; font-size:14px; white-space:nowrap; cursor:pointer;">＋ 新增</button>
+        </div>
+        <div id="dirMenuDateList" style="margin-top:10px;"></div>
       </div>
     </div>
   </div>
@@ -431,9 +457,10 @@
     let currentUserName = "";
     let isAdminUser = false;
     let productPrices = [];
+    let menuOptions = { periods: [], forecastDates: [] };
     let allMyDeliveries = [];
     let allMyForecasts = [];
-    let directorData = { deliveries: [], forecasts: [], prices: [], farmers: [] };
+    let directorData = { deliveries: [], forecasts: [], prices: [], menuOptions: { periods: [], forecastDates: [] }, farmers: [] };
     let selectedAdminPriceCat = 'ALL';
 
     let forecastCount = 0;
@@ -449,6 +476,68 @@
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
+    }
+
+    function formatDateWithWeekday(dateStr) {
+      if (!dateStr) return '';
+      const parts = dateStr.split('-');
+      if (parts.length !== 3) return dateStr;
+      const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      const week = ['日', '一', '二', '三', '四', '五', '六'];
+      return isNaN(d.getTime()) ? dateStr : `${dateStr} (週${week[d.getDay()]})`;
+    }
+
+    function getActivePeriods() {
+      const src = (directorData.menuOptions && directorData.menuOptions.periods && directorData.menuOptions.periods.length > 0)
+        ? directorData.menuOptions.periods
+        : (menuOptions.periods || []);
+      return src.filter(p => p.status !== '停用').map(p => p.value);
+    }
+
+    function getActiveForecastDates() {
+      const src = (menuOptions.forecastDates && menuOptions.forecastDates.length > 0)
+        ? menuOptions.forecastDates
+        : ((directorData.menuOptions && directorData.menuOptions.forecastDates) || []);
+      return src.filter(d => d.status !== '停用').map(d => d.value);
+    }
+
+    function buildPeriodSelectOptionsHtml(currentVal) {
+      const active = getActivePeriods();
+      if (active.length === 0 && !currentVal) {
+        return '<option value="">⚠️ 請先至「⚙️ 選單」新增單價期別</option>';
+      }
+      let html = '';
+      if (currentVal && !active.includes(currentVal)) {
+        html += `<option value="${escapeHtml(currentVal)}" selected>${escapeHtml(currentVal)}（已停用）</option>`;
+      }
+      active.forEach(p => {
+        const sel = (p === currentVal) ? ' selected' : '';
+        html += `<option value="${escapeHtml(p)}"${sel}>${escapeHtml(p)}</option>`;
+      });
+      return html;
+    }
+
+    function buildForecastDateSelectOptionsHtml(currentVal) {
+      const active = getActiveForecastDates();
+      if (active.length === 0 && !currentVal) {
+        return '<option value="">⚠️ 目前尚未開放預報日期，請洽管理員</option>';
+      }
+      let html = '';
+      if (currentVal && !active.includes(currentVal)) {
+        html += `<option value="${escapeHtml(currentVal)}" selected>${escapeHtml(formatDateWithWeekday(currentVal))}（原日期）</option>`;
+      }
+      active.forEach(d => {
+        const sel = (d === currentVal) ? ' selected' : '';
+        html += `<option value="${escapeHtml(d)}"${sel}>${escapeHtml(formatDateWithWeekday(d))}</option>`;
+      });
+      return html;
+    }
+
+    function renderFarmerForecastDateDropdown() {
+      const sel = document.getElementById('forecastDate');
+      if (!sel) return;
+      const prevVal = sel.value;
+      sel.innerHTML = buildForecastDateSelectOptionsHtml(prevVal);
     }
 
     function getValidIdToken() {
@@ -486,7 +575,7 @@
       const day = nextMon.getDay();
       const diff = (day === 0 ? 1 : 8 - day);
       nextMon.setDate(today.getDate() + diff);
-      document.getElementById('forecastDate').value = nextMon.toISOString().split('T')[0];
+      document.getElementById('inputNewMenuDate').value = nextMon.toISOString().split('T')[0];
 
       const params = new URLSearchParams(window.location.search);
       const initTab = params.get('tab') || 'forecast';
@@ -532,6 +621,8 @@
           }
 
           productPrices = (data.prices && data.prices.length > 0) ? data.prices : DEFAULT_PRODUCT_CATALOG;
+          menuOptions = data.menuOptions || { periods: [], forecastDates: [] };
+          renderFarmerForecastDateDropdown();
 
           if (document.getElementById('forecastItemList').children.length === 0) addForecastItem();
           if (document.getElementById('deliveryItemList').children.length === 0) addDeliveryItem();
@@ -683,7 +774,7 @@
       if (!fc) return;
 
       document.getElementById('editFcRowIndex').value = fc.rowIndex;
-      document.getElementById('editFcDate').value = fc.forecastDate;
+      document.getElementById('editFcDate').innerHTML = buildForecastDateSelectOptionsHtml(fc.forecastDate);
       document.getElementById('editFcCat').innerHTML = getCategoryOptionsHtml();
       document.getElementById('editFcCat').value = fc.category;
 
@@ -720,7 +811,7 @@
       const note = document.getElementById('editFcNote').value.trim();
 
       if (!forecastDate || catties <= 0) {
-        alert('請填寫完整的預計交貨日期與預估斤數！');
+        alert('請選擇預計交貨日期並填寫預估斤數！');
         return;
       }
 
@@ -807,15 +898,20 @@
         .then(data => {
           if (handleAuthError(data) || !data.authorized) return;
           directorData = data;
+          if (data.menuOptions) {
+            menuOptions = data.menuOptions;
+            renderFarmerForecastDateDropdown();
+          }
           renderDirectorViews();
           renderDirectorVerifyList();
           renderDirectorForecasts();
           renderDirectorPriceEditor();
+          renderDirectorMenuManager();
         });
     }
 
     function switchDirSubTab(num) {
-      [1, 2, 3, 4].forEach(i => {
+      [1, 2, 3, 4, 5].forEach(i => {
         document.getElementById(`dirView${i}`).style.display = (i === num) ? 'block' : 'none';
         document.getElementById(`btnDirSub${i}`).classList.toggle('active-purple', i === num);
       });
@@ -1014,6 +1110,108 @@
     }
 
     // =========================================================
+    // ⚙️ 管理員選單設定（單價期別 & 預計交貨日）
+    // =========================================================
+    function renderDirectorMenuManager() {
+      const m = directorData.menuOptions || { periods: [], forecastDates: [] };
+
+      const pList = document.getElementById('dirMenuPeriodList');
+      if (!m.periods || m.periods.length === 0) {
+        pList.innerHTML = '<p style="font-size:13px; color:#666; margin:6px 0;">尚未建立單價期別選項</p>';
+      } else {
+        pList.innerHTML = m.periods.map(item => {
+          const isActive = item.status !== '停用';
+          const nextStatus = isActive ? '停用' : '啟用';
+          const btnStyle = isActive
+            ? 'background:#ffebee; color:#c62828; border:1px solid #ef9a9a;'
+            : 'background:#e8f5e9; color:#2e7d32; border:1px solid #a5d6a7;';
+          return `
+            <div style="display:flex; justify-content:space-between; align-items:center; background:#fff; padding:8px 10px; border-radius:8px; margin-top:6px; border:1px solid #e2e8f0; gap:8px;">
+              <div style="font-size:14px; ${isActive ? 'color:#1e293b; font-weight:bold;' : 'color:#94a3b8; text-decoration:line-through;'}">${escapeHtml(item.value)}</div>
+              <button type="button" onclick="toggleMenuOption('period', ${item.rowIndex}, '${nextStatus}')" style="${btnStyle} border-radius:6px; padding:5px 10px; font-size:12px; font-weight:bold; white-space:nowrap; cursor:pointer;">${isActive ? '停用' : '重新啟用'}</button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const dList = document.getElementById('dirMenuDateList');
+      if (!m.forecastDates || m.forecastDates.length === 0) {
+        dList.innerHTML = '<p style="font-size:13px; color:#666; margin:6px 0;">尚未建立預計交貨日選項</p>';
+      } else {
+        dList.innerHTML = m.forecastDates.map(item => {
+          const isActive = item.status !== '停用';
+          const nextStatus = isActive ? '停用' : '啟用';
+          const btnStyle = isActive
+            ? 'background:#ffebee; color:#c62828; border:1px solid #ef9a9a;'
+            : 'background:#e8f5e9; color:#2e7d32; border:1px solid #a5d6a7;';
+          return `
+            <div style="display:flex; justify-content:space-between; align-items:center; background:#fff; padding:8px 10px; border-radius:8px; margin-top:6px; border:1px solid #e2e8f0; gap:8px;">
+              <div style="font-size:14px; ${isActive ? 'color:#1e293b; font-weight:bold;' : 'color:#94a3b8; text-decoration:line-through;'}">${escapeHtml(formatDateWithWeekday(item.value))}</div>
+              <button type="button" onclick="toggleMenuOption('forecastDate', ${item.rowIndex}, '${nextStatus}')" style="${btnStyle} border-radius:6px; padding:5px 10px; font-size:12px; font-weight:bold; white-space:nowrap; cursor:pointer;">${isActive ? '停用' : '重新啟用'}</button>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function addMenuOptionItem(menuType) {
+      const inputId = (menuType === 'forecastDate') ? 'inputNewMenuDate' : 'inputNewMenuPeriod';
+      const val = document.getElementById(inputId).value.trim();
+      if (!val) {
+        alert(menuType === 'forecastDate' ? '請先選擇日期！' : '請輸入單價期別名稱！');
+        return;
+      }
+
+      const idToken = getValidIdToken();
+      if (!idToken) return;
+
+      fetch(GAS_API_URL, {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'addMenuOption',
+          idToken: idToken,
+          menuType: menuType,
+          value: val
+        })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (handleAuthError(data)) return;
+        if (data.status === 'success') {
+          if (menuType === 'period') document.getElementById(inputId).value = '';
+          loadDirectorData();
+        } else {
+          alert('新增失敗：' + data.message);
+        }
+      });
+    }
+
+    function toggleMenuOption(menuType, rowIndex, newStatus) {
+      const idToken = getValidIdToken();
+      if (!idToken) return;
+
+      fetch(GAS_API_URL, {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'toggleMenuOptionStatus',
+          idToken: idToken,
+          menuType: menuType,
+          rowIndex: rowIndex,
+          newStatus: newStatus
+        })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (handleAuthError(data)) return;
+        if (data.status === 'success') {
+          loadDirectorData();
+        } else {
+          alert('更新狀態失敗：' + data.message);
+        }
+      });
+    }
+
+    // =========================================================
     // 💰 管理員單價期別：分類按鈕 + 搜尋 + 緊湊清單 + 分類連動批次換期
     // =========================================================
     function selectAdminPriceCategory(cat) {
@@ -1037,6 +1235,10 @@
       const targetName = selectedAdminPriceCat === 'ALL' ? '全部品項' : selectedAdminPriceCat;
       document.getElementById('batchTargetLabel').innerText = targetName;
       document.getElementById('btnBatchPeriod').innerText = `套用至「${targetName}」`;
+
+      // 更新批次換期與新增品項的期別下拉選單
+      document.getElementById('batchPeriodSelect').innerHTML = buildPeriodSelectOptionsHtml('');
+      document.getElementById('newProdPeriod').innerHTML = buildPeriodSelectOptionsHtml('');
 
       const keyword = (document.getElementById('dirPriceSearchInput')?.value || '').trim().toLowerCase();
       const filteredList = directorData.prices.filter(p => {
@@ -1069,7 +1271,7 @@
             </div>
             <div style="margin-top:6px; display:flex; align-items:center; gap:6px;">
               <span style="font-size:12px; color:#64748b; white-space:nowrap;">期別：</span>
-              <input type="text" id="pPeriod_${p.rowIndex}" value="${escapeHtml(p.periodNote)}" style="margin-top:0; padding:4px 8px; font-size:13px; color:#334155; background:#f8fafc;">
+              <select id="pPeriod_${p.rowIndex}" style="margin-top:0; padding:5px 8px; font-size:13px; color:#334155; background:#f8fafc;">${buildPeriodSelectOptionsHtml(p.periodNote)}</select>
             </div>
           </div>
         `;
@@ -1077,9 +1279,9 @@
     }
 
     function applyBatchPeriod() {
-      const newPeriod = document.getElementById('batchPeriodInput').value.trim();
+      const newPeriod = document.getElementById('batchPeriodSelect').value.trim();
       if (!newPeriod) {
-        alert('請先輸入新的單價期別備註！');
+        alert('請先至「⚙️ 選單」建立單價期別後再套用！');
         return;
       }
       const targetName = selectedAdminPriceCat === 'ALL' ? '全部品項' : selectedAdminPriceCat;
@@ -1108,7 +1310,6 @@
         if (handleAuthError(data)) return;
         if (data.status === 'success') {
           alert(`✅ 已將「${targetName}」（共 ${data.updatedCount} 個品種）期別更新為「${newPeriod}」，並寫入單價歷史紀錄！`);
-          document.getElementById('batchPeriodInput').value = '';
           loadInitData();
         } else {
           alert('批次更新失敗：' + data.message);
