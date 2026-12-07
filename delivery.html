@@ -176,6 +176,21 @@
     </div>
   </div>
 
+  <!-- 🖼️ 免登入圖片預覽彈窗 -->
+  <div id="imagePreviewModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.82); z-index:10000; justify-content:center; align-items:center; padding:14px; box-sizing:border-box;">
+    <div style="background:#fff; border-radius:12px; width:100%; max-width:460px; max-height:90vh; display:flex; flex-direction:column; overflow:hidden;">
+      <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 14px; border-bottom:1px solid #e2e8f0; background:#f8fafc;">
+        <b id="imgPreviewTitle" style="color:#1e293b; font-size:15px;">🖼️ 檢視憑證</b>
+        <button type="button" onclick="closeImagePreviewModal()" style="background:#e2e8f0; border:none; border-radius:50%; width:32px; height:32px; font-size:16px; font-weight:bold; cursor:pointer;">✕</button>
+      </div>
+      <div style="padding:12px; overflow-y:auto; text-align:center; min-height:180px; display:flex; flex-direction:column; justify-content:center; align-items:center;">
+        <div id="imgPreviewLoading" style="color:#64748b; font-size:15px; padding:30px 0;">⏳ 安全讀取圖片中，請稍候...</div>
+        <img id="imgPreviewEl" src="" style="display:none; max-width:100%; height:auto; border-radius:8px; border:1px solid #cbd5e1;">
+        <div id="imgPreviewHint" style="display:none; font-size:12px; color:#64748b; margin-top:8px;">💡 長按圖片即可儲存至手機相簿</div>
+      </div>
+    </div>
+  </div>
+
   <!-- 頂部功能切換 -->
   <div class="nav-tabs">
     <button id="btnTabForecast" class="tab-btn active" onclick="switchTab('forecast')">📅 下週預報</button>
@@ -977,7 +992,7 @@
 
       container.innerHTML = list.map(r => {
         const sigLink = (r.signatureUrl && r.signatureUrl.startsWith('https://'))
-          ? `<a href="${escapeHtml(r.signatureUrl)}" target="_blank" rel="noopener noreferrer" class="proof-link">✍️ 檢視電子簽收單圖檔</a>` : '';
+          ? `<button type="button" class="proof-link" style="border:none; cursor:pointer;" data-url="${escapeHtml(r.signatureUrl)}" data-title="✍️ 電子簽收單圖檔" onclick="openProtectedImage(this)">✍️ 檢視電子簽收單圖檔</button>` : '';
         const photoLink = buildPhotoLinksHtml(r.photoUrl);
 
         return `
@@ -1321,7 +1336,7 @@
         delContainer.innerHTML = filteredDeliveries.map(r => {
           const isPaid = r.payStatus.includes('已結算') || r.payStatus.includes('已撥款');
           const sigLink = (r.signatureUrl && r.signatureUrl.startsWith('https://'))
-            ? `<a href="${escapeHtml(r.signatureUrl)}" target="_blank" rel="noopener noreferrer" class="proof-link">✍️ 電子簽收單圖檔</a>` : '';
+            ? `<button type="button" class="proof-link" style="border:none; cursor:pointer;" data-url="${escapeHtml(r.signatureUrl)}" data-title="✍️ 電子簽收單圖檔" onclick="openProtectedImage(this)">✍️ 電子簽收單圖檔</button>` : '';
           const photoLink = buildPhotoLinksHtml(r.photoUrl);
 
           return `
@@ -1603,9 +1618,52 @@
     function buildPhotoLinksHtml(photoUrlStr) {
       if (!photoUrlStr) return '';
       const urls = String(photoUrlStr).split(/\s+/).filter(u => u.startsWith('https://'));
-      return urls.map((u, i) =>
-        `<a href="${escapeHtml(u)}" target="_blank" rel="noopener noreferrer" class="proof-link">📷 現場照片${urls.length > 1 ? ' ' + (i + 1) : ''}</a>`
-      ).join('');
+      return urls.map((u, i) => {
+        const title = `現場照片${urls.length > 1 ? ' ' + (i + 1) : ''}`;
+        return `<button type="button" class="proof-link" style="border:none; cursor:pointer;" data-url="${escapeHtml(u)}" data-title="📷 ${title}" onclick="openProtectedImage(this)">📷 ${title}</button>`;
+      }).join('');
+    }
+
+    function openProtectedImage(btn) {
+      const fileUrl = btn.getAttribute('data-url');
+      const title = btn.getAttribute('data-title') || '🖼️ 檢視憑證';
+      if (!fileUrl) return;
+
+      const idToken = getValidIdToken();
+      if (!idToken) return;
+
+      document.getElementById('imgPreviewTitle').innerText = title;
+      document.getElementById('imgPreviewLoading').style.display = 'block';
+      document.getElementById('imgPreviewLoading').innerText = '⏳ 安全讀取圖片中，請稍候...';
+      document.getElementById('imgPreviewEl').style.display = 'none';
+      document.getElementById('imgPreviewEl').src = '';
+      document.getElementById('imgPreviewHint').style.display = 'none';
+      document.getElementById('imagePreviewModal').style.display = 'flex';
+
+      fetch(`${GAS_API_URL}?action=getProtectedImage&idToken=${encodeURIComponent(idToken)}&fileUrl=${encodeURIComponent(fileUrl)}`)
+        .then(res => res.json())
+        .then(data => {
+          if (handleAuthError(data)) {
+            closeImagePreviewModal();
+            return;
+          }
+          if (data.status === 'success' && data.dataUrl) {
+            document.getElementById('imgPreviewLoading').style.display = 'none';
+            const imgEl = document.getElementById('imgPreviewEl');
+            imgEl.src = data.dataUrl;
+            imgEl.style.display = 'block';
+            document.getElementById('imgPreviewHint').style.display = 'block';
+          } else {
+            document.getElementById('imgPreviewLoading').innerText = '⚠️ ' + (data.message || '圖片讀取失敗');
+          }
+        })
+        .catch(err => {
+          document.getElementById('imgPreviewLoading').innerText = '⚠️ 網路連線錯誤，請稍後再試';
+        });
+    }
+
+    function closeImagePreviewModal() {
+      document.getElementById('imagePreviewModal').style.display = 'none';
     }
 
     function initSignaturePad() {
