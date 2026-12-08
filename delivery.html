@@ -419,7 +419,7 @@
             <input type="text" value="斤" readonly style="background:#f1f5f9; color:#475569;">
           </div>
         </div>
-        <button type="button" class="btn-dir-settle" onclick="addNewProductPrice()">➕ 新增至價目表</button>
+        <button type="button" id="btnAddNewProd" class="btn-dir-settle" onclick="addNewProductPrice(this)">➕ 新增至價目表</button>
       </div>
     </div>
 
@@ -1077,7 +1077,7 @@
     }
 
     // =========================================================
-    // 🗓️ 未來 14 天一鍵開關開放交貨日
+    // 🗓️ 未來 14 天一鍵開關開放交貨日（樂觀更新：點擊秒變色，失敗自動退回）
     // =========================================================
     function renderDirectorOpenDateGrid() {
       const grid = document.getElementById('dirOpenDateGrid');
@@ -1109,6 +1109,19 @@
       const idToken = getValidIdToken();
       if (!idToken) return;
 
+      const prevOpenDates = [...(openForecastDates || [])];
+      const isCurrentlyOpen = prevOpenDates.includes(dateStr);
+
+      // 立即更新畫面（秒變色）
+      if (isCurrentlyOpen) {
+        openForecastDates = prevOpenDates.filter(d => d !== dateStr);
+      } else {
+        openForecastDates = [...prevOpenDates, dateStr].sort();
+      }
+      renderDirectorOpenDateGrid();
+      renderFarmerForecastDateDropdown();
+
+      // 短暫鎖定該按鈕避免連點
       const btn = document.getElementById(`btnOpenDate_${dateStr}`);
       if (btn) btn.disabled = true;
 
@@ -1122,25 +1135,55 @@
       })
       .then(res => res.json())
       .then(data => {
-        if (btn) btn.disabled = false;
-        if (handleAuthError(data)) return;
-        if (data.status === 'success') {
-          openForecastDates = data.openDates || [];
+        if (handleAuthError(data)) {
+          openForecastDates = prevOpenDates;
           renderDirectorOpenDateGrid();
           renderFarmerForecastDateDropdown();
+          return;
+        }
+        if (data.status === 'success') {
+          if (Array.isArray(data.openDates)) {
+            openForecastDates = data.openDates;
+            renderDirectorOpenDateGrid();
+            renderFarmerForecastDateDropdown();
+          } else if (btn) {
+            btn.disabled = false;
+          }
         } else {
-          alert('切換失敗：' + data.message);
+          openForecastDates = prevOpenDates;
+          renderDirectorOpenDateGrid();
+          renderFarmerForecastDateDropdown();
+          alert('切換失敗：' + (data.message || '未知錯誤'));
         }
       })
       .catch(err => {
-        if (btn) btn.disabled = false;
-        alert('切換發生錯誤：' + err.message);
+        openForecastDates = prevOpenDates;
+        renderDirectorOpenDateGrid();
+        renderFarmerForecastDateDropdown();
+        alert('網路連線異常，已還原狀態：' + err.message);
       });
     }
 
     // =========================================================
-    // 💰 極簡單價管理：分類按鈕 + 搜尋 + 緊湊清單（改數字按儲存即可）
+    // 💰 極簡單價管理：單趟更新 + 防連點 + 刪除確認
     // =========================================================
+    function applyUpdatedPrices(newPrices) {
+      if (!Array.isArray(newPrices)) return;
+      productPrices = newPrices.length > 0 ? newPrices : DEFAULT_PRODUCT_CATALOG;
+      directorData.prices = newPrices;
+      renderDirectorPriceEditor();
+
+      // 同步刷新預報與交貨頁面上已顯示的單價與小計
+      document.querySelectorAll('#forecastItemList .item-card').forEach(card => {
+        const idx = Number(card.id.replace('fItem_', ''));
+        if (!isNaN(idx)) updateForecastCalc(idx);
+      });
+      document.querySelectorAll('#deliveryItemList .item-card').forEach(card => {
+        const idx = Number(card.id.replace('dItem_', ''));
+        if (!isNaN(idx)) updateDeliveryCalc(idx);
+      });
+    }
+
     function selectAdminPriceCategory(cat) {
       selectedAdminPriceCat = cat;
       renderDirectorPriceEditor();
@@ -1200,6 +1243,9 @@
       const idToken = getValidIdToken();
       if (!idToken) return;
 
+      btn.disabled = true;
+      btn.innerText = '儲存中';
+
       fetch(GAS_API_URL, {
         method: 'POST',
         body: JSON.stringify({
@@ -1211,13 +1257,21 @@
       })
       .then(res => res.json())
       .then(data => {
+        btn.disabled = false;
+        btn.innerText = '儲存';
         if (handleAuthError(data)) return;
         if (data.status === 'success') {
           alert(`✅ 「${varietyName}」單價已更新為 $${unitPrice}/斤！`);
-          loadInitData();
+          if (Array.isArray(data.prices)) applyUpdatedPrices(data.prices);
+          else loadInitData();
         } else {
           alert('更新失敗：' + data.message);
         }
+      })
+      .catch(err => {
+        btn.disabled = false;
+        btn.innerText = '儲存';
+        alert('更新發生錯誤：' + err.message);
       });
     }
 
@@ -1234,7 +1288,7 @@
       if (!idToken) return;
 
       btn.disabled = true;
-      btn.innerText = '刪除中...';
+      btn.innerText = '刪除中';
 
       fetch(GAS_API_URL, {
         method: 'POST',
@@ -1251,7 +1305,8 @@
         if (handleAuthError(data)) return;
         if (data.status === 'success') {
           alert(`🗑️ 已刪除「${category}－${varietyName}」！`);
-          loadInitData();
+          if (Array.isArray(data.prices)) applyUpdatedPrices(data.prices);
+          else loadInitData();
         } else {
           alert('刪除失敗：' + (data.message || '未知錯誤'));
         }
@@ -1263,7 +1318,7 @@
       });
     }
 
-    function addNewProductPrice() {
+    function addNewProductPrice(btn) {
       const category = document.getElementById('newProdCat').value;
       const variety = document.getElementById('newProdVar').value.trim();
       const unitPrice = parseFloat(document.getElementById('newProdPrice').value) || 0;
@@ -1271,6 +1326,12 @@
 
       const idToken = getValidIdToken();
       if (!idToken) return;
+
+      const targetBtn = btn || document.getElementById('btnAddNewProd');
+      if (targetBtn) {
+        targetBtn.disabled = true;
+        targetBtn.innerText = '⏳ 新增中...';
+      }
 
       fetch(GAS_API_URL, {
         method: 'POST',
@@ -1284,14 +1345,27 @@
       })
       .then(res => res.json())
       .then(data => {
+        if (targetBtn) {
+          targetBtn.disabled = false;
+          targetBtn.innerText = '➕ 新增至價目表';
+        }
         if (handleAuthError(data)) return;
         if (data.status === 'success') {
           alert(`✅ 已新增「${category}－${variety}」！`);
           document.getElementById('newProdVar').value = '';
-          loadInitData();
+          document.getElementById('newProdPrice').value = '';
+          if (Array.isArray(data.prices)) applyUpdatedPrices(data.prices);
+          else loadInitData();
         } else {
           alert('新增失敗：' + data.message);
         }
+      })
+      .catch(err => {
+        if (targetBtn) {
+          targetBtn.disabled = false;
+          targetBtn.innerText = '➕ 新增至價目表';
+        }
+        alert('新增發生錯誤：' + err.message);
       });
     }
 
