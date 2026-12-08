@@ -843,6 +843,10 @@
       });
     }
 
+    function isForecastCancelled(r) {
+      return String((r && r.status) || '').trim().includes('取消');
+    }
+
     function cancelForecast(rowIndex) {
       const fc = allMyForecasts.find(f => f.rowIndex === rowIndex);
       if (!fc) return;
@@ -863,6 +867,12 @@
       .then(data => {
         if (handleAuthError(data)) return;
         if (data.status === 'success') {
+          if (directorData && Array.isArray(directorData.forecasts)) {
+            const target = directorData.forecasts.find(f => f.rowIndex === rowIndex);
+            if (target) target.status = '已取消';
+            renderDirectorViews();
+            renderDirectorForecasts();
+          }
           alert('🗑️ 已取消該筆交貨預報！');
           loadInitData();
         } else {
@@ -909,7 +919,7 @@
       const end = document.getElementById('dirEndDate').value;
 
       const filteredDel = directorData.deliveries.filter(r => (!start || r.deliveryDate >= start) && (!end || r.deliveryDate <= end));
-      const filteredFore = directorData.forecasts.filter(r => r.status !== '已取消' && (!start || r.forecastDate >= start) && (!end || r.forecastDate <= end));
+      const filteredFore = directorData.forecasts.filter(r => !isForecastCancelled(r) && (!start || r.forecastDate >= start) && (!end || r.forecastDate <= end));
 
       const totalFore = filteredFore.reduce((s, r) => s + r.catties, 0);
       const totalAct = filteredDel.reduce((s, r) => s + r.catties, 0);
@@ -1102,8 +1112,10 @@
         ? directorData.forecasts
         : directorData.forecasts.filter(r => r.forecastDate === selDate);
 
+      const activeForecasts = targetForecasts.filter(r => !isForecastCancelled(r));
+
       const summaryMap = {};
-      targetForecasts.filter(r => r.status !== '已取消').forEach(r => {
+      activeForecasts.forEach(r => {
         const key = `${r.category}－${r.variety}`;
         summaryMap[key] = (summaryMap[key] || 0) + r.catties;
       });
@@ -1115,15 +1127,13 @@
         : keys.map(k => `<div class="compare-banner" style="margin-bottom:6px;"><b>${escapeHtml(k)}</b><span>累計有效預報：<b>${Math.round(summaryMap[k] * 10) / 10} 斤</b></span></div>`).join('');
 
       const listContainer = document.getElementById('dirForecastDetailList');
-      listContainer.innerHTML = targetForecasts.length === 0
-        ? '<p style="text-align:center; color:#777; padding:12px 0;">此日期尚無農友預報明細</p>'
-        : targetForecasts.slice(0, 50).map(r => {
-        let statusClass = 'badge-wait';
-        if (r.status === '已轉交貨') statusClass = 'badge-ok';
-        else if (r.status === '已取消') statusClass = 'badge-cancel';
+      listContainer.innerHTML = activeForecasts.length === 0
+        ? '<p style="text-align:center; color:#777; padding:12px 0;">此日期尚無農友有效預報明細</p>'
+        : activeForecasts.slice(0, 50).map(r => {
+        const statusClass = (r.status === '已轉交貨') ? 'badge-ok' : 'badge-wait';
 
         return `
-          <div class="hist-item" style="${r.status === '已取消' ? 'opacity:0.65;' : ''}">
+          <div class="hist-item">
             <div style="display:flex; justify-content:space-between; align-items:center;">
               <b>🗓️ ${escapeHtml(r.forecastDate)} ｜ 👨‍🌾 ${escapeHtml(r.farmerName)}</b>
               <span class="${statusClass}">${escapeHtml(r.status)}</span>
@@ -1496,7 +1506,7 @@
         else unpaidAmount += r.totalPrice;
       });
 
-      const activeForecasts = filteredForecasts.filter(r => r.status !== '已取消');
+      const activeForecasts = filteredForecasts.filter(r => !isForecastCancelled(r));
       const forecastCatties = activeForecasts.reduce((sum, r) => sum + r.catties, 0);
       const avgPrice = totalCatties > 0 ? Math.round((totalAmount / totalCatties) * 10) / 10 : 0;
       const achieveRate = forecastCatties > 0 ? Math.round((totalCatties / forecastCatties) * 100) + '%' : '無同期預報';
@@ -1545,7 +1555,7 @@
         foreContainer.innerHTML = filteredForecasts.map(r => {
           let badgeClass = 'badge-wait';
           if (r.status === '已轉交貨') badgeClass = 'badge-ok';
-          else if (r.status === '已取消') badgeClass = 'badge-cancel';
+          else if (isForecastCancelled(r)) badgeClass = 'badge-cancel';
 
           const actionBtns = (r.status === '待交貨') ? `
             <div class="forecast-action-bar">
@@ -1556,7 +1566,7 @@
           ` : '';
 
           return `
-            <div class="hist-item" style="${r.status === '已取消' ? 'opacity:0.65;' : ''}">
+            <div class="hist-item" style="${isForecastCancelled(r) ? 'opacity:0.65;' : ''}">
               <div style="display:flex; justify-content:space-between; align-items:center;">
                 <b>🗓️ 預計 ${escapeHtml(r.forecastDate)} ｜ ${escapeHtml(r.category)}－${escapeHtml(r.variety)}</b>
                 <span class="${badgeClass}">${escapeHtml(r.status)}</span>
