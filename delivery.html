@@ -377,6 +377,11 @@
 
     <!-- 子分頁 3：預報彙整 -->
     <div id="dirView3" style="display:none;">
+      <div class="dash-filter-bar">
+        <select id="dirForecastDateFilter" onchange="renderDirectorForecasts()">
+          <option value="ALL">📅 全部日期</option>
+        </select>
+      </div>
       <h4 style="margin:4px 0 8px 0; color:#00695c;">📦 各品項／品種有效預報總量統計</h4>
       <div id="dirForecastSummary"></div>
       <h4 style="margin:14px 0 8px 0; color:#334155;">📝 農友預報明細列表</h4>
@@ -871,6 +876,7 @@
           }
           renderDirectorViews();
           renderDirectorVerifyList();
+          renderDirectorForecastDateFilter();
           renderDirectorForecasts();
           renderDirectorPriceEditor();
           renderDirectorOpenDateGrid();
@@ -1044,9 +1050,46 @@
       });
     }
 
+    function renderDirectorForecastDateFilter() {
+      const sel = document.getElementById('dirForecastDateFilter');
+      if (!sel) return;
+      const prevVal = sel.value || 'ALL';
+
+      const openSet = new Set(openForecastDates || []);
+      const pastDates = [...new Set((directorData.forecasts || []).map(r => r.forecastDate).filter(d => d && !openSet.has(d)))].sort().reverse();
+
+      let html = '<option value="ALL">📅 全部日期</option>';
+      if (openForecastDates && openForecastDates.length > 0) {
+        html += '<optgroup label="🟢 目前開放交貨日">';
+        openForecastDates.forEach(d => {
+          html += `<option value="${escapeHtml(d)}">${escapeHtml(formatDateWithWeekday(d))}（開放中）</option>`;
+        });
+        html += '</optgroup>';
+      }
+      if (pastDates.length > 0) {
+        html += '<optgroup label="📁 其他歷史預報日">';
+        pastDates.forEach(d => {
+          html += `<option value="${escapeHtml(d)}">${escapeHtml(formatDateWithWeekday(d))}</option>`;
+        });
+        html += '</optgroup>';
+      }
+
+      sel.innerHTML = html;
+      if ([...sel.options].some(o => o.value === prevVal)) {
+        sel.value = prevVal;
+      } else {
+        sel.value = 'ALL';
+      }
+    }
+
     function renderDirectorForecasts() {
+      const selDate = document.getElementById('dirForecastDateFilter')?.value || 'ALL';
+      const targetForecasts = (selDate === 'ALL')
+        ? directorData.forecasts
+        : directorData.forecasts.filter(r => r.forecastDate === selDate);
+
       const summaryMap = {};
-      directorData.forecasts.filter(r => r.status !== '已取消').forEach(r => {
+      targetForecasts.filter(r => r.status !== '已取消').forEach(r => {
         const key = `${r.category}－${r.variety}`;
         summaryMap[key] = (summaryMap[key] || 0) + r.catties;
       });
@@ -1054,11 +1097,13 @@
       const sumContainer = document.getElementById('dirForecastSummary');
       const keys = Object.keys(summaryMap);
       sumContainer.innerHTML = keys.length === 0
-        ? '<p style="color:#777;">尚無有效預報資料</p>'
+        ? '<p style="color:#777;">此日期尚無有效預報資料</p>'
         : keys.map(k => `<div class="compare-banner" style="margin-bottom:6px;"><b>${escapeHtml(k)}</b><span>累計有效預報：<b>${Math.round(summaryMap[k] * 10) / 10} 斤</b></span></div>`).join('');
 
       const listContainer = document.getElementById('dirForecastDetailList');
-      listContainer.innerHTML = directorData.forecasts.slice(0, 30).map(r => {
+      listContainer.innerHTML = targetForecasts.length === 0
+        ? '<p style="text-align:center; color:#777; padding:12px 0;">此日期尚無農友預報明細</p>'
+        : targetForecasts.slice(0, 50).map(r => {
         let statusClass = 'badge-wait';
         if (r.status === '已轉交貨') statusClass = 'badge-ok';
         else if (r.status === '已取消') statusClass = 'badge-cancel';
@@ -1120,6 +1165,7 @@
       }
       renderDirectorOpenDateGrid();
       renderFarmerForecastDateDropdown();
+      renderDirectorForecastDateFilter();
 
       // 短暫鎖定該按鈕避免連點
       const btn = document.getElementById(`btnOpenDate_${dateStr}`);
@@ -1139,6 +1185,7 @@
           openForecastDates = prevOpenDates;
           renderDirectorOpenDateGrid();
           renderFarmerForecastDateDropdown();
+          renderDirectorForecastDateFilter();
           return;
         }
         if (data.status === 'success') {
@@ -1146,6 +1193,7 @@
             openForecastDates = data.openDates;
             renderDirectorOpenDateGrid();
             renderFarmerForecastDateDropdown();
+            renderDirectorForecastDateFilter();
           } else if (btn) {
             btn.disabled = false;
           }
@@ -1153,6 +1201,7 @@
           openForecastDates = prevOpenDates;
           renderDirectorOpenDateGrid();
           renderFarmerForecastDateDropdown();
+          renderDirectorForecastDateFilter();
           alert('切換失敗：' + (data.message || '未知錯誤'));
         }
       })
@@ -1160,6 +1209,7 @@
         openForecastDates = prevOpenDates;
         renderDirectorOpenDateGrid();
         renderFarmerForecastDateDropdown();
+        renderDirectorForecastDateFilter();
         alert('網路連線異常，已還原狀態：' + err.message);
       });
     }
