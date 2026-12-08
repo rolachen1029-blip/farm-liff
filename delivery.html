@@ -233,8 +233,10 @@
       <div id="deliveryForecastQuickList"></div>
     </div>
 
-    <label style="color:#e65100;">1. 📅 實際交貨日期：</label>
-    <input type="date" id="deliveryDate">
+    <label style="color:#e65100;">1. 📅 實際交貨日期（請從合作社開放日期挑選）：</label>
+    <select id="deliveryDate">
+      <option value="">⏳ 載入開放日期中...</option>
+    </select>
 
     <div id="deliveryItemList"></div>
     <button type="button" class="btn-add" style="border-color:#e65100; color:#e65100; background:#fff3e0;" onclick="addDeliveryItem()">➕ 增加其他品項 / 品種</button>
@@ -512,10 +514,17 @@
     }
 
     function renderFarmerForecastDateDropdown() {
-      const sel = document.getElementById('forecastDate');
-      if (!sel) return;
-      const prevVal = sel.value;
-      sel.innerHTML = buildForecastDateSelectOptionsHtml(prevVal);
+      const selFc = document.getElementById('forecastDate');
+      if (selFc) {
+        const prevVal = selFc.value;
+        selFc.innerHTML = buildForecastDateSelectOptionsHtml(prevVal);
+      }
+      const selDel = document.getElementById('deliveryDate');
+      if (selDel) {
+        const todayStr = new Date().toISOString().split('T')[0];
+        const prevDelVal = selDel.value || ((openForecastDates || []).includes(todayStr) ? todayStr : '');
+        selDel.innerHTML = buildForecastDateSelectOptionsHtml(prevDelVal);
+      }
     }
 
     function getValidIdToken() {
@@ -543,7 +552,6 @@
     window.onload = function() {
       const today = new Date();
       const todayStr = today.toISOString().split('T')[0];
-      document.getElementById('deliveryDate').value = todayStr;
 
       const firstDay = new Date(today.getFullYear(), today.getMonth(), 1).toISOString().split('T')[0];
       document.getElementById('dirStartDate').value = firstDay;
@@ -716,6 +724,12 @@
       }
 
       switchTab('delivery');
+
+      const selDel = document.getElementById('deliveryDate');
+      if (selDel && fc.forecastDate) {
+        selDel.innerHTML = buildForecastDateSelectOptionsHtml(fc.forecastDate);
+        selDel.value = fc.forecastDate;
+      }
 
       const listEl = document.getElementById('deliveryItemList');
       if (listEl.children.length === 1) {
@@ -2081,7 +2095,7 @@
       });
 
       if (!deliveryDate || items.length === 0) {
-        alert('請填寫交貨斤數！');
+        alert('請選擇實際交貨日期並填寫交貨斤數！');
         return;
       }
       if (compressedPhotosBase64.length === 0) {
