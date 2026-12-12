@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>然婕軒合作社｜農民交貨與管理看板</title>
+  <!-- 載入 SheetJS 支援管理員匯出通路用 .xlsx 檔案 -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f4f6f8; color: #212121; margin: 0; font-size: 16px; padding-bottom: 30px; }
     .nav-tabs { display: flex; background: #fff; border-bottom: 3px solid #2e7d32; position: sticky; top: 0; z-index: 50; }
@@ -37,7 +39,27 @@
     .btn-remove { background: #ffebee; color: #c62828; border: none; border-radius: 6px; padding: 4px 10px; font-weight: bold; cursor: pointer; }
 
     .row-2col { display: flex; gap: 8px; }
-    .row-2col > div { flex: 1; }
+    .row-2col > div { flex: 1; min-width: 0; }
+
+    /* 小番茄有蒂 / 去蒂無預設必選按鈕 */
+    .spec-pick-wrap {
+      margin-top: 10px; background: #fffbeb; border: 1.5px solid #fcd34d; border-radius: 9px; padding: 10px;
+    }
+    .spec-pick-title { font-size: 13.5px; font-weight: bold; color: #92400e; margin-bottom: 6px; }
+    .spec-pick-row { display: flex; gap: 8px; }
+    .spec-btn {
+      flex: 1; padding: 11px 6px; border-radius: 8px; border: 2px solid #cbd5e1; background: #fff;
+      color: #475569; font-size: 15px; font-weight: bold; cursor: pointer; transition: all 0.15s;
+    }
+    .spec-btn.selected-stem { background: #e8f5e9; border-color: #2e7d32; color: #1b5e20; box-shadow: 0 2px 5px rgba(46,125,50,0.18); }
+    .spec-btn.selected-nostem { background: #fff3e0; border-color: #e65100; color: #bf360c; box-shadow: 0 2px 5px rgba(230,81,0,0.18); }
+
+    .spec-badge {
+      display: inline-block; font-size: 11px; font-weight: bold; padding: 2px 6px; border-radius: 6px;
+      margin-left: 4px; vertical-align: middle;
+    }
+    .spec-badge.stem { background: #e8f5e9; color: #1b5e20; border: 1px solid #a5d6a7; }
+    .spec-badge.nostem { background: #fff3e0; color: #bf360c; border: 1px solid #ffcc80; }
 
     .subtotal-bar {
       margin-top: 10px; padding: 8px 12px; background: #e8f5e9; border-radius: 8px;
@@ -89,50 +111,131 @@
     }
 
     .sub-tabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
-    .sub-tab-btn { flex: 1; min-width: 64px; padding: 9px 4px; border-radius: 8px; border: 1.5px solid #cbd5e1; background: #fff; font-weight: bold; font-size: 12px; color: #475569; cursor: pointer; }
+    .sub-tabs.grid-3x2 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .sub-tab-btn { flex: 1; padding: 9px 4px; border-radius: 8px; border: 1.5px solid #cbd5e1; background: #fff; font-weight: bold; font-size: 12.5px; color: #475569; cursor: pointer; }
     .sub-tab-btn.active { background: #1565c0; border-color: #1565c0; color: #fff; }
     .sub-tab-btn.active-purple { background: #4a148c; border-color: #4a148c; color: #fff; }
 
     .hist-item { border: 1.5px solid #e2e8f0; border-radius: 10px; padding: 12px; margin-bottom: 10px; background: #fff; }
+    .hist-item.is-dup { border: 2px solid #ef4444; background: #fef2f2; }
     .badge-wait { background: #fff3e0; color: #e65100; padding: 3px 8px; border-radius: 10px; font-size: 12px; font-weight: bold; }
     .badge-ok { background: #e8f5e9; color: #2e7d32; padding: 3px 8px; border-radius: 10px; font-size: 12px; font-weight: bold; }
     .badge-paid { background: #e3f2fd; color: #1565c0; padding: 3px 8px; border-radius: 10px; font-size: 12px; font-weight: bold; }
     .badge-cancel { background: #eceff1; color: #607d8b; padding: 3px 8px; border-radius: 10px; font-size: 12px; font-weight: bold; }
-    .proof-links { display: flex; gap: 8px; margin-top: 8px; padding-top: 8px; border-top: 1px dashed #e2e8f0; flex-wrap: wrap; }
-    .proof-link { font-size: 12px; color: #1565c0; text-decoration: none; background: #e3f2fd; padding: 5px 10px; border-radius: 6px; font-weight: bold; }
+    .badge-dup { background: #dc2626; color: #fff; padding: 3px 8px; border-radius: 10px; font-size: 11px; font-weight: bold; }
 
-    .btn-dir-verify { background: #2e7d32; color: #fff; border: none; border-radius: 8px; padding: 8px 14px; font-weight: bold; font-size: 14px; cursor: pointer; }
-    .btn-dir-settle { background: #4a148c; color: #fff; border: none; border-radius: 8px; padding: 8px 14px; font-weight: bold; font-size: 14px; cursor: pointer; width: 100%; margin-top: 8px; }
+    .dup-alert-banner {
+      background: #fef2f2; border: 1.5px solid #f87171; border-radius: 10px; padding: 10px 12px;
+      margin-bottom: 10px; font-size: 13px; color: #991b1b; line-height: 1.5;
+    }
+    .deleted-log-box {
+      margin-top: 16px; padding: 11px; border-radius: 10px; background: #f8fafc; border: 1.5px dashed #94a3b8;
+    }
+
+    .proof-links { display: flex; gap: 8px; margin-top: 8px; padding-top: 8px; border-top: 1px dashed #e2e8f0; flex-wrap: wrap; }
+    .proof-link { font-size: 12px; color: #1565c0; text-decoration: none; background: #e3f2fd; padding: 5px 10px; border-radius: 6px; font-weight: bold; border: none; cursor: pointer; }
+
+    .btn-dir-verify { background: #2e7d32; color: #fff; border: none; border-radius: 8px; padding: 8px 12px; font-weight: bold; font-size: 13.5px; cursor: pointer; }
+    .btn-dir-del { background: #ffebee; color: #c62828; border: 1px solid #ef9a9a; border-radius: 8px; padding: 8px 10px; font-weight: bold; font-size: 13px; cursor: pointer; }
+    .btn-dir-lock { background: #f1f5f9; color: #64748b; border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 10px; font-weight: bold; font-size: 12px; cursor: not-allowed; }
+    .btn-dir-settle { background: #4a148c; color: #fff; border: none; border-radius: 8px; padding: 10px 14px; font-weight: bold; font-size: 14px; cursor: pointer; width: 100%; margin-top: 8px; }
+    .btn-excel { background: #1d6f42; color: #fff; border: none; border-radius: 8px; padding: 10px 12px; font-weight: bold; font-size: 13.5px; cursor: pointer; width: 100%; }
+
+    /* 🍅 小番茄三分類統計卡 */
+    .tomato-stat-card {
+      background: #fff7ed; border: 1.5px solid #fdba74; border-radius: 10px; padding: 11px 12px; margin-bottom: 12px;
+    }
+    .tomato-stat-header {
+      display: flex; justify-content: space-between; align-items: center; font-weight: bold; font-size: 14px;
+      color: #9a3412; margin-bottom: 8px; padding-bottom: 6px; border-bottom: 1px dashed #fed7aa;
+    }
+    .tomato-group-row {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;
+      padding: 7px 9px; border-radius: 8px; margin-bottom: 6px; font-size: 13px;
+    }
+    .tomato-group-row.red-yunu { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+    .tomato-group-row.red-shengnu { background: #fdf2f8; border: 1px solid #fbcfe8; color: #9d174d; }
+    .tomato-group-row.yellow { background: #fefce8; border: 1px solid #fef08a; color: #854d0e; }
+    .tomato-var-sub { font-size: 11.5px; color: #64748b; margin-top: 3px; font-weight: normal; }
+    .tomato-stat-footer {
+      display: flex; justify-content: space-between; font-size: 12px; color: #7c2d12;
+      padding-top: 6px; border-top: 1px dashed #fed7aa;
+    }
+    .region-tomato-mini {
+      background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 7px 10px;
+      margin-bottom: 8px; font-size: 12.5px; color: #92400e; line-height: 1.5;
+    }
+    .tomato-badge {
+      display: inline-block; font-size: 10.5px; font-weight: bold; padding: 2px 6px; border-radius: 6px;
+      margin-left: 4px; vertical-align: middle;
+    }
+    .tomato-badge.red-yunu { background: #fee2e2; color: #991b1b; }
+    .tomato-badge.red-shengnu { background: #fce7f3; color: #9d174d; }
+    .tomato-badge.yellow { background: #fef9c3; color: #854d0e; }
 
     /* 未來 14 天一鍵開關按鈕 */
     .date-toggle-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
     .date-toggle-btn {
       padding: 14px 10px; border-radius: 12px; border: 2px solid #cbd5e1; background: #f8fafc;
-      color: #64748b; font-weight: bold; font-size: 16px; cursor: pointer; text-align: center;
-      transition: all 0.15s;
+      color: #64748b; font-weight: bold; font-size: 16px; cursor: pointer; text-align: center; transition: all 0.15s;
     }
     .date-toggle-btn.open {
-      background: #e8f5e9; border-color: #2e7d32; color: #1b5e20;
-      box-shadow: 0 2px 6px rgba(46,125,50,0.18);
+      background: #e8f5e9; border-color: #2e7d32; color: #1b5e20; box-shadow: 0 2px 6px rgba(46,125,50,0.18);
     }
     .date-toggle-status { display: block; font-size: 12px; margin-top: 4px; font-weight: normal; }
+
+    /* 首次綁定地區選擇大按鈕 */
+    .region-pick-row { display: flex; gap: 8px; margin-bottom: 15px; }
+    .region-pick-btn {
+      flex: 1; padding: 12px 6px; border-radius: 8px; border: 2px solid #cbd5e1;
+      background: #f8fafc; color: #475569; font-size: 15px; font-weight: bold; cursor: pointer;
+    }
+    .region-pick-btn.selected { background: #e8f5e9; border-color: #2e7d32; color: #1b5e20; }
+
+    /* Excel 預覽表格 */
+    .excel-preview-table { width: 100%; border-collapse: collapse; font-size: 11.5px; margin-bottom: 12px; }
+    .excel-preview-table th { background: #1d6f42; color: #fff; padding: 6px 5px; border: 1px solid #165934; white-space: nowrap; text-align: left; }
+    .excel-preview-table td { padding: 5px; border: 1px solid #cbd5e1; white-space: nowrap; }
+    .excel-preview-table tr:nth-child(even) td { background: #f8fafc; }
+    .excel-preview-table tr.total-row td { background: #ecfdf5; font-weight: bold; color: #065f46; }
+
+    /* 通用彈窗與非阻斷提示條 */
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.72); z-index: 10000;
+      justify-content: center; align-items: center; padding: 14px; box-sizing: border-box;
+    }
+    .modal-box {
+      background: #fff; border-radius: 14px; width: 100%; max-width: 440px; max-height: 88vh;
+      overflow-y: auto; padding: 16px; box-shadow: 0 12px 32px rgba(0,0,0,0.3); box-sizing: border-box;
+    }
+    .toast-bar {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #0f172a;
+      color: #fff; padding: 10px 16px; border-radius: 999px; font-size: 13.5px; font-weight: bold;
+      z-index: 12000; display: none; box-shadow: 0 6px 20px rgba(0,0,0,0.35); max-width: 92vw; text-align: center;
+    }
   </style>
 </head>
 <body>
 
   <!-- 首次使用綁定彈窗 -->
-  <div id="bindModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 9999; justify-content: center; align-items: center;">
-    <div style="background: #fff; padding: 20px; border-radius: 12px; width: 85%; max-width: 300px; text-align: center;">
-      <h3 style="margin-top: 0; color: #2e7d32;">🌾 首次使用綁定</h3>
-      <p style="font-size: 14px; color: #666;">請輸入您的<b>真實姓名</b>（僅需輸入一次）：</p>
-      <input type="text" id="inputBindName" placeholder="例如：蔡勝豪" style="margin-bottom: 15px;">
-      <button onclick="submitBinding()" style="width: 100%; padding: 12px; background: #2e7d32; color: #fff; border: none; border-radius: 6px; font-size: 16px; font-weight: bold;">確認送出</button>
+  <div id="bindModal" class="modal-backdrop">
+    <div class="modal-box" style="max-width:310px; text-align:center;">
+      <h3 style="margin-top:0; color:#2e7d32;">🌾 首次使用綁定</h3>
+      <p style="font-size:14px; color:#666; margin-bottom:6px;">請輸入您的<b>真實姓名</b>（僅需輸入一次）：</p>
+      <input type="text" id="inputBindName" placeholder="例如：蔡勝豪" style="margin-bottom:12px;">
+      <p style="font-size:14px; color:#666; margin:4px 0 8px 0;">請點選您的<b>所屬地區</b>：</p>
+      <input type="hidden" id="inputBindRegion" value="">
+      <div class="region-pick-row">
+        <button type="button" id="btnBindRegionAlian" class="region-pick-btn" onclick="selectBindRegion('阿蓮')">📍 阿蓮地區</button>
+        <button type="button" id="btnBindRegionMeinong" class="region-pick-btn" onclick="selectBindRegion('美濃')">📍 美濃地區</button>
+      </div>
+      <button type="button" onclick="submitBinding()" style="width:100%; padding:12px; background:#2e7d32; color:#fff; border:none; border-radius:8px; font-size:16px; font-weight:bold; cursor:pointer;">確認送出</button>
     </div>
   </div>
 
   <!-- ✏️ 修改預報彈窗 -->
-  <div id="editForecastModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.65); z-index: 9998; justify-content: center; align-items: center; padding: 12px; box-sizing: border-box;">
-    <div style="background: #fff; padding: 18px; border-radius: 14px; width: 100%; max-width: 420px; max-height: 90vh; overflow-y: auto;">
+  <div id="editForecastModal" class="modal-backdrop">
+    <div class="modal-box">
       <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #eee; padding-bottom:8px;">
         <h3 style="margin:0; color:#1565c0;">✏️ 修改交貨預報</h3>
         <button type="button" onclick="closeEditForecastModal()" style="background:#eee; border:none; border-radius:50%; width:32px; height:32px; font-size:18px; cursor:pointer;">✕</button>
@@ -150,6 +253,15 @@
         <div>
           <label style="margin-top:10px;">品種：</label>
           <select id="editFcVariety"></select>
+        </div>
+      </div>
+
+      <div id="editFcSpecWrap" class="spec-pick-wrap" style="display:none;">
+        <div class="spec-pick-title">🍅 請選擇小番茄規格（必選）：</div>
+        <input type="hidden" id="editFcSpec" value="">
+        <div class="spec-pick-row">
+          <button type="button" id="btnEditFcStem" class="spec-btn" onclick="selectEditFcSpec('有蒂')">🌿 有蒂</button>
+          <button type="button" id="btnEditFcNoStem" class="spec-btn" onclick="selectEditFcSpec('去蒂')">✂️ 去蒂</button>
         </div>
       </div>
 
@@ -177,19 +289,52 @@
   </div>
 
   <!-- 🖼️ 免登入圖片預覽彈窗 -->
-  <div id="imagePreviewModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.82); z-index:10000; justify-content:center; align-items:center; padding:14px; box-sizing:border-box;">
-    <div style="background:#fff; border-radius:12px; width:100%; max-width:460px; max-height:90vh; display:flex; flex-direction:column; overflow:hidden;">
+  <div id="imagePreviewModal" class="modal-backdrop">
+    <div class="modal-box" style="padding:0; overflow:hidden; max-width:460px;">
       <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 14px; border-bottom:1px solid #e2e8f0; background:#f8fafc;">
         <b id="imgPreviewTitle" style="color:#1e293b; font-size:15px;">🖼️ 檢視憑證</b>
         <button type="button" onclick="closeImagePreviewModal()" style="background:#e2e8f0; border:none; border-radius:50%; width:32px; height:32px; font-size:16px; font-weight:bold; cursor:pointer;">✕</button>
       </div>
       <div style="padding:12px; overflow-y:auto; text-align:center; min-height:180px; display:flex; flex-direction:column; justify-content:center; align-items:center;">
         <div id="imgPreviewLoading" style="color:#64748b; font-size:15px; padding:30px 0;">⏳ 安全讀取圖片中，請稍候...</div>
-        <img id="imgPreviewEl" src="" style="display:none; max-width:100%; height:auto; border-radius:8px; border:1px solid #cbd5e1;">
+        <img id="imgPreviewEl" src="" alt="憑證預覽" style="display:none; max-width:100%; height:auto; border-radius:8px; border:1px solid #cbd5e1;">
         <div id="imgPreviewHint" style="display:none; font-size:12px; color:#64748b; margin-top:8px;">💡 長按圖片即可儲存至手機相簿</div>
       </div>
     </div>
   </div>
+
+  <!-- 📥 通路專用 Excel 預覽與下載彈窗 -->
+  <div id="excelPreviewModal" class="modal-backdrop">
+    <div class="modal-box" style="max-width:560px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e2e8f0; padding-bottom:8px; margin-bottom:10px;">
+        <b id="excelModalTitle" style="color:#1d6f42; font-size:15px;">📥 通路專用 Excel 預覽</b>
+        <button type="button" onclick="closeExcelPreviewModal()" style="background:#e2e8f0; border:none; border-radius:50%; width:30px; height:30px; cursor:pointer;">✕</button>
+      </div>
+      <div id="excelFileNameText" style="font-size:12px; color:#475569; background:#f1f5f9; padding:6px 10px; border-radius:6px; margin-bottom:10px;"></div>
+      <div style="font-size:12.5px; font-weight:bold; color:#0f172a; margin-bottom:4px;">📄 工作表 1：各品種數量總表（含農友名與件數換算 20斤=1件，已隱藏單價與貨款）</div>
+      <div id="excelSheet1Preview" style="overflow-x:auto;"></div>
+      <div style="font-size:12.5px; font-weight:bold; color:#0f172a; margin:8px 0 4px 0;">🍅 工作表 2：小番茄分類彙總（含件數換算 20斤=1件）</div>
+      <div id="excelSheet2Preview" style="overflow-x:auto;"></div>
+      <div style="display:flex; gap:8px; margin-top:12px;">
+        <button type="button" onclick="closeExcelPreviewModal()" style="flex:1; padding:11px; background:#e2e8f0; color:#334155; border:none; border-radius:8px; font-weight:bold; cursor:pointer;">關閉</button>
+        <button type="button" onclick="downloadLatestExcel()" style="flex:2; padding:11px; background:#1d6f42; color:#fff; border:none; border-radius:8px; font-weight:bold; cursor:pointer;">⬇️ 下載 .xlsx 檔案</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ⚠️ 自訂確認彈窗（取代瀏覽器 confirm） -->
+  <div id="confirmModal" class="modal-backdrop">
+    <div class="modal-box" style="max-width:340px; text-align:center;">
+      <div style="font-size:28px; margin-bottom:6px;">⚠️</div>
+      <div id="confirmModalMsg" style="font-size:14px; color:#1e293b; line-height:1.6; white-space:pre-line; margin-bottom:16px;"></div>
+      <div style="display:flex; gap:8px;">
+        <button type="button" onclick="closeConfirmModal()" style="flex:1; padding:10px; background:#e2e8f0; color:#334155; border:none; border-radius:8px; font-weight:bold; cursor:pointer;">取消</button>
+        <button type="button" id="confirmModalOkBtn" style="flex:1; padding:10px; background:#dc2626; color:#fff; border:none; border-radius:8px; font-weight:bold; cursor:pointer;">確定執行</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastEl" class="toast-bar"></div>
 
   <!-- 頂部功能切換 -->
   <div class="nav-tabs">
@@ -246,9 +391,9 @@
       <div style="margin-top:4px;">預估總貨款：<span class="amt" id="grandTotalDisplay">$0 元</span></div>
     </div>
 
-    <label style="color:#c62828;">2. 🖼️ 從手機相簿上傳照片（必填，不限張數，可多次選取）：</label>
+    <label style="color:#c62828;">2. 🖼️ 從手機相簿上傳照片（必填，不限張數，自動押日期浮水印）：</label>
     <div style="font-size:13px; color:#c62828; background:#ffebee; border:1px solid #ef9a9a; border-radius:6px; padding:6px 10px; margin-top:4px; font-weight:bold;">
-      ⚠️ 備註：請務必上傳甜度檢測照片
+      ⚠️ 備註：請務必上傳甜度檢測照片（系統會自動押上「然婕軒合作社｜上傳日期時間｜農友姓名」浮水印）
     </div>
     <input type="file" id="photoInput" accept="image/*" multiple onchange="handlePhotoSelect(this)" style="margin-top:6px; font-size:15px;">
     <div id="photoPreviewWrap" style="margin-top:8px; display:none; flex-wrap:wrap; gap:8px;"></div>
@@ -327,12 +472,13 @@
       <button type="button" onclick="loadDirectorData()" style="background:#f3e5f5; color:#4a148c; border:1px solid #ce93d8; border-radius:8px; padding:6px 10px; font-weight:bold; font-size:13px; cursor:pointer;">🔄 同步最新資料</button>
     </div>
 
-    <div class="sub-tabs">
+    <div class="sub-tabs grid-3x2">
       <button id="btnDirSub1" class="sub-tab-btn active-purple" onclick="switchDirSubTab(1)">📊 結算</button>
       <button id="btnDirSub2" class="sub-tab-btn" onclick="switchDirSubTab(2)">🧾 驗收</button>
       <button id="btnDirSub3" class="sub-tab-btn" onclick="switchDirSubTab(3)">📅 預報</button>
       <button id="btnDirSub4" class="sub-tab-btn" onclick="switchDirSubTab(4)">💰 單價</button>
       <button id="btnDirSub5" class="sub-tab-btn" onclick="switchDirSubTab(5)">🗓️ 開放日</button>
+      <button id="btnDirSub6" class="sub-tab-btn" onclick="switchDirSubTab(6)">總計</button>
     </div>
 
     <!-- 子分頁 1：結算總表 -->
@@ -365,36 +511,44 @@
       <div id="dirFarmerSummaryList">⏳ 讀取中...</div>
     </div>
 
-    <!-- 子分頁 2：驗收簽名 -->
+    <!-- 子分頁 2：驗收簽名（含方案 A 疑似重複偵測與備份刪除） -->
     <div id="dirView2" style="display:none;">
       <div class="dash-filter-bar">
         <select id="dirVerifyFilter" onchange="renderDirectorVerifyList()">
           <option value="ALL">📋 全部交貨單</option>
           <option value="WAIT" selected>⏳ 僅看「待管理員驗收」</option>
+          <option value="DUP">⚠️ 僅看「疑似重複交貨」</option>
           <option value="OK">✅ 已驗收紀錄</option>
         </select>
       </div>
+      <div id="dirDupBanner" class="dup-alert-banner" style="display:none;"></div>
       <div id="dirVerifyList"></div>
+      <div id="dirDeletedLogSection" class="deleted-log-box" style="display:none;">
+        <b style="font-size:13.5px; color:#475569;">📜 交貨刪除紀錄（最近 30 筆備份留底）</b>
+        <div id="dirDeletedLogList"></div>
+      </div>
     </div>
 
-    <!-- 子分頁 3：預報彙整 -->
+    <!-- 子分頁 3：預報彙整（含小番茄三分類 ＋ 匯出通路 Excel） -->
     <div id="dirView3" style="display:none;">
       <div class="dash-filter-bar">
         <select id="dirForecastDateFilter" onchange="renderDirectorForecasts()">
           <option value="ALL">📅 全部日期</option>
         </select>
       </div>
+      <button type="button" class="btn-excel" style="margin-bottom:10px;" onclick="exportChannelExcel('FORECAST', document.getElementById('dirForecastDateFilter').value)">📥 匯出當日預報通路 Excel (.xlsx)</button>
+      <div id="dirForecastTomatoBox" style="display:none;"></div>
       <h4 style="margin:4px 0 8px 0; color:#00695c;">📦 各品項／品種有效預報總量統計</h4>
       <div id="dirForecastSummary"></div>
-      <h4 style="margin:14px 0 8px 0; color:#334155;">📝 農友預報明細列表</h4>
+      <h4 style="margin:14px 0 8px 0; color:#334155;">📝 農友有效預報明細列表</h4>
       <div id="dirForecastDetailList"></div>
     </div>
 
-    <!-- 子分頁 4：極簡單價管理（改數字按儲存，自動記更新日期） -->
+    <!-- 子分頁 4：極簡單價管理（有蒂/去蒂統一單價 ＋ 小番茄果色與分類設定） -->
     <div id="dirView4" style="display:none;">
       <div id="dirPriceCatTabs" style="display:flex; gap:6px; overflow-x:auto; padding-bottom:6px; margin-bottom:8px;"></div>
       <div style="margin-bottom:10px;">
-        <input type="text" id="dirPriceSearchInput" placeholder="🔍 搜尋品種（例：玉女、珍珠、11號）..." oninput="renderDirectorPriceEditor()" style="margin-top:0; padding:8px 12px; font-size:15px;">
+        <input type="text" id="dirPriceSearchInput" placeholder="🔍 搜尋品種（例：玉女、紅麗旺、金瑩）..." oninput="renderDirectorPriceEditor()" style="margin-top:0; padding:8px 12px; font-size:15px;">
       </div>
 
       <div id="dirPriceEditorList"></div>
@@ -405,7 +559,7 @@
         <div class="row-2col">
           <div>
             <label style="margin-top:6px; font-size:14px;">品項：</label>
-            <select id="newProdCat">
+            <select id="newProdCat" onchange="onNewProdCatChange()">
               <option value="芭樂">芭樂</option>
               <option value="小番茄">小番茄</option>
               <option value="棗子">棗子</option>
@@ -416,9 +570,25 @@
             <input type="text" id="newProdVar" placeholder="例：珍珠 / 玉女 / 11號">
           </div>
         </div>
+        <div id="newProdTomatoFields" class="row-2col" style="display:none; background:#fff7ed; padding:8px; border-radius:8px; margin-top:8px; border:1px solid #fed7aa;">
+          <div>
+            <label style="margin-top:0; font-size:13px; color:#9a3412;">果色（計價 G 欄）：</label>
+            <select id="newProdColor" onchange="onNewProdColorChange()">
+              <option value="紅色">🔴 紅色</option>
+              <option value="黃色">🟡 黃色</option>
+            </select>
+          </div>
+          <div id="newProdSubtypeWrap">
+            <label style="margin-top:0; font-size:13px; color:#9a3412;">分類（計價 H 欄）：</label>
+            <select id="newProdSubtype">
+              <option value="玉女">玉女</option>
+              <option value="聖女">聖女</option>
+            </select>
+          </div>
+        </div>
         <div class="row-2col">
           <div>
-            <label style="margin-top:6px; font-size:14px;">單價(元/斤)：</label>
+            <label style="margin-top:6px; font-size:14px;">統一單價(元/斤)：</label>
             <input type="number" id="newProdPrice" placeholder="例：50">
           </div>
           <div>
@@ -434,9 +604,59 @@
     <div id="dirView5" style="display:none;">
       <div style="background:#e8f5e9; border:1.5px solid #81c784; border-radius:10px; padding:12px; margin-bottom:10px; font-size:14px; color:#1b5e20; line-height:1.5;">
         <b>👆 點一下日期即可切換開放狀態</b><br>
-        綠色代表「開放農友預報」，灰色代表「關閉」；過期日期會自動隱藏。
+        綠色代表「開放農友預報與交貨」，灰色代表「關閉」；過期日期會自動隱藏。
       </div>
       <div id="dirOpenDateGrid" class="date-toggle-grid"></div>
+    </div>
+
+    <!-- 子分頁 6：總計（每日阿蓮／美濃兩區貨量總結 ＋ 番茄分類 ＋ 匯出 Excel） -->
+    <div id="dirView6" style="display:none;">
+      <div style="display:flex; gap:6px; margin-bottom:10px;">
+        <button type="button" class="btn-dir-settle" style="margin-top:0; flex:1; background:#00695c; font-size:13px;" onclick="copyRegionDailySummary()">📋 複製 LINE 日報</button>
+        <button type="button" class="btn-excel" style="flex:1; font-size:13px;" onclick="exportChannelExcel(document.getElementById('dirRegionMode').value, document.getElementById('dirRegionDate').value)">📥 匯出通路 Excel</button>
+      </div>
+
+      <div class="dash-filter-bar">
+        <input type="date" id="dirRegionDate" onchange="renderDirectorRegionSummary()">
+        <select id="dirRegionMode" onchange="renderDirectorRegionSummary()">
+          <option value="DELIVERY" selected>🚚 實際交貨量</option>
+          <option value="FORECAST">📅 有效預報量</option>
+        </select>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card green">
+          <div class="kpi-label">📍 阿蓮地區</div>
+          <div class="kpi-val" id="dirRegAlianCatties">0 斤</div>
+          <div class="kpi-sub" id="dirRegAlianCount">共 0 筆</div>
+        </div>
+        <div class="kpi-card orange">
+          <div class="kpi-label">📍 美濃地區</div>
+          <div class="kpi-val" id="dirRegMeinongCatties">0 斤</div>
+          <div class="kpi-sub" id="dirRegMeinongCount">共 0 筆</div>
+        </div>
+      </div>
+
+      <div class="compare-banner" style="margin-bottom:10px;">
+        <span>📦 當日兩區合計總量：</span>
+        <b id="dirRegGrandTotal" style="font-size:16px;">0 斤</b>
+      </div>
+
+      <div id="dirRegionTomatoBox" style="display:none;"></div>
+      <div id="dirRegUnassignedAlert" style="display:none; background:#fff8e1; border:1.5px solid #ffb74d; border-radius:8px; padding:10px 12px; margin-bottom:10px; font-size:13px; color:#e65100; line-height:1.5;"></div>
+
+      <h4 style="margin:6px 0 6px 0; color:#1b5e20;">🟢 阿蓮地區明細</h4>
+      <div id="dirRegAlianTomatoBar" class="region-tomato-mini" style="display:none;"></div>
+      <div id="dirRegAlianList"></div>
+
+      <h4 style="margin:14px 0 6px 0; color:#e65100;">🟠 美濃地區明細</h4>
+      <div id="dirRegMeinongTomatoBar" class="region-tomato-mini" style="display:none;"></div>
+      <div id="dirRegMeinongList"></div>
+
+      <div id="dirRegOtherWrap" style="display:none;">
+        <h4 style="margin:14px 0 6px 0; color:#64748b;">⬜ 尚未設定地區明細</h4>
+        <div id="dirRegOtherList"></div>
+      </div>
     </div>
   </div>
 
@@ -446,37 +666,51 @@
     const GAS_API_URL = "https://script.google.com/macros/s/AKfycbwq1GZ2BN6j1GlTeXzjtraD0-HKsBwPwZrdF5_tqeavGY8ekDl_vLy_QMdjS_go6pItqw/exec";
 
     const DEFAULT_PRODUCT_CATALOG = [
-      { category: '芭樂', variety: '珍珠', unitPrice: 32, updatedAt: '', basketWeight: 1 },
-      { category: '芭樂', variety: '帝王', unitPrice: 38, updatedAt: '', basketWeight: 1 },
-      { category: '芭樂', variety: '紅心', unitPrice: 40, updatedAt: '', basketWeight: 1 },
-      { category: '小番茄', variety: '玉女', unitPrice: 65, updatedAt: '', basketWeight: 1 },
-      { category: '小番茄', variety: '184', unitPrice: 55, updatedAt: '', basketWeight: 1 },
-      { category: '小番茄', variety: '蜜2', unitPrice: 55, updatedAt: '', basketWeight: 1 },
-      { category: '小番茄', variety: '蜜媞', unitPrice: 55, updatedAt: '', basketWeight: 1 },
-      { category: '小番茄', variety: '玉后(G2000)', unitPrice: 60, updatedAt: '', basketWeight: 1 },
-      { category: '小番茄', variety: '橙蜜', unitPrice: 55, updatedAt: '', basketWeight: 1 },
-      { category: '小番茄', variety: '金瑩', unitPrice: 55, updatedAt: '', basketWeight: 1 },
-      { category: '小番茄', variety: '麗金', unitPrice: 55, updatedAt: '', basketWeight: 1 },
-      { category: '棗子', variety: '11號', unitPrice: 50, updatedAt: '', basketWeight: 1 },
-      { category: '棗子', variety: '12號', unitPrice: 55, updatedAt: '', basketWeight: 1 },
-      { category: '棗子', variety: '13號', unitPrice: 60, updatedAt: '', basketWeight: 1 },
-      { category: '棗子', variety: '蜜棗', unitPrice: 45, updatedAt: '', basketWeight: 1 },
-      { category: '棗子', variety: '金桃', unitPrice: 50, updatedAt: '', basketWeight: 1 }
+      { category: '芭樂', variety: '珍珠', unitPrice: 32, updatedAt: '', basketWeight: 1, color: '', subtype: '' },
+      { category: '芭樂', variety: '帝王', unitPrice: 38, updatedAt: '', basketWeight: 1, color: '', subtype: '' },
+      { category: '芭樂', variety: '紅心', unitPrice: 40, updatedAt: '', basketWeight: 1, color: '', subtype: '' },
+      { category: '小番茄', variety: '玉女', unitPrice: 65, updatedAt: '', basketWeight: 1, color: '紅色', subtype: '玉女' },
+      { category: '小番茄', variety: '玉后 (G2000)', unitPrice: 60, updatedAt: '', basketWeight: 1, color: '紅色', subtype: '玉女' },
+      { category: '小番茄', variety: '184', unitPrice: 55, updatedAt: '', basketWeight: 1, color: '紅色', subtype: '玉女' },
+      { category: '小番茄', variety: '蜜緹1867', unitPrice: 55, updatedAt: '', basketWeight: 1, color: '紅色', subtype: '玉女' },
+      { category: '小番茄', variety: '蜜2', unitPrice: 55, updatedAt: '', basketWeight: 1, color: '紅色', subtype: '玉女' },
+      { category: '小番茄', variety: '紅麗旺', unitPrice: 48, updatedAt: '', basketWeight: 1, color: '紅色', subtype: '聖女' },
+      { category: '小番茄', variety: '新小女', unitPrice: 46, updatedAt: '', basketWeight: 1, color: '紅色', subtype: '聖女' },
+      { category: '小番茄', variety: '大長女', unitPrice: 45, updatedAt: '', basketWeight: 1, color: '紅色', subtype: '聖女' },
+      { category: '小番茄', variety: '1314', unitPrice: 48, updatedAt: '', basketWeight: 1, color: '紅色', subtype: '聖女' },
+      { category: '小番茄', variety: '金瑩', unitPrice: 55, updatedAt: '', basketWeight: 1, color: '黃色', subtype: '' },
+      { category: '小番茄', variety: '麗金', unitPrice: 55, updatedAt: '', basketWeight: 1, color: '黃色', subtype: '' },
+      { category: '小番茄', variety: '橙蜜', unitPrice: 55, updatedAt: '', basketWeight: 1, color: '黃色', subtype: '' },
+      { category: '棗子', variety: '11號', unitPrice: 50, updatedAt: '', basketWeight: 1, color: '', subtype: '' },
+      { category: '棗子', variety: '12號', unitPrice: 55, updatedAt: '', basketWeight: 1, color: '', subtype: '' },
+      { category: '棗子', variety: '13號', unitPrice: 60, updatedAt: '', basketWeight: 1, color: '', subtype: '' },
+      { category: '棗子', variety: '蜜棗', unitPrice: 45, updatedAt: '', basketWeight: 1, color: '', subtype: '' },
+      { category: '棗子', variety: '金桃', unitPrice: 50, updatedAt: '', basketWeight: 1, color: '', subtype: '' }
     ];
 
     let currentUserName = "";
+    let currentUserRegion = "";
     let isAdminUser = false;
     let productPrices = [];
     let openForecastDates = [];
     let allMyDeliveries = [];
     let allMyForecasts = [];
-    let directorData = { deliveries: [], forecasts: [], prices: [], openDates: [], farmers: [] };
+    let directorData = { deliveries: [], forecasts: [], prices: [], openDates: [], farmers: [], deletedLogs: [] };
     let selectedAdminPriceCat = 'ALL';
+    let lastRegionSummaryText = "";
+    let latestExcelPayload = null;
+    let currentDeliverySubmitToken = "";
+    let pendingConfirmCallback = null;
+    let toastTimer = null;
 
     let forecastCount = 0;
     let deliveryCount = 0;
     let compressedPhotosBase64 = [];
     let canvas, ctx, isDrawing = false, hasSigned = false;
+
+    function generateSubmitToken() {
+      return 'DLV_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10);
+    }
 
     function escapeHtml(str) {
       if (str === null || str === undefined) return '';
@@ -486,6 +720,39 @@
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
+    }
+
+    function isTomatoCategory(cat) {
+      return String(cat || '').includes('番茄');
+    }
+
+    function isForecastCancelled(r) {
+      return String((r && r.status) || '').trim().includes('取消');
+    }
+
+    function renderSpecBadgeHtml(spec) {
+      if (spec === '有蒂') return '<span class="spec-badge stem">🌿 有蒂</span>';
+      if (spec === '去蒂') return '<span class="spec-badge nostem">✂️ 去蒂</span>';
+      return '';
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toastEl');
+      el.innerText = msg;
+      el.style.display = 'block';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.style.display = 'none'; }, 3600);
+    }
+
+    function openConfirmModal(msg, onConfirm) {
+      document.getElementById('confirmModalMsg').innerText = msg;
+      pendingConfirmCallback = onConfirm;
+      document.getElementById('confirmModal').style.display = 'flex';
+    }
+
+    function closeConfirmModal() {
+      pendingConfirmCallback = null;
+      document.getElementById('confirmModal').style.display = 'none';
     }
 
     function formatDateWithWeekday(dateStr) {
@@ -538,24 +805,32 @@
 
     function handleAuthError(resObj) {
       if (resObj && resObj.status === 'auth_error') {
-        alert('登入憑證已過期，正在重新驗證 LINE 身分...');
+        showToast('登入憑證已過期，正在重新驗證 LINE 身分...');
         liff.login();
         return true;
       }
       if (resObj && resObj.status === 'disabled') {
-        alert(resObj.message || '此帳號已停用');
+        showToast(resObj.message || '此帳號已停用');
         return true;
       }
       return false;
     }
 
     window.onload = function() {
+      document.getElementById('confirmModalOkBtn').addEventListener('click', () => {
+        const cb = pendingConfirmCallback;
+        closeConfirmModal();
+        if (typeof cb === 'function') cb();
+      });
+
+      currentDeliverySubmitToken = generateSubmitToken();
+
       const today = new Date();
       const todayStr = today.toISOString().split('T')[0];
-
       const firstDay = new Date(today.getFullYear(), today.getMonth(), 1).toISOString().split('T')[0];
       document.getElementById('dirStartDate').value = firstDay;
       document.getElementById('dirEndDate').value = todayStr;
+      document.getElementById('dirRegionDate').value = todayStr;
 
       const params = new URLSearchParams(window.location.search);
       const initTab = params.get('tab') || 'forecast';
@@ -563,15 +838,23 @@
 
       initSignaturePad();
 
-      liff.init({ liffId: DELIVERY_LIFF_ID }).then(() => {
-        if (!liff.isLoggedIn()) {
-          liff.login();
-        } else {
-          loadInitData();
-        }
-      }).catch(err => {
-        document.querySelectorAll('.user-name-display').forEach(el => el.innerHTML = "⚠️ LIFF 初始化失敗");
-      });
+      // 正式於 LINE LIFF 或外部瀏覽器開啟時自動驗證登入；若在預覽框內則避免重導向閃爍
+      const isPreviewFrame = (window.self !== window.top) && !/line/i.test(navigator.userAgent);
+      if (!isPreviewFrame && typeof liff !== 'undefined') {
+        liff.init({ liffId: DELIVERY_LIFF_ID }).then(() => {
+          if (!liff.isLoggedIn()) {
+            liff.login();
+          } else {
+            loadInitData();
+          }
+        }).catch(err => {
+          document.querySelectorAll('.user-name-display').forEach(el => el.innerHTML = "⚠️ LIFF 初始化失敗");
+        });
+      } else if (isPreviewFrame) {
+        document.querySelectorAll('.user-name-display').forEach(el => {
+          el.innerHTML = "📋 正式版程式碼（請點上方 Code 複製上傳，實際使用請由 LINE 開啟）";
+        });
+      }
     };
 
     function loadInitData() {
@@ -584,11 +867,13 @@
           if (handleAuthError(data)) return;
 
           currentUserName = data.farmer ? data.farmer.name : '未綁定農友';
+          currentUserRegion = data.farmer ? (data.farmer.region || '') : '';
           isAdminUser = !!(data.farmer && data.farmer.isDirector);
 
           const badges = document.querySelectorAll('.user-name-display');
           if (currentUserName !== '未綁定農友') {
-            badges.forEach(b => b.innerHTML = `👨‍🌾 農友：<b>${escapeHtml(currentUserName)}</b>${isAdminUser ? '（管理員）' : ''}`);
+            const regText = currentUserRegion ? `・${escapeHtml(currentUserRegion)}` : '';
+            badges.forEach(b => b.innerHTML = `👨‍🌾 農友：<b>${escapeHtml(currentUserName)}</b>${regText}${isAdminUser ? '（管理員）' : ''}`);
             document.getElementById('bindModal').style.display = 'none';
           } else {
             badges.forEach(b => b.innerHTML = `⚠️ 尚未綁定身分`);
@@ -612,26 +897,36 @@
           renderPendingForecastPanels();
           setupDashboardFilters();
           renderFarmerDashboard();
-        });
+        })
+        .catch(err => showToast('⚠️ 載入資料失敗，請檢查網路連線'));
+    }
+
+    function selectBindRegion(region) {
+      document.getElementById('inputBindRegion').value = region;
+      document.getElementById('btnBindRegionAlian').classList.toggle('selected', region === '阿蓮');
+      document.getElementById('btnBindRegionMeinong').classList.toggle('selected', region === '美濃');
     }
 
     function submitBinding() {
       const nameInput = document.getElementById("inputBindName").value.trim();
-      if (!nameInput) { alert("請先輸入您的姓名！"); return; }
+      const regionInput = document.getElementById("inputBindRegion").value.trim();
+      if (!nameInput) { showToast("⚠️ 請先輸入您的姓名！"); return; }
+      if (!regionInput) { showToast("⚠️ 請先點選您的所屬地區（阿蓮或美濃）！"); return; }
       const idToken = getValidIdToken();
       if (!idToken) return;
 
       fetch(GAS_API_URL, {
         method: "POST",
-        body: JSON.stringify({ action: "bindFarmer", idToken: idToken, userName: nameInput })
+        body: JSON.stringify({ action: "bindFarmer", idToken: idToken, userName: nameInput, region: regionInput })
       })
       .then(res => res.json())
       .then(data => {
         if (handleAuthError(data)) return;
-        alert("綁定成功！歡迎 " + nameInput + " 農友");
+        showToast(`✅ 綁定成功！歡迎 ${nameInput} 農友（${regionInput}地區）`);
         document.getElementById("bindModal").style.display = "none";
         loadInitData();
-      });
+      })
+      .catch(err => showToast('⚠️ 綁定發生錯誤：' + err.message));
     }
 
     function switchTab(tab) {
@@ -662,6 +957,123 @@
     }
 
     // =========================================================
+    // 🍅 小番茄果色 × 玉女／聖女分類統計引擎（方案 A）
+    // =========================================================
+    function normalizeVarietyKey(v) {
+      return String(v || '').replace(/\s+/g, '').toLowerCase();
+    }
+
+    function getTomatoMeta(variety) {
+      const norm = normalizeVarietyKey(variety);
+      const priceSource = (directorData.prices && directorData.prices.length > 0) ? directorData.prices : productPrices;
+      const matched = priceSource.find(p =>
+        isTomatoCategory(p.category) &&
+        (normalizeVarietyKey(p.variety) === norm || (norm === '蜜緹' && normalizeVarietyKey(p.variety).includes('蜜緹')))
+      );
+      if (matched && matched.color) {
+        if (matched.color === '黃色') return { groupKey: 'YELLOW', plainLabel: '黃色', badgeClass: 'yellow' };
+        if (matched.subtype === '聖女') return { groupKey: 'RED_SHENGNU', plainLabel: '紅色×聖女', badgeClass: 'red-shengnu' };
+        return { groupKey: 'RED_YUNU', plainLabel: '紅色×玉女', badgeClass: 'red-yunu' };
+      }
+      if (['金瑩', '麗金', '橙蜜'].some(k => norm.includes(k))) {
+        return { groupKey: 'YELLOW', plainLabel: '黃色', badgeClass: 'yellow' };
+      }
+      if (['紅麗旺', '新小女', '大長女', '1314'].some(k => norm.includes(k))) {
+        return { groupKey: 'RED_SHENGNU', plainLabel: '紅色×聖女', badgeClass: 'red-shengnu' };
+      }
+      if (['玉女', '玉后', 'g2000', '184', '蜜緹', '蜜2'].some(k => norm.includes(k))) {
+        return { groupKey: 'RED_YUNU', plainLabel: '紅色×玉女', badgeClass: 'red-yunu' };
+      }
+      return { groupKey: 'OTHER', plainLabel: '其他小番茄', badgeClass: 'red-yunu' };
+    }
+
+    function computeTomatoStats(records) {
+      const initBucket = () => ({ total: 0, stem: 0, noStem: 0, byVar: {} });
+      const stats = {
+        RED_YUNU: initBucket(),
+        RED_SHENGNU: initBucket(),
+        YELLOW: initBucket(),
+        OTHER: initBucket(),
+        redTotal: 0,
+        yellowTotal: 0,
+        grandTotal: 0
+      };
+
+      (records || []).forEach(r => {
+        if (!isTomatoCategory(r.category)) return;
+        const catties = parseFloat(r.catties) || 0;
+        if (catties <= 0) return;
+        const meta = getTomatoMeta(r.variety);
+        const bucket = stats[meta.groupKey];
+        bucket.total += catties;
+        if (r.spec === '有蒂') bucket.stem += catties;
+        else if (r.spec === '去蒂') bucket.noStem += catties;
+        const vKey = r.spec ? `${r.variety}(${r.spec})` : r.variety;
+        bucket.byVar[vKey] = (bucket.byVar[vKey] || 0) + catties;
+
+        if (meta.groupKey === 'RED_YUNU' || meta.groupKey === 'RED_SHENGNU') stats.redTotal += catties;
+        else if (meta.groupKey === 'YELLOW') stats.yellowTotal += catties;
+        stats.grandTotal += catties;
+      });
+
+      const round1 = n => Math.round(n * 10) / 10;
+      ['RED_YUNU', 'RED_SHENGNU', 'YELLOW', 'OTHER'].forEach(k => {
+        stats[k].total = round1(stats[k].total);
+        stats[k].stem = round1(stats[k].stem);
+        stats[k].noStem = round1(stats[k].noStem);
+      });
+      stats.redTotal = round1(stats.redTotal);
+      stats.yellowTotal = round1(stats.yellowTotal);
+      stats.grandTotal = round1(stats.grandTotal);
+      return stats;
+    }
+
+    function buildTomatoStatCardHtml(stats, title) {
+      const renderRow = (cls, label, b) => {
+        if (b.total <= 0) return '';
+        const specDetail = (b.stem > 0 || b.noStem > 0)
+          ? `（🌿 有蒂 ${b.stem}斤 ／ ✂️ 去蒂 ${b.noStem}斤）` : '';
+        const varDetail = Object.entries(b.byVar)
+          .map(([v, q]) => `${escapeHtml(v)} ${Math.round(q * 10) / 10}斤`).join('、');
+        return `
+          <div class="tomato-group-row ${cls}">
+            <div style="flex:1; min-width:0;">
+              <b>${label}</b> <span style="font-size:11.5px;">${specDetail}</span>
+              <div class="tomato-var-sub">${varDetail}</div>
+            </div>
+            <b style="white-space:nowrap; font-size:15px;">${b.total} 斤</b>
+          </div>
+        `;
+      };
+
+      return `
+        <div class="tomato-stat-card">
+          <div class="tomato-stat-header">
+            <span>${escapeHtml(title)}</span>
+            <span>合計 ${stats.grandTotal} 斤</span>
+          </div>
+          ${renderRow('red-yunu', '🔴 紅色 × 玉女', stats.RED_YUNU)}
+          ${renderRow('red-shengnu', '🔴 紅色 × 聖女', stats.RED_SHENGNU)}
+          ${renderRow('yellow', '🟡 黃色', stats.YELLOW)}
+          ${renderRow('red-yunu', '🍅 其他小番茄', stats.OTHER)}
+          <div class="tomato-stat-footer">
+            <span>🔴 紅色合計：<b>${stats.redTotal} 斤</b></span>
+            <span>🟡 黃色合計：<b>${stats.yellowTotal} 斤</b></span>
+          </div>
+        </div>
+      `;
+    }
+
+    function buildCompactRegionTomatoBar(stats) {
+      if (!stats || stats.grandTotal <= 0) return '';
+      const parts = [];
+      if (stats.RED_YUNU.total > 0) parts.push(`🔴 紅玉女 <b>${stats.RED_YUNU.total}斤</b>`);
+      if (stats.RED_SHENGNU.total > 0) parts.push(`🔴 紅聖女 <b>${stats.RED_SHENGNU.total}斤</b>`);
+      if (stats.YELLOW.total > 0) parts.push(`🟡 黃色 <b>${stats.YELLOW.total}斤</b>`);
+      return `🍅 本區小番茄小計（共 <b>${stats.grandTotal}斤</b>）：${parts.join(' ｜ ')}`;
+    }
+
+    // =========================================================
     // 📋 待交貨預報單渲染（轉交貨 / 修改預報 / 取消預報）
     // =========================================================
     function renderPendingForecastPanels() {
@@ -677,7 +1089,7 @@
           return `
             <div class="hist-item" style="border-color:#80cbc4; background:#f9fdfa;">
               <div style="display:flex; justify-content:space-between; align-items:center;">
-                <b>🗓️ 預計 ${escapeHtml(r.forecastDate)} ｜ ${escapeHtml(r.category)}－${escapeHtml(r.variety)}</b>
+                <b>🗓️ 預計 ${escapeHtml(r.forecastDate)} ｜ ${escapeHtml(r.category)}－${escapeHtml(r.variety)}${renderSpecBadgeHtml(r.spec)}</b>
                 <span class="badge-wait">⏳ 待交貨</span>
               </div>
               <div style="font-size:14px; color:#334155; margin-top:4px;">預估斤數：<b>${r.catties} 斤</b></div>
@@ -702,7 +1114,7 @@
           return `
             <div style="display:flex; justify-content:space-between; align-items:center; background:#fff; padding:8px 10px; border-radius:8px; margin-top:6px; border:1px solid #b2dfdb; gap:6px;">
               <div style="font-size:13px;">
-                <b>${escapeHtml(r.forecastDate)}</b> ${escapeHtml(r.category)}－${escapeHtml(r.variety)}（${r.catties} 斤）
+                <b>${escapeHtml(r.forecastDate)}</b> ${escapeHtml(r.category)}－${escapeHtml(r.variety)}${renderSpecBadgeHtml(r.spec)}（${r.catties} 斤）
               </div>
               <button type="button" onclick="convertForecastToDelivery(${r.rowIndex})" style="background:#00695c; color:#fff; border:none; border-radius:6px; padding:6px 10px; font-weight:bold; font-size:12px; white-space:nowrap; cursor:pointer;">＋ 帶入調整</button>
             </div>
@@ -719,7 +1131,7 @@
       if (existingCard) {
         switchTab('delivery');
         existingCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        alert('此筆預報已經帶入交貨單中，您可以直接修改斤數！');
+        showToast('此筆預報已經帶入交貨單中，您可以直接修改斤數！');
         return;
       }
 
@@ -744,6 +1156,7 @@
       addDeliveryItem({
         category: fc.category,
         variety: fc.variety,
+        spec: fc.spec || '',
         catties: fc.catties,
         forecastRowIndex: fc.rowIndex,
         forecastDate: fc.forecastDate
@@ -764,7 +1177,7 @@
       document.getElementById('editFcCat').innerHTML = getCategoryOptionsHtml();
       document.getElementById('editFcCat').value = fc.category;
 
-      onEditFcCatChange(fc.variety);
+      onEditFcCatChange(fc.variety, fc.spec || '');
 
       document.getElementById('editFcQty').value = fc.catties;
       document.getElementById('editFcUnit').value = '斤';
@@ -777,7 +1190,7 @@
       document.getElementById('editForecastModal').style.display = 'none';
     }
 
-    function onEditFcCatChange(presetVariety) {
+    function onEditFcCatChange(presetVariety, presetSpec) {
       const cat = document.getElementById('editFcCat').value;
       const varSelect = document.getElementById('editFcVariety');
       varSelect.innerHTML = getVarietyOptionsByCat(cat);
@@ -787,6 +1200,15 @@
         const matched = productPrices.findIndex(p => p.category === cat && p.variety === presetVariety);
         if (matched >= 0) varSelect.value = String(matched);
       }
+
+      document.getElementById('editFcSpecWrap').style.display = isTomatoCategory(cat) ? 'block' : 'none';
+      selectEditFcSpec(isTomatoCategory(cat) ? (presetSpec || '') : '');
+    }
+
+    function selectEditFcSpec(spec) {
+      document.getElementById('editFcSpec').value = spec;
+      document.getElementById('btnEditFcStem').className = 'spec-btn' + (spec === '有蒂' ? ' selected-stem' : '');
+      document.getElementById('btnEditFcNoStem').className = 'spec-btn' + (spec === '去蒂' ? ' selected-nostem' : '');
     }
 
     function submitEditForecast() {
@@ -795,9 +1217,14 @@
       const p = productPrices[document.getElementById('editFcVariety').value] || productPrices[0];
       const catties = parseFloat(document.getElementById('editFcQty').value) || 0;
       const note = document.getElementById('editFcNote').value.trim();
+      const spec = isTomatoCategory(p.category) ? (document.getElementById('editFcSpec').value || '') : '';
 
       if (!forecastDate || catties <= 0) {
-        alert('請選擇預計交貨日期並填寫預估斤數！');
+        showToast('⚠️ 請選擇預計交貨日期並填寫預估斤數！');
+        return;
+      }
+      if (isTomatoCategory(p.category) && !spec) {
+        showToast('⚠️ 小番茄請務必點選「有蒂」或「去蒂」！');
         return;
       }
 
@@ -817,6 +1244,7 @@
           forecastDate: forecastDate,
           category: p.category,
           variety: p.variety,
+          spec: spec,
           qty: catties,
           unit: '斤',
           catties: catties,
@@ -829,57 +1257,54 @@
         btn.innerText = '💾 儲存更新';
         if (handleAuthError(data)) return;
         if (data.status === 'success') {
-          alert('✅ 預報內容已成功更新！');
+          showToast('✅ 預報內容已成功更新！');
           closeEditForecastModal();
           loadInitData();
         } else {
-          alert('更新失敗：' + (data.message || '未知錯誤'));
+          showToast('更新失敗：' + (data.message || '未知錯誤'));
         }
       })
       .catch(err => {
         btn.disabled = false;
         btn.innerText = '💾 儲存更新';
-        alert('更新發生錯誤：' + err.message);
+        showToast('更新發生錯誤：' + err.message);
       });
-    }
-
-    function isForecastCancelled(r) {
-      return String((r && r.status) || '').trim().includes('取消');
     }
 
     function cancelForecast(rowIndex) {
       const fc = allMyForecasts.find(f => f.rowIndex === rowIndex);
       if (!fc) return;
-      if (!confirm(`確定要取消「${fc.forecastDate} ${fc.category}－${fc.variety}（${fc.catties} 斤）」這筆預報嗎？`)) return;
+      openConfirmModal(`確定要取消「${fc.forecastDate} ${fc.category}－${fc.variety}（${fc.catties} 斤）」這筆預報嗎？`, () => {
+        const idToken = getValidIdToken();
+        if (!idToken) return;
 
-      const idToken = getValidIdToken();
-      if (!idToken) return;
-
-      fetch(GAS_API_URL, {
-        method: 'POST',
-        body: JSON.stringify({
-          action: 'cancelForecast',
-          idToken: idToken,
-          rowIndex: rowIndex
+        fetch(GAS_API_URL, {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'cancelForecast',
+            idToken: idToken,
+            rowIndex: rowIndex
+          })
         })
-      })
-      .then(res => res.json())
-      .then(data => {
-        if (handleAuthError(data)) return;
-        if (data.status === 'success') {
-          if (directorData && Array.isArray(directorData.forecasts)) {
-            const target = directorData.forecasts.find(f => f.rowIndex === rowIndex);
-            if (target) target.status = '已取消';
-            renderDirectorViews();
-            renderDirectorForecasts();
+        .then(res => res.json())
+        .then(data => {
+          if (handleAuthError(data)) return;
+          if (data.status === 'success') {
+            if (directorData && Array.isArray(directorData.forecasts)) {
+              const target = directorData.forecasts.find(f => f.rowIndex === rowIndex);
+              if (target) target.status = '已取消';
+              renderDirectorViews();
+              renderDirectorForecasts();
+              renderDirectorRegionSummary();
+            }
+            showToast('🗑️ 已取消該筆交貨預報！');
+            loadInitData();
+          } else {
+            showToast('取消失敗：' + (data.message || '未知錯誤'));
           }
-          alert('🗑️ 已取消該筆交貨預報！');
-          loadInitData();
-        } else {
-          alert('取消失敗：' + (data.message || '未知錯誤'));
-        }
-      })
-      .catch(err => alert('取消發生錯誤：' + err.message));
+        })
+        .catch(err => showToast('取消發生錯誤：' + err.message));
+      });
     }
 
     // =========================================================
@@ -900,15 +1325,18 @@
           }
           renderDirectorViews();
           renderDirectorVerifyList();
+          renderDeletedLogList();
           renderDirectorForecastDateFilter();
           renderDirectorForecasts();
           renderDirectorPriceEditor();
           renderDirectorOpenDateGrid();
-        });
+          renderDirectorRegionSummary();
+        })
+        .catch(err => showToast('⚠️ 後台資料同步失敗'));
     }
 
     function switchDirSubTab(num) {
-      [1, 2, 3, 4, 5].forEach(i => {
+      [1, 2, 3, 4, 5, 6].forEach(i => {
         document.getElementById(`dirView${i}`).style.display = (i === num) ? 'block' : 'none';
         document.getElementById(`btnDirSub${i}`).classList.toggle('active-purple', i === num);
       });
@@ -981,35 +1409,65 @@
       const farmerName = btn.getAttribute('data-name');
       const rowIndices = JSON.parse(btn.getAttribute('data-rows') || '[]');
       const amount = Number(btn.getAttribute('data-amt')) || 0;
-      if (!confirm(`確定要將「${farmerName}」的 ${rowIndices.length} 筆交貨（共 $${amount.toLocaleString()} 元）標記為「已結算」嗎？`)) return;
 
-      const idToken = getValidIdToken();
-      if (!idToken) return;
+      openConfirmModal(`確定要將「${farmerName}」的 ${rowIndices.length} 筆交貨（共 $${amount.toLocaleString()} 元）標記為「已結算」嗎？`, () => {
+        const idToken = getValidIdToken();
+        if (!idToken) return;
 
-      fetch(GAS_API_URL, {
-        method: 'POST',
-        body: JSON.stringify({
-          action: 'settlePayments',
-          idToken: idToken,
-          rowIndices: rowIndices
+        fetch(GAS_API_URL, {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'settlePayments',
+            idToken: idToken,
+            rowIndices: rowIndices
+          })
         })
-      })
-      .then(res => res.json())
-      .then(data => {
-        if (handleAuthError(data)) return;
-        if (data.status === 'success') {
-          alert(`✅ 已完成 ${farmerName} 的貨款結算！`);
-          loadDirectorData();
-        } else {
-          alert('結算失敗：' + data.message);
-        }
+        .then(res => res.json())
+        .then(data => {
+          if (handleAuthError(data)) return;
+          if (data.status === 'success') {
+            showToast(`✅ 已完成 ${farmerName} 的貨款結算！`);
+            loadDirectorData();
+          } else {
+            showToast('結算失敗：' + data.message);
+          }
+        })
+        .catch(err => showToast('結算發生錯誤：' + err.message));
       });
+    }
+
+    // =========================================================
+    // 🧾 驗收簽名 ＋ 方案 A：疑似重複偵測與備份刪除
+    // =========================================================
+    function getDuplicateDeliveryRowSet() {
+      const buckets = {};
+      (directorData.deliveries || []).forEach(r => {
+        const key = `${r.deliveryDate}|||${r.farmerName}|||${r.category}|||${r.variety}|||${r.spec || ''}|||${Math.round((parseFloat(r.catties) || 0) * 10)}`;
+        if (!buckets[key]) buckets[key] = [];
+        buckets[key].push(r.rowIndex);
+      });
+      const dupSet = new Set();
+      Object.values(buckets).forEach(arr => {
+        if (arr.length > 1) arr.forEach(id => dupSet.add(id));
+      });
+      return dupSet;
     }
 
     function renderDirectorVerifyList() {
       const filter = document.getElementById('dirVerifyFilter').value;
-      const list = directorData.deliveries.filter(r => {
+      const dupSet = getDuplicateDeliveryRowSet();
+
+      const dupBanner = document.getElementById('dirDupBanner');
+      if (dupSet.size > 0) {
+        dupBanner.style.display = 'block';
+        dupBanner.innerHTML = `⚠️ 系統偵測到 <b>${dupSet.size} 筆疑似重複交貨</b>（同日期＋同農友＋同品項品種＋同斤數），已標記紅框，請核對後點選「🗑️ 刪除」多餘單據。`;
+      } else {
+        dupBanner.style.display = 'none';
+      }
+
+      const list = (directorData.deliveries || []).filter(r => {
         if (filter === 'WAIT') return r.verifyStatus !== '已驗收';
+        if (filter === 'DUP') return dupSet.has(r.rowIndex);
         if (filter === 'OK') return r.verifyStatus === '已驗收';
         return true;
       });
@@ -1021,26 +1479,36 @@
       }
 
       container.innerHTML = list.map(r => {
+        const isDup = dupSet.has(r.rowIndex);
+        const isSettled = String(r.payStatus || '').includes('已結算');
         const sigLink = (r.signatureUrl && r.signatureUrl.startsWith('https://'))
-          ? `<button type="button" class="proof-link" style="border:none; cursor:pointer;" data-url="${escapeHtml(r.signatureUrl)}" data-title="✍️ 電子簽收單圖檔" onclick="openProtectedImage(this)">✍️ 檢視電子簽收單圖檔</button>` : '';
+          ? `<button type="button" class="proof-link" data-url="${escapeHtml(r.signatureUrl)}" data-title="✍️ 電子簽收單圖檔" onclick="openProtectedImage(this)">✍️ 檢視電子簽收單圖檔</button>` : '';
         const photoLink = buildPhotoLinksHtml(r.photoUrl);
 
+        const deleteBtn = isSettled
+          ? `<button type="button" class="btn-dir-lock" disabled title="已結算不可刪除">🔒 已結算</button>`
+          : `<button type="button" class="btn-dir-del" data-row="${r.rowIndex}" onclick="deleteOneDeliveryRecord(this)">🗑️ 刪除</button>`;
+
         return `
-          <div class="hist-item">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-              <b>📅 ${escapeHtml(r.deliveryDate)} ｜ 👨‍🌾 ${escapeHtml(r.farmerName)}</b>
-              <span class="${r.verifyStatus === '已驗收' ? 'badge-ok' : 'badge-wait'}">${escapeHtml(r.verifyStatus)}</span>
+          <div class="hist-item ${isDup ? 'is-dup' : ''}">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+              <b>📅 ${escapeHtml(r.deliveryDate)} ｜ 👨‍🌾 ${escapeHtml(r.farmerName)}（${escapeHtml(r.region || '未分類')}）</b>
+              <div style="display:flex; gap:4px; align-items:center;">
+                ${isDup ? '<span class="badge-dup">⚠️ 疑似重複</span>' : ''}
+                <span class="${r.verifyStatus === '已驗收' ? 'badge-ok' : 'badge-wait'}">${escapeHtml(r.verifyStatus)}</span>
+              </div>
             </div>
             <div style="font-size:14px; margin-top:6px;">
-              品項：<b>${escapeHtml(r.category)}－${escapeHtml(r.variety)}</b>（申報 ${r.catties} 斤，單價 $${r.unitPrice}/斤）
+              品項：<b>${escapeHtml(r.category)}－${escapeHtml(r.variety)}</b>${renderSpecBadgeHtml(r.spec)}（申報 ${r.catties} 斤，單價 $${r.unitPrice}/斤）
             </div>
-            <div style="font-size:12px; color:#666; margin-top:2px;">回執 ${escapeHtml(r.receiptId)}</div>
+            <div style="font-size:12px; color:#666; margin-top:2px;">回執 ${escapeHtml(r.receiptId)} ｜ 金額：<b>$${r.totalPrice.toLocaleString()} 元</b> ｜ ${escapeHtml(r.payStatus)}</div>
             <div class="proof-links">${sigLink}${photoLink}</div>
 
-            <div style="display:flex; gap:8px; align-items:center; margin-top:10px; background:#f8fafc; padding:8px; border-radius:8px;">
-              <span style="font-size:13px; font-weight:bold; white-space:nowrap;">複磅斤數：</span>
+            <div style="display:flex; gap:6px; align-items:center; margin-top:10px; background:#f8fafc; padding:8px; border-radius:8px;">
+              <span style="font-size:13px; font-weight:bold; white-space:nowrap;">複磅：</span>
               <input type="number" id="verifyCat_${r.rowIndex}" value="${r.catties}" style="margin-top:0; padding:6px; font-size:15px;">
               <button type="button" class="btn-dir-verify" style="white-space:nowrap;" onclick="verifyOneRecord(${r.rowIndex})">✅ 驗收</button>
+              ${deleteBtn}
             </div>
           </div>
         `;
@@ -1049,7 +1517,7 @@
 
     function verifyOneRecord(rowIndex) {
       const newCatties = parseFloat(document.getElementById(`verifyCat_${rowIndex}`).value) || 0;
-      if (newCatties <= 0) { alert('請輸入有效的複磅斤數！'); return; }
+      if (newCatties <= 0) { showToast('⚠️ 請輸入有效的複磅斤數！'); return; }
       const idToken = getValidIdToken();
       if (!idToken) return;
 
@@ -1066,14 +1534,87 @@
       .then(data => {
         if (handleAuthError(data)) return;
         if (data.status === 'success') {
-          alert(`✅ 已確認驗收！重算貨款為 $${data.newTotal.toLocaleString()} 元`);
+          showToast(`✅ 已確認驗收！重算貨款為 $${data.newTotal.toLocaleString()} 元`);
           loadDirectorData();
         } else {
-          alert('驗收失敗：' + data.message);
+          showToast('驗收失敗：' + data.message);
         }
-      });
+      })
+      .catch(err => showToast('驗收發生錯誤：' + err.message));
     }
 
+    function deleteOneDeliveryRecord(btn) {
+      const rowIndex = Number(btn.getAttribute('data-row'));
+      const target = (directorData.deliveries || []).find(r => r.rowIndex === rowIndex);
+      if (!target) return;
+      if (String(target.payStatus || '').includes('已結算')) {
+        showToast('🔒 此筆交貨已完成結算，系統鎖定不可刪除');
+        return;
+      }
+
+      const specTxt = target.spec ? `(${target.spec})` : '';
+      openConfirmModal(
+        `確定要刪除這筆重複交貨紀錄嗎？\n\n📅 日期：${target.deliveryDate}\n👨‍🌾 農友：${target.farmerName}\n🌾 品項：${target.category}－${target.variety}${specTxt}\n⚖️ 斤數：${target.catties} 斤（$${target.totalPrice.toLocaleString()} 元）\n🧾 回執：${target.receiptId}\n\n（系統會先自動備份至「交貨刪除紀錄」再刪除此列）`,
+        () => {
+          const idToken = getValidIdToken();
+          if (!idToken) return;
+
+          btn.disabled = true;
+          btn.innerText = '刪除中';
+
+          fetch(GAS_API_URL, {
+            method: 'POST',
+            body: JSON.stringify({
+              action: 'deleteDelivery',
+              idToken: idToken,
+              rowIndex: target.rowIndex,
+              receiptId: target.receiptId,
+              farmerName: target.farmerName,
+              variety: target.variety
+            })
+          })
+          .then(res => res.json())
+          .then(data => {
+            if (handleAuthError(data)) return;
+            if (data.status === 'success') {
+              showToast(`🗑️ 已備份並刪除 ${target.farmerName} 的 ${target.variety}（${target.catties} 斤）`);
+              loadDirectorData();
+              loadInitData();
+            } else {
+              btn.disabled = false;
+              btn.innerText = '🗑️ 刪除';
+              showToast('刪除失敗：' + (data.message || '未知錯誤'));
+            }
+          })
+          .catch(err => {
+            btn.disabled = false;
+            btn.innerText = '🗑️ 刪除';
+            showToast('刪除發生錯誤：' + err.message);
+          });
+        }
+      );
+    }
+
+    function renderDeletedLogList() {
+      const logs = directorData.deletedLogs || [];
+      const sec = document.getElementById('dirDeletedLogSection');
+      const list = document.getElementById('dirDeletedLogList');
+      if (logs.length === 0) {
+        sec.style.display = 'none';
+        return;
+      }
+      sec.style.display = 'block';
+      list.innerHTML = logs.map(log => `
+        <div style="font-size:12px; color:#475569; padding:7px 0; border-bottom:1px dashed #cbd5e1;">
+          <b>[${escapeHtml(log.deletedAt)}]</b> ${escapeHtml(log.operator)} 刪除：
+          ${escapeHtml(log.deliveryDate)} ${escapeHtml(log.farmerName)}｜${escapeHtml(log.category)}－${escapeHtml(log.variety)}${renderSpecBadgeHtml(log.spec)} <b>${log.catties} 斤</b>（${escapeHtml(log.receiptId)}）
+        </div>
+      `).join('');
+    }
+
+    // =========================================================
+    // 📅 管理員預報彙整（含小番茄三分類 ＋ 匯出通路 Excel）
+    // =========================================================
     function renderDirectorForecastDateFilter() {
       const sel = document.getElementById('dirForecastDateFilter');
       if (!sel) return;
@@ -1114,9 +1655,18 @@
 
       const activeForecasts = targetForecasts.filter(r => !isForecastCancelled(r));
 
+      const tStats = computeTomatoStats(activeForecasts);
+      const tBox = document.getElementById('dirForecastTomatoBox');
+      if (tStats.grandTotal > 0) {
+        tBox.style.display = 'block';
+        tBox.innerHTML = buildTomatoStatCardHtml(tStats, '🍅 有效預報｜小番茄分類統計');
+      } else {
+        tBox.style.display = 'none';
+      }
+
       const summaryMap = {};
       activeForecasts.forEach(r => {
-        const key = `${r.category}－${r.variety}`;
+        const key = `${r.category}－${r.variety}${r.spec ? `（${r.spec}）` : ''}`;
         summaryMap[key] = (summaryMap[key] || 0) + r.catties;
       });
 
@@ -1135,14 +1685,309 @@
         return `
           <div class="hist-item">
             <div style="display:flex; justify-content:space-between; align-items:center;">
-              <b>🗓️ ${escapeHtml(r.forecastDate)} ｜ 👨‍🌾 ${escapeHtml(r.farmerName)}</b>
+              <b>🗓️ ${escapeHtml(r.forecastDate)} ｜ 👨‍🌾 ${escapeHtml(r.farmerName)}（${escapeHtml(r.region || '未分類')}）</b>
               <span class="${statusClass}">${escapeHtml(r.status)}</span>
             </div>
-            <div style="font-size:14px; margin-top:4px;">${escapeHtml(r.category)}－${escapeHtml(r.variety)}：<b>${r.catties} 斤</b></div>
+            <div style="font-size:14px; margin-top:4px;">${escapeHtml(r.category)}－${escapeHtml(r.variety)}${renderSpecBadgeHtml(r.spec)}：<b>${r.catties} 斤</b></div>
             ${r.note ? `<div style="font-size:12px; color:#666; margin-top:2px;">備註：${escapeHtml(r.note)}</div>` : ''}
           </div>
         `;
       }).join('');
+    }
+
+    // =========================================================
+    // 📍 總計：每日阿蓮／美濃兩區貨量總結 ＋ 番茄分類 ＋ 複製日報
+    // =========================================================
+    function normalizeRegionBucket(regStr) {
+      const s = String(regStr || '').trim();
+      if (s.includes('阿蓮')) return '阿蓮';
+      if (s.includes('美濃')) return '美濃';
+      return '未分類';
+    }
+
+    function renderRegionDetailBlock(records) {
+      if (!records || records.length === 0) {
+        return '<p style="color:#777; font-size:14px; text-align:center; padding:8px 0;">當日無紀錄</p>';
+      }
+      const itemMap = {};
+      records.forEach(r => {
+        const key = `${r.category}|||${r.variety}|||${r.spec || ''}`;
+        if (!itemMap[key]) itemMap[key] = { category: r.category, variety: r.variety, spec: r.spec || '', catties: 0, farmers: [] };
+        itemMap[key].catties += (parseFloat(r.catties) || 0);
+        itemMap[key].farmers.push(`${r.farmerName} ${Math.round((parseFloat(r.catties) || 0) * 10) / 10}斤`);
+      });
+
+      return Object.values(itemMap).map(info => {
+        let tomatoBadge = '';
+        if (isTomatoCategory(info.category)) {
+          const meta = getTomatoMeta(info.variety);
+          tomatoBadge = `<span class="tomato-badge ${meta.badgeClass}">${escapeHtml(meta.plainLabel)}</span>`;
+        }
+        return `
+          <div class="hist-item" style="margin-bottom:8px; padding:10px 12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+              <div><b>${escapeHtml(info.category)}－${escapeHtml(info.variety)}</b>${tomatoBadge}${renderSpecBadgeHtml(info.spec)}</div>
+              <b style="color:#1b5e20; font-size:16px; white-space:nowrap;">${Math.round(info.catties * 10) / 10} 斤</b>
+            </div>
+            <div style="font-size:12px; color:#64748b; margin-top:4px;">👨‍🌾 ${escapeHtml(info.farmers.join('、'))}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderDirectorRegionSummary() {
+      const targetDate = document.getElementById('dirRegionDate')?.value || '';
+      const mode = document.getElementById('dirRegionMode')?.value || 'DELIVERY';
+
+      const sourceList = (mode === 'FORECAST')
+        ? (directorData.forecasts || []).filter(r => !isForecastCancelled(r) && (!targetDate || r.forecastDate === targetDate))
+        : (directorData.deliveries || []).filter(r => !targetDate || r.deliveryDate === targetDate);
+
+      const alianRecs = [];
+      const meinongRecs = [];
+      const otherRecs = [];
+
+      sourceList.forEach(r => {
+        const bucket = normalizeRegionBucket(r.region);
+        if (bucket === '阿蓮') alianRecs.push(r);
+        else if (bucket === '美濃') meinongRecs.push(r);
+        else otherRecs.push(r);
+      });
+
+      const sumCat = arr => Math.round(arr.reduce((s, r) => s + (parseFloat(r.catties) || 0), 0) * 10) / 10;
+      const alianTotal = sumCat(alianRecs);
+      const meinongTotal = sumCat(meinongRecs);
+      const otherTotal = sumCat(otherRecs);
+      const grandTotal = Math.round((alianTotal + meinongTotal + otherTotal) * 10) / 10;
+
+      document.getElementById('dirRegAlianCatties').innerText = `${alianTotal} 斤`;
+      document.getElementById('dirRegAlianCount').innerText = `共 ${alianRecs.length} 筆`;
+      document.getElementById('dirRegMeinongCatties').innerText = `${meinongTotal} 斤`;
+      document.getElementById('dirRegMeinongCount').innerText = `共 ${meinongRecs.length} 筆`;
+      document.getElementById('dirRegGrandTotal').innerText = `${grandTotal} 斤`;
+
+      const allTomato = computeTomatoStats(sourceList);
+      const tBox = document.getElementById('dirRegionTomatoBox');
+      if (allTomato.grandTotal > 0) {
+        tBox.style.display = 'block';
+        tBox.innerHTML = buildTomatoStatCardHtml(allTomato, '🍅 全社小番茄分類總計');
+      } else {
+        tBox.style.display = 'none';
+      }
+
+      const alianTomatoHtml = buildCompactRegionTomatoBar(computeTomatoStats(alianRecs));
+      const alianBar = document.getElementById('dirRegAlianTomatoBar');
+      alianBar.style.display = alianTomatoHtml ? 'block' : 'none';
+      alianBar.innerHTML = alianTomatoHtml;
+
+      const meinongTomatoHtml = buildCompactRegionTomatoBar(computeTomatoStats(meinongRecs));
+      const meinongBar = document.getElementById('dirRegMeinongTomatoBar');
+      meinongBar.style.display = meinongTomatoHtml ? 'block' : 'none';
+      meinongBar.innerHTML = meinongTomatoHtml;
+
+      const alertEl = document.getElementById('dirRegUnassignedAlert');
+      const otherWrap = document.getElementById('dirRegOtherWrap');
+      if (otherRecs.length > 0) {
+        const missingNames = [...new Set(otherRecs.map(r => r.farmerName).filter(Boolean))].join('、');
+        alertEl.style.display = 'block';
+        alertEl.innerHTML = `⚠️ 有 <b>${otherRecs.length} 筆（${otherTotal} 斤）</b>尚未設定地區：<b>${escapeHtml(missingNames)}</b>。請至試算表「綁定名冊」F 欄補上「阿蓮」或「美濃」。`;
+        otherWrap.style.display = 'block';
+        document.getElementById('dirRegOtherList').innerHTML = renderRegionDetailBlock(otherRecs);
+      } else {
+        alertEl.style.display = 'none';
+        otherWrap.style.display = 'none';
+      }
+
+      document.getElementById('dirRegAlianList').innerHTML = renderRegionDetailBlock(alianRecs);
+      document.getElementById('dirRegMeinongList').innerHTML = renderRegionDetailBlock(meinongRecs);
+
+      const modeTitle = (mode === 'FORECAST') ? '有效預報量' : '實際交貨量';
+      const buildLines = (title, recs, total) => {
+        if (recs.length === 0) return [`${title}：0 斤`];
+        const map = {};
+        recs.forEach(r => {
+          const specTxt = r.spec ? `(${r.spec})` : '';
+          const k = `${r.category}－${r.variety}${specTxt}`;
+          map[k] = (map[k] || 0) + (parseFloat(r.catties) || 0);
+        });
+        const lines = [`${title}：${total} 斤（${recs.length} 筆）`];
+        Object.entries(map).forEach(([k, v]) => {
+          lines.push(`• ${k}：${Math.round(v * 10) / 10} 斤`);
+        });
+        return lines;
+      };
+
+      const tomatoLines = allTomato.grandTotal > 0 ? [
+        '🍅 小番茄分類總計：',
+        `• 紅色×玉女：${allTomato.RED_YUNU.total} 斤（有蒂 ${allTomato.RED_YUNU.stem}／去蒂 ${allTomato.RED_YUNU.noStem}）`,
+        `• 紅色×聖女：${allTomato.RED_SHENGNU.total} 斤（有蒂 ${allTomato.RED_SHENGNU.stem}／去蒂 ${allTomato.RED_SHENGNU.noStem}）`,
+        `• 黃色：${allTomato.YELLOW.total} 斤（有蒂 ${allTomato.YELLOW.stem}／去蒂 ${allTomato.YELLOW.noStem}）`
+      ] : [];
+
+      const reportLines = [
+        `【然婕軒合作社｜${targetDate || '全部日期'} 兩區${modeTitle}總結】`,
+        ...buildLines('📍 阿蓮地區', alianRecs, alianTotal),
+        ...buildLines('📍 美濃地區', meinongRecs, meinongTotal),
+        ...(otherRecs.length > 0 ? buildLines('⬜ 未分類', otherRecs, otherTotal) : []),
+        ...(tomatoLines.length > 0 ? ['━━━━━━━━━━', ...tomatoLines] : []),
+        '━━━━━━━━━━',
+        `📦 當日合計總量：${grandTotal} 斤`
+      ];
+      lastRegionSummaryText = reportLines.join('\n');
+    }
+
+    function copyRegionDailySummary() {
+      const text = lastRegionSummaryText || '';
+      if (!text) { showToast('⚠️ 目前沒有可複製的資料'); return; }
+
+      const fallbackCopy = () => {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.cssText = 'position:fixed; left:-9999px; top:-9999px; opacity:0;';
+          document.body.appendChild(ta);
+          ta.select();
+          ta.setSelectionRange(0, 99999);
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          if (ok) showToast('✅ 已複製當日兩區貨量總結，可直接貼到 LINE 群組！');
+          else showToast('⚠️ 複製失敗，請重試');
+        } catch (e) {
+          showToast('⚠️ 複製失敗：' + e.message);
+        }
+      };
+
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast('✅ 已複製當日兩區貨量總結，可直接貼到 LINE 群組！'))
+          .catch(() => fallbackCopy());
+      } else {
+        fallbackCopy();
+      }
+    }
+
+    // =========================================================
+    // 📥 管理員一鍵匯出通路用 Excel (.xlsx)（含農友名與件數換算 20斤=1件，隱藏單價與貨款）
+    // =========================================================
+    function exportChannelExcel(mode, dateFilter) {
+      const isForecast = (mode === 'FORECAST');
+      const source = isForecast
+        ? (directorData.forecasts || []).filter(r => !isForecastCancelled(r) && (!dateFilter || dateFilter === 'ALL' || r.forecastDate === dateFilter))
+        : (directorData.deliveries || []).filter(r => !dateFilter || dateFilter === 'ALL' || r.deliveryDate === dateFilter);
+
+      if (source.length === 0) {
+        showToast('⚠️ 所選條件目前無資料可匯出');
+        return;
+      }
+
+      const rowMap = {};
+      source.forEach(r => {
+        const dStr = isForecast ? r.forecastDate : r.deliveryDate;
+        const tomatoCls = isTomatoCategory(r.category) ? getTomatoMeta(r.variety).plainLabel : '-';
+        const specStr = r.spec || '-';
+        const key = `${dStr}|||${r.farmerName}|||${r.category}|||${tomatoCls}|||${r.variety}|||${specStr}`;
+        if (!rowMap[key]) {
+          rowMap[key] = { date: dStr, farmerName: r.farmerName, category: r.category, tomatoCls, variety: r.variety, spec: specStr, alian: 0, meinong: 0, total: 0 };
+        }
+        const qty = parseFloat(r.catties) || 0;
+        const bucket = normalizeRegionBucket(r.region);
+        if (bucket === '阿蓮') rowMap[key].alian += qty;
+        else if (bucket === '美濃') rowMap[key].meinong += qty;
+        rowMap[key].total += qty;
+      });
+
+      const round1 = n => Math.round(n * 10) / 10;
+      const toPieces = n => Math.round((n / 20) * 100) / 100;
+
+      const sheet1Header = ['日期', '農友名', '品項', '番茄分類', '品種', '規格', '阿蓮(斤)', '美濃(斤)', '合計總斤數(斤)', '換算件數(20斤=1件)'];
+      const sheet1Data = Object.values(rowMap).map(it => {
+        const totalCatties = round1(it.total);
+        return [
+          it.date, it.farmerName, it.category, it.tomatoCls, it.variety, it.spec,
+          round1(it.alian), round1(it.meinong), totalCatties, toPieces(totalCatties)
+        ];
+      });
+      const sumAlian = round1(sheet1Data.reduce((s, r) => s + r[6], 0));
+      const sumMeinong = round1(sheet1Data.reduce((s, r) => s + r[7], 0));
+      const sumAll = round1(sheet1Data.reduce((s, r) => s + r[8], 0));
+      const sheet1Rows = [sheet1Header, ...sheet1Data, ['合計', '', '', '', '', '', sumAlian, sumMeinong, sumAll, toPieces(sumAll)]];
+
+      const tMap = {};
+      source.filter(r => isTomatoCategory(r.category)).forEach(r => {
+        const cls = getTomatoMeta(r.variety).plainLabel;
+        const spec = r.spec || '未指定';
+        const k = `${cls}|||${spec}`;
+        if (!tMap[k]) tMap[k] = { cls, spec, alian: 0, meinong: 0, total: 0 };
+        const qty = parseFloat(r.catties) || 0;
+        const bucket = normalizeRegionBucket(r.region);
+        if (bucket === '阿蓮') tMap[k].alian += qty;
+        else if (bucket === '美濃') tMap[k].meinong += qty;
+        tMap[k].total += qty;
+      });
+
+      const sheet2Header = ['小番茄分類', '規格', '阿蓮(斤)', '美濃(斤)', '合計總斤數(斤)', '換算件數(20斤=1件)'];
+      const sheet2Data = Object.values(tMap).map(it => {
+        const totalCatties = round1(it.total);
+        return [it.cls, it.spec, round1(it.alian), round1(it.meinong), totalCatties, toPieces(totalCatties)];
+      });
+      const tAlian = round1(sheet2Data.reduce((s, r) => s + r[2], 0));
+      const tMeinong = round1(sheet2Data.reduce((s, r) => s + r[3], 0));
+      const tAll = round1(sheet2Data.reduce((s, r) => s + r[4], 0));
+      const sheet2Rows = [sheet2Header, ...sheet2Data, ['小番茄總計', '', tAlian, tMeinong, tAll, toPieces(tAll)]];
+
+      const dateTag = (!dateFilter || dateFilter === 'ALL') ? '全部日期' : dateFilter;
+      const modeTag = isForecast ? '預報貨量' : '實際交貨';
+      const fileName = `然婕軒合作社_通路貨量表_${dateTag}_${modeTag}.xlsx`;
+      latestExcelPayload = { fileName, sheet1Rows, sheet2Rows };
+
+      const buildTableHtml = rows => {
+        const head = `<tr>${rows[0].map(c => `<th>${escapeHtml(c)}</th>`).join('')}</tr>`;
+        const body = rows.slice(1).map((r, i) => {
+          const isLast = (i === rows.length - 2);
+          return `<tr class="${isLast ? 'total-row' : ''}">${r.map(c => `<td>${escapeHtml(c)}</td>`).join('')}</tr>`;
+        }).join('');
+        return `<table class="excel-preview-table"><thead>${head}</thead><tbody>${body}</tbody></table>`;
+      };
+
+      document.getElementById('excelModalTitle').innerText = `📥 通路 Excel 預覽（${modeTag}）`;
+      document.getElementById('excelFileNameText').innerText = `檔案名稱：${fileName}`;
+      document.getElementById('excelSheet1Preview').innerHTML = buildTableHtml(sheet1Rows);
+      document.getElementById('excelSheet2Preview').innerHTML = sheet2Data.length > 0
+        ? buildTableHtml(sheet2Rows)
+        : '<p style="font-size:12.5px; color:#64748b; margin:6px 0;">此區間無小番茄紀錄</p>';
+      document.getElementById('excelPreviewModal').style.display = 'flex';
+    }
+
+    function downloadLatestExcel() {
+      if (!latestExcelPayload) return;
+      try {
+        if (typeof XLSX !== 'undefined') {
+          const wb = XLSX.utils.book_new();
+          const ws1 = XLSX.utils.aoa_to_sheet(latestExcelPayload.sheet1Rows);
+          const ws2 = XLSX.utils.aoa_to_sheet(latestExcelPayload.sheet2Rows);
+          XLSX.utils.book_append_sheet(wb, ws1, '各品種數量總表');
+          XLSX.utils.book_append_sheet(wb, ws2, '小番茄分類彙總');
+          XLSX.writeFile(wb, latestExcelPayload.fileName);
+          showToast(`✅ 已開始下載 ${latestExcelPayload.fileName}`);
+        } else {
+          const csv = '\uFEFF' + latestExcelPayload.sheet1Rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+          const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = latestExcelPayload.fileName.replace(/\.xlsx$/, '.csv');
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          showToast('✅ 已匯出 CSV 試算表檔案');
+        }
+      } catch (err) {
+        showToast('⚠️ 匯出失敗：' + err.message);
+      }
+    }
+
+    function closeExcelPreviewModal() {
+      document.getElementById('excelPreviewModal').style.display = 'none';
     }
 
     // =========================================================
@@ -1181,7 +2026,6 @@
       const prevOpenDates = [...(openForecastDates || [])];
       const isCurrentlyOpen = prevOpenDates.includes(dateStr);
 
-      // 立即更新畫面（秒變色）
       if (isCurrentlyOpen) {
         openForecastDates = prevOpenDates.filter(d => d !== dateStr);
       } else {
@@ -1191,7 +2035,6 @@
       renderFarmerForecastDateDropdown();
       renderDirectorForecastDateFilter();
 
-      // 短暫鎖定該按鈕避免連點
       const btn = document.getElementById(`btnOpenDate_${dateStr}`);
       if (btn) btn.disabled = true;
 
@@ -1226,7 +2069,7 @@
           renderDirectorOpenDateGrid();
           renderFarmerForecastDateDropdown();
           renderDirectorForecastDateFilter();
-          alert('切換失敗：' + (data.message || '未知錯誤'));
+          showToast('切換失敗：' + (data.message || '未知錯誤'));
         }
       })
       .catch(err => {
@@ -1234,20 +2077,21 @@
         renderDirectorOpenDateGrid();
         renderFarmerForecastDateDropdown();
         renderDirectorForecastDateFilter();
-        alert('網路連線異常，已還原狀態：' + err.message);
+        showToast('網路連線異常，已還原狀態：' + err.message);
       });
     }
 
     // =========================================================
-    // 💰 極簡單價管理：單趟更新 + 防連點 + 刪除確認
+    // 💰 極簡單價管理（有蒂/去蒂統一單價 ＋ 小番茄果色與分類設定）
     // =========================================================
     function applyUpdatedPrices(newPrices) {
       if (!Array.isArray(newPrices)) return;
       productPrices = newPrices.length > 0 ? newPrices : DEFAULT_PRODUCT_CATALOG;
       directorData.prices = newPrices;
       renderDirectorPriceEditor();
+      renderDirectorForecasts();
+      renderDirectorRegionSummary();
 
-      // 同步刷新預報與交貨頁面上已顯示的單價與小計
       document.querySelectorAll('#forecastItemList .item-card').forEach(card => {
         const idx = Number(card.id.replace('fItem_', ''));
         if (!isNaN(idx)) updateForecastCalc(idx);
@@ -1265,7 +2109,7 @@
 
     function renderDirectorPriceEditor() {
       const catTabsEl = document.getElementById('dirPriceCatTabs');
-      const cats = ['ALL', ...new Set(directorData.prices.map(p => p.category))];
+      const cats = ['ALL', ...new Set((directorData.prices || []).map(p => p.category))];
 
       catTabsEl.innerHTML = cats.map(c => {
         const label = c === 'ALL' ? '📋 全部' : c;
@@ -1277,7 +2121,7 @@
       }).join('');
 
       const keyword = (document.getElementById('dirPriceSearchInput')?.value || '').trim().toLowerCase();
-      const filteredList = directorData.prices.filter(p => {
+      const filteredList = (directorData.prices || []).filter(p => {
         const matchCat = selectedAdminPriceCat === 'ALL' || p.category === selectedAdminPriceCat;
         const matchKey = !keyword || p.variety.toLowerCase().includes(keyword) || p.category.toLowerCase().includes(keyword);
         return matchCat && matchKey;
@@ -1290,44 +2134,80 @@
       }
 
       container.innerHTML = filteredList.map(p => {
+        const isTom = isTomatoCategory(p.category);
+        const defaultMeta = isTom ? getTomatoMeta(p.variety) : null;
+        const curColor = p.color || (defaultMeta && defaultMeta.groupKey === 'YELLOW' ? '黃色' : '紅色');
+        const curSub = p.subtype || (defaultMeta && defaultMeta.groupKey === 'RED_SHENGNU' ? '聖女' : '玉女');
+
+        const tomatoCtrl = isTom ? `
+          <div style="display:flex; gap:6px; margin-top:7px; padding-top:7px; border-top:1px dashed #e2e8f0; align-items:center;">
+            <span style="font-size:12px; color:#9a3412; font-weight:bold; white-space:nowrap;">🍅 分類：</span>
+            <select id="pColor_${p.rowIndex}" onchange="onEditPriceColorChange(${p.rowIndex})" style="margin-top:0; padding:4px 6px; font-size:13px; border-width:1.5px;">
+              <option value="紅色" ${curColor === '紅色' ? 'selected' : ''}>🔴 紅色</option>
+              <option value="黃色" ${curColor === '黃色' ? 'selected' : ''}>🟡 黃色</option>
+            </select>
+            <select id="pSub_${p.rowIndex}" style="margin-top:0; padding:4px 6px; font-size:13px; border-width:1.5px; display:${curColor === '黃色' ? 'none' : 'block'};">
+              <option value="玉女" ${curSub !== '聖女' ? 'selected' : ''}>玉女</option>
+              <option value="聖女" ${curSub === '聖女' ? 'selected' : ''}>聖女</option>
+            </select>
+          </div>
+        ` : '';
+
         return `
-          <div style="border:1.5px solid #e2e8f0; border-radius:10px; padding:10px 12px; margin-bottom:8px; background:#fff; display:flex; justify-content:space-between; align-items:center; gap:8px;">
-            <div style="flex:1; min-width:0;">
-              <div style="font-weight:bold; font-size:15px; color:#1e293b;">
-                <span style="font-size:12px; background:#f1f5f9; color:#475569; padding:2px 6px; border-radius:4px; margin-right:4px;">${escapeHtml(p.category)}</span>${escapeHtml(p.variety)}
+          <div style="border:1.5px solid #e2e8f0; border-radius:10px; padding:10px 12px; margin-bottom:8px; background:#fff;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <div style="flex:1; min-width:0;">
+                <div style="font-weight:bold; font-size:15px; color:#1e293b;">
+                  <span style="font-size:12px; background:#f1f5f9; color:#475569; padding:2px 6px; border-radius:4px; margin-right:4px;">${escapeHtml(p.category)}</span>${escapeHtml(p.variety)}
+                </div>
+                ${p.updatedAt ? `<div style="font-size:11px; color:#64748b; margin-top:2px;">${escapeHtml(p.updatedAt)}</div>` : ''}
               </div>
-              ${p.updatedAt ? `<div style="font-size:11px; color:#64748b; margin-top:2px;">${escapeHtml(p.updatedAt)}</div>` : ''}
+              <div style="display:flex; align-items:center; gap:5px; flex-shrink:0;">
+                <span style="font-size:13px; color:#64748b;">$</span>
+                <input type="number" id="pPrice_${p.rowIndex}" value="${p.unitPrice}" style="width:66px; margin-top:0; padding:6px 6px; font-size:16px; font-weight:bold; text-align:right;">
+                <span style="font-size:12px; color:#64748b;">/斤</span>
+                <button type="button" data-row="${p.rowIndex}" data-cat="${escapeHtml(p.category)}" data-var="${escapeHtml(p.variety)}" onclick="updateExistingPrice(this)" style="background:#1565c0; color:#fff; border:none; border-radius:6px; padding:8px 10px; font-weight:bold; font-size:13px; cursor:pointer;">儲存</button>
+                <button type="button" data-row="${p.rowIndex}" data-cat="${escapeHtml(p.category)}" data-var="${escapeHtml(p.variety)}" onclick="deleteExistingPrice(this)" style="background:#ffebee; color:#c62828; border:1px solid #ef9a9a; border-radius:6px; padding:7px 9px; font-weight:bold; font-size:13px; cursor:pointer;">刪除</button>
+              </div>
             </div>
-            <div style="display:flex; align-items:center; gap:5px; flex-shrink:0;">
-              <span style="font-size:13px; color:#64748b;">$</span>
-              <input type="number" id="pPrice_${p.rowIndex}" value="${p.unitPrice}" style="width:66px; margin-top:0; padding:6px 6px; font-size:16px; font-weight:bold; text-align:right;">
-              <span style="font-size:12px; color:#64748b;">/斤</span>
-              <button type="button" data-row="${p.rowIndex}" data-var="${escapeHtml(p.variety)}" onclick="updateExistingPrice(this)" style="background:#1565c0; color:#fff; border:none; border-radius:6px; padding:8px 10px; font-weight:bold; font-size:13px; cursor:pointer;">儲存</button>
-              <button type="button" data-row="${p.rowIndex}" data-cat="${escapeHtml(p.category)}" data-var="${escapeHtml(p.variety)}" onclick="deleteExistingPrice(this)" style="background:#ffebee; color:#c62828; border:1px solid #ef9a9a; border-radius:6px; padding:7px 9px; font-weight:bold; font-size:13px; cursor:pointer;">刪除</button>
-            </div>
+            ${tomatoCtrl}
           </div>
         `;
       }).join('');
     }
 
+    function onEditPriceColorChange(rowIndex) {
+      const col = document.getElementById(`pColor_${rowIndex}`)?.value;
+      const sub = document.getElementById(`pSub_${rowIndex}`);
+      if (sub) sub.style.display = (col === '黃色') ? 'none' : 'block';
+    }
+
     function updateExistingPrice(btn) {
       const rowIndex = Number(btn.getAttribute('data-row'));
-      const varietyName = btn.getAttribute('data-var');
+      const category = btn.getAttribute('data-cat') || '';
+      const varietyName = btn.getAttribute('data-var') || '';
       const unitPrice = parseFloat(document.getElementById(`pPrice_${rowIndex}`).value) || 0;
       const idToken = getValidIdToken();
       if (!idToken) return;
+
+      const payload = {
+        action: 'saveProductPrice',
+        idToken: idToken,
+        rowIndex: rowIndex,
+        unitPrice: unitPrice
+      };
+      if (isTomatoCategory(category)) {
+        const col = document.getElementById(`pColor_${rowIndex}`)?.value || '紅色';
+        payload.color = col;
+        payload.subtype = (col === '黃色') ? '' : (document.getElementById(`pSub_${rowIndex}`)?.value || '玉女');
+      }
 
       btn.disabled = true;
       btn.innerText = '儲存中';
 
       fetch(GAS_API_URL, {
         method: 'POST',
-        body: JSON.stringify({
-          action: 'saveProductPrice',
-          idToken: idToken,
-          rowIndex: rowIndex,
-          unitPrice: unitPrice
-        })
+        body: JSON.stringify(payload)
       })
       .then(res => res.json())
       .then(data => {
@@ -1335,17 +2215,17 @@
         btn.innerText = '儲存';
         if (handleAuthError(data)) return;
         if (data.status === 'success') {
-          alert(`✅ 「${varietyName}」單價已更新為 $${unitPrice}/斤！`);
+          showToast(`✅ 「${varietyName}」單價已更新為 $${unitPrice}/斤！`);
           if (Array.isArray(data.prices)) applyUpdatedPrices(data.prices);
           else loadInitData();
         } else {
-          alert('更新失敗：' + data.message);
+          showToast('更新失敗：' + data.message);
         }
       })
       .catch(err => {
         btn.disabled = false;
         btn.innerText = '儲存';
-        alert('更新發生錯誤：' + err.message);
+        showToast('更新發生錯誤：' + err.message);
       });
     }
 
@@ -1354,52 +2234,73 @@
       const category = btn.getAttribute('data-cat') || '';
       const varietyName = btn.getAttribute('data-var') || '';
 
-      if (!confirm(`⚠️ 確定要刪除「${category}－${varietyName}」嗎？\n刪除後將從價目表移除，此動作無法復原。`)) {
-        return;
-      }
+      openConfirmModal(`⚠️ 確定要刪除「${category}－${varietyName}」嗎？\n刪除後將從價目表移除，此動作無法復原。`, () => {
+        const idToken = getValidIdToken();
+        if (!idToken) return;
 
-      const idToken = getValidIdToken();
-      if (!idToken) return;
+        btn.disabled = true;
+        btn.innerText = '刪除中';
 
-      btn.disabled = true;
-      btn.innerText = '刪除中';
-
-      fetch(GAS_API_URL, {
-        method: 'POST',
-        body: JSON.stringify({
-          action: 'deleteProductPrice',
-          idToken: idToken,
-          rowIndex: rowIndex
+        fetch(GAS_API_URL, {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'deleteProductPrice',
+            idToken: idToken,
+            rowIndex: rowIndex
+          })
         })
-      })
-      .then(res => res.json())
-      .then(data => {
-        btn.disabled = false;
-        btn.innerText = '刪除';
-        if (handleAuthError(data)) return;
-        if (data.status === 'success') {
-          alert(`🗑️ 已刪除「${category}－${varietyName}」！`);
-          if (Array.isArray(data.prices)) applyUpdatedPrices(data.prices);
-          else loadInitData();
-        } else {
-          alert('刪除失敗：' + (data.message || '未知錯誤'));
-        }
-      })
-      .catch(err => {
-        btn.disabled = false;
-        btn.innerText = '刪除';
-        alert('刪除發生錯誤：' + err.message);
+        .then(res => res.json())
+        .then(data => {
+          btn.disabled = false;
+          btn.innerText = '刪除';
+          if (handleAuthError(data)) return;
+          if (data.status === 'success') {
+            showToast(`🗑️ 已刪除「${category}－${varietyName}」！`);
+            if (Array.isArray(data.prices)) applyUpdatedPrices(data.prices);
+            else loadInitData();
+          } else {
+            showToast('刪除失敗：' + (data.message || '未知錯誤'));
+          }
+        })
+        .catch(err => {
+          btn.disabled = false;
+          btn.innerText = '刪除';
+          showToast('刪除發生錯誤：' + err.message);
+        });
       });
+    }
+
+    function onNewProdCatChange() {
+      const cat = document.getElementById('newProdCat').value;
+      document.getElementById('newProdTomatoFields').style.display = isTomatoCategory(cat) ? 'flex' : 'none';
+    }
+
+    function onNewProdColorChange() {
+      const col = document.getElementById('newProdColor').value;
+      document.getElementById('newProdSubtypeWrap').style.display = (col === '黃色') ? 'none' : 'block';
     }
 
     function addNewProductPrice(btn) {
       const category = document.getElementById('newProdCat').value;
       const variety = document.getElementById('newProdVar').value.trim();
       const unitPrice = parseFloat(document.getElementById('newProdPrice').value) || 0;
-      if (!variety) { alert('請輸入新品種名稱！'); return; }
+      if (!variety) { showToast('⚠️ 請輸入新品種名稱！'); return; }
 
       const idToken = getValidIdToken();
       if (!idToken) return;
+
+      const payload = {
+        action: 'saveProductPrice',
+        idToken: idToken,
+        category: category,
+        variety: variety,
+        unitPrice: unitPrice
+      };
+      if (isTomatoCategory(category)) {
+        const col = document.getElementById('newProdColor').value;
+        payload.color = col;
+        payload.subtype = (col === '黃色') ? '' : document.getElementById('newProdSubtype').value;
+      }
 
       const targetBtn = btn || document.getElementById('btnAddNewProd');
       if (targetBtn) {
@@ -1409,13 +2310,7 @@
 
       fetch(GAS_API_URL, {
         method: 'POST',
-        body: JSON.stringify({
-          action: 'saveProductPrice',
-          idToken: idToken,
-          category: category,
-          variety: variety,
-          unitPrice: unitPrice
-        })
+        body: JSON.stringify(payload)
       })
       .then(res => res.json())
       .then(data => {
@@ -1425,13 +2320,13 @@
         }
         if (handleAuthError(data)) return;
         if (data.status === 'success') {
-          alert(`✅ 已新增「${category}－${variety}」！`);
+          showToast(`✅ 已新增「${category}－${variety}」！`);
           document.getElementById('newProdVar').value = '';
           document.getElementById('newProdPrice').value = '';
           if (Array.isArray(data.prices)) applyUpdatedPrices(data.prices);
           else loadInitData();
         } else {
-          alert('新增失敗：' + data.message);
+          showToast('新增失敗：' + data.message);
         }
       })
       .catch(err => {
@@ -1439,7 +2334,7 @@
           targetBtn.disabled = false;
           targetBtn.innerText = '➕ 新增至價目表';
         }
-        alert('新增發生錯誤：' + err.message);
+        showToast('新增發生錯誤：' + err.message);
       });
     }
 
@@ -1527,13 +2422,13 @@
         delContainer.innerHTML = filteredDeliveries.map(r => {
           const isPaid = r.payStatus.includes('已結算') || r.payStatus.includes('已撥款');
           const sigLink = (r.signatureUrl && r.signatureUrl.startsWith('https://'))
-            ? `<button type="button" class="proof-link" style="border:none; cursor:pointer;" data-url="${escapeHtml(r.signatureUrl)}" data-title="✍️ 電子簽收單圖檔" onclick="openProtectedImage(this)">✍️ 電子簽收單圖檔</button>` : '';
+            ? `<button type="button" class="proof-link" data-url="${escapeHtml(r.signatureUrl)}" data-title="✍️ 電子簽收單圖檔" onclick="openProtectedImage(this)">✍️ 電子簽收單圖檔</button>` : '';
           const photoLink = buildPhotoLinksHtml(r.photoUrl);
 
           return `
             <div class="hist-item">
               <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-                <b>📅 ${escapeHtml(r.deliveryDate)} ｜ ${escapeHtml(r.category)}－${escapeHtml(r.variety)}</b>
+                <b>📅 ${escapeHtml(r.deliveryDate)} ｜ ${escapeHtml(r.category)}－${escapeHtml(r.variety)}${renderSpecBadgeHtml(r.spec)}</b>
                 <span class="${r.verifyStatus === '已驗收' ? 'badge-ok' : 'badge-wait'}">${escapeHtml(r.verifyStatus)}</span>
               </div>
               <div style="font-size:14px; color:#334155; margin-top:6px;">交貨斤數：<b>${r.catties} 斤</b> × 單價 $${r.unitPrice}</div>
@@ -1568,7 +2463,7 @@
           return `
             <div class="hist-item" style="${isForecastCancelled(r) ? 'opacity:0.65;' : ''}">
               <div style="display:flex; justify-content:space-between; align-items:center;">
-                <b>🗓️ 預計 ${escapeHtml(r.forecastDate)} ｜ ${escapeHtml(r.category)}－${escapeHtml(r.variety)}</b>
+                <b>🗓️ 預計 ${escapeHtml(r.forecastDate)} ｜ ${escapeHtml(r.category)}－${escapeHtml(r.variety)}${renderSpecBadgeHtml(r.spec)}</b>
                 <span class="${badgeClass}">${escapeHtml(r.status)}</span>
               </div>
               <div style="font-size:14px; color:#334155; margin-top:6px;">預估斤數：<b>${r.catties} 斤</b></div>
@@ -1581,7 +2476,7 @@
     }
 
     // =========================================================
-    // 🌾 農友預報與交貨表單邏輯（全部統一單位：斤）
+    // 🌾 農友預報與交貨表單邏輯（小番茄無預設必選有蒂／去蒂，統一單價）
     // =========================================================
     function getCategoryOptionsHtml() {
       const cats = [...new Set(productPrices.map(p => p.category))];
@@ -1604,7 +2499,7 @@
       div.innerHTML = `
         <div class="item-header">
           <b style="color:#00695C;">🌾 預報品項</b>
-          <button type="button" class="btn-remove" onclick="removeCard('forecastItemList', 'fItem_${idx}')">✕ 移除</button>
+          <button type="button" class="btn-remove" onclick="removeCard('forecastItemList', 'fItem_${idx}', false)">✕ 移除</button>
         </div>
         <div class="row-2col">
           <div>
@@ -1614,6 +2509,14 @@
           <div>
             <label style="margin-top:4px;">品種：</label>
             <select class="f-variety" onchange="updateForecastCalc(${idx})"></select>
+          </div>
+        </div>
+        <div class="f-spec-wrap spec-pick-wrap" style="display:none;">
+          <div class="spec-pick-title">🍅 請選擇小番茄規格（必選，無預設）：</div>
+          <input type="hidden" class="f-spec" value="">
+          <div class="spec-pick-row">
+            <button type="button" class="spec-btn btn-f-stem" onclick="selectForecastSpec(${idx}, '有蒂')">🌿 有蒂</button>
+            <button type="button" class="spec-btn btn-f-nostem" onclick="selectForecastSpec(${idx}, '去蒂')">✂️ 去蒂</button>
           </div>
         </div>
         <div class="f-price-info price-banner"></div>
@@ -1640,7 +2543,17 @@
       const cat = card.querySelector('.f-cat').value;
       card.querySelector('.f-variety').innerHTML = getVarietyOptionsByCat(cat);
       card.querySelector('.f-unit').value = '斤';
+      card.querySelector('.f-spec-wrap').style.display = isTomatoCategory(cat) ? 'block' : 'none';
+      selectForecastSpec(idx, '');
       updateForecastCalc(idx);
+    }
+
+    function selectForecastSpec(idx, spec) {
+      const card = document.getElementById(`fItem_${idx}`);
+      if (!card) return;
+      card.querySelector('.f-spec').value = spec;
+      card.querySelector('.btn-f-stem').className = 'spec-btn btn-f-stem' + (spec === '有蒂' ? ' selected-stem' : '');
+      card.querySelector('.btn-f-nostem').className = 'spec-btn btn-f-nostem' + (spec === '去蒂' ? ' selected-nostem' : '');
     }
 
     function updateForecastCalc(idx) {
@@ -1679,6 +2592,14 @@
             <select class="d-variety" onchange="updateDeliveryCalc(${idx})"></select>
           </div>
         </div>
+        <div class="d-spec-wrap spec-pick-wrap" style="display:none;">
+          <div class="spec-pick-title">🍅 請選擇小番茄規格（必選，無預設）：</div>
+          <input type="hidden" class="d-spec" value="">
+          <div class="spec-pick-row">
+            <button type="button" class="spec-btn btn-d-stem" onclick="selectDeliverySpec(${idx}, '有蒂')">🌿 有蒂</button>
+            <button type="button" class="spec-btn btn-d-nostem" onclick="selectDeliverySpec(${idx}, '去蒂')">✂️ 去蒂</button>
+          </div>
+        </div>
         <div class="d-price-info price-banner"></div>
         <div class="row-2col">
           <div>
@@ -1705,6 +2626,8 @@
         div.querySelector('.d-unit').value = '斤';
         const matchedIdx = productPrices.findIndex(p => p.category === preset.category && p.variety === preset.variety);
         if (matchedIdx >= 0) div.querySelector('.d-variety').value = String(matchedIdx);
+        div.querySelector('.d-spec-wrap').style.display = isTomatoCategory(preset.category) ? 'block' : 'none';
+        selectDeliverySpec(idx, preset.spec || '');
         div.querySelector('.d-qty').value = preset.catties;
         updateDeliveryCalc(idx);
       } else {
@@ -1718,7 +2641,17 @@
       const cat = card.querySelector('.d-cat').value;
       card.querySelector('.d-variety').innerHTML = getVarietyOptionsByCat(cat);
       card.querySelector('.d-unit').value = '斤';
+      card.querySelector('.d-spec-wrap').style.display = isTomatoCategory(cat) ? 'block' : 'none';
+      selectDeliverySpec(idx, '');
       updateDeliveryCalc(idx);
+    }
+
+    function selectDeliverySpec(idx, spec) {
+      const card = document.getElementById(`dItem_${idx}`);
+      if (!card) return;
+      card.querySelector('.d-spec').value = spec;
+      card.querySelector('.btn-d-stem').className = 'spec-btn btn-d-stem' + (spec === '有蒂' ? ' selected-stem' : '');
+      card.querySelector('.btn-d-nostem').className = 'spec-btn btn-d-nostem' + (spec === '去蒂' ? ' selected-nostem' : '');
     }
 
     function updateDeliveryCalc(idx) {
@@ -1751,14 +2684,45 @@
 
     function removeCard(listId, cardId, isDelivery) {
       const list = document.getElementById(listId);
-      if (list.children.length <= 1) { alert('至少需保留一項喔！'); return; }
+      if (list.children.length <= 1) { showToast('⚠️ 至少需保留一項喔！'); return; }
       document.getElementById(cardId).remove();
       if (isDelivery) recalcGrandTotal();
     }
 
     // =========================================================
-    // 🖼️ 多張照片相簿選取、壓縮與預覽管理（不限張數）
+    // 🖼️ 多張照片選取、壓縮並壓印浮水印（然婕軒合作社｜上傳日期時間｜農友姓名）
     // =========================================================
+    function formatWatermarkTimestamp() {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mi = String(now.getMinutes()).padStart(2, '0');
+      return `${yyyy}/${mm}/${dd} ${hh}:${mi}`;
+    }
+
+    function drawWatermarkOnCanvas(targetCanvas, targetCtx) {
+      const text = `然婕軒合作社｜${formatWatermarkTimestamp()}｜${currentUserName || '農友'}`;
+      const w = targetCanvas.width;
+      const h = targetCanvas.height;
+      const fontSize = Math.max(16, Math.round(w * 0.032));
+      targetCtx.font = `bold ${fontSize}px sans-serif`;
+      const metrics = targetCtx.measureText(text);
+      const padX = Math.round(fontSize * 0.7);
+      const padY = Math.round(fontSize * 0.45);
+      const boxW = metrics.width + padX * 2;
+      const boxH = fontSize + padY * 2;
+      const x = Math.max(10, w - boxW - 14);
+      const y = Math.max(10, h - boxH - 14);
+
+      targetCtx.fillStyle = 'rgba(0, 0, 0, 0.65)';
+      targetCtx.fillRect(x, y, boxW, boxH);
+      targetCtx.fillStyle = '#ffffff';
+      targetCtx.textBaseline = 'middle';
+      targetCtx.fillText(text, x + padX, y + boxH / 2);
+    }
+
     function handlePhotoSelect(input) {
       const files = Array.from(input.files || []);
       if (files.length === 0) return;
@@ -1771,10 +2735,12 @@
             const maxW = 900;
             const scale = img.width > maxW ? (maxW / img.width) : 1;
             const tmpCanvas = document.createElement('canvas');
-            tmpCanvas.width = img.width * scale;
-            tmpCanvas.height = img.height * scale;
-            tmpCanvas.getContext('2d').drawImage(img, 0, 0, tmpCanvas.width, tmpCanvas.height);
-            compressedPhotosBase64.push(tmpCanvas.toDataURL('image/jpeg', 0.7));
+            tmpCanvas.width = Math.round(img.width * scale);
+            tmpCanvas.height = Math.round(img.height * scale);
+            const tmpCtx = tmpCanvas.getContext('2d');
+            tmpCtx.drawImage(img, 0, 0, tmpCanvas.width, tmpCanvas.height);
+            drawWatermarkOnCanvas(tmpCanvas, tmpCtx);
+            compressedPhotosBase64.push(tmpCanvas.toDataURL('image/jpeg', 0.75));
             renderPhotoPreviews();
           };
           img.src = e.target.result;
@@ -1795,10 +2761,22 @@
       wrap.style.display = 'flex';
       wrap.innerHTML = compressedPhotosBase64.map((src, idx) => `
         <div style="position:relative; width:88px; height:88px; border-radius:8px; overflow:hidden; border:1px solid #cbd5e1;">
-          <img src="${src}" style="width:100%; height:100%; object-fit:cover;">
+          <img src="${src}" onclick="openLocalPhotoPreview(${idx})" style="width:100%; height:100%; object-fit:cover; cursor:pointer;">
           <button type="button" onclick="removePhoto(${idx})" style="position:absolute; top:2px; right:2px; background:rgba(198,40,40,0.9); color:#fff; border:none; border-radius:50%; width:22px; height:22px; font-size:12px; font-weight:bold; cursor:pointer; line-height:22px; padding:0;">✕</button>
         </div>
       `).join('');
+    }
+
+    function openLocalPhotoPreview(idx) {
+      const src = compressedPhotosBase64[idx];
+      if (!src) return;
+      document.getElementById('imgPreviewTitle').innerText = '🖼️ 甜度照片（含浮水印預覽）';
+      document.getElementById('imgPreviewLoading').style.display = 'none';
+      const imgEl = document.getElementById('imgPreviewEl');
+      imgEl.src = src;
+      imgEl.style.display = 'block';
+      document.getElementById('imgPreviewHint').style.display = 'block';
+      document.getElementById('imagePreviewModal').style.display = 'flex';
     }
 
     function removePhoto(idx) {
@@ -1811,7 +2789,7 @@
       const urls = String(photoUrlStr).split(/\s+/).filter(u => u.startsWith('https://'));
       return urls.map((u, i) => {
         const title = `現場照片${urls.length > 1 ? ' ' + (i + 1) : ''}`;
-        return `<button type="button" class="proof-link" style="border:none; cursor:pointer;" data-url="${escapeHtml(u)}" data-title="📷 ${title}" onclick="openProtectedImage(this)">📷 ${title}</button>`;
+        return `<button type="button" class="proof-link" data-url="${escapeHtml(u)}" data-title="📷 ${title}" onclick="openProtectedImage(this)">📷 ${title}</button>`;
       }).join('');
     }
 
@@ -1857,6 +2835,9 @@
       document.getElementById('imagePreviewModal').style.display = 'none';
     }
 
+    // =========================================================
+    // ✍️ 手寫電子簽名板與複合式電子簽收單合成
+    // =========================================================
     function initSignaturePad() {
       canvas = document.getElementById('sigCanvas');
       ctx = canvas.getContext('2d');
@@ -1960,15 +2941,16 @@
       c.fillStyle = '#bf360c';
       c.font = 'bold 18px sans-serif';
       c.fillText('品項 / 品種', 42, y + 28);
-      c.fillText('交貨斤數', 320, y + 28);
-      c.fillText('單價', 445, y + 28);
-      c.fillText('小計', 555, y + 28);
+      c.fillText('交貨斤數', 340, y + 28);
+      c.fillText('單價', 455, y + 28);
+      c.fillText('小計', 560, y + 28);
 
       y += 42;
       items.forEach((it, idx) => {
         const catties = Math.round((parseFloat(it.catties) || 0) * 10) / 10;
         const price = parseFloat(it.unitPrice) || 0;
         const sub = Math.round(catties * price);
+        const specTxt = it.spec ? `(${it.spec})` : '';
 
         c.fillStyle = idx % 2 === 0 ? '#ffffff' : '#fafafa';
         c.fillRect(30, y, outCanvas.width - 60, rowHeight);
@@ -1977,20 +2959,20 @@
         c.strokeRect(30, y, outCanvas.width - 60, rowHeight);
 
         c.fillStyle = '#212121';
-        c.font = 'bold 19px sans-serif';
-        c.fillText(`${it.category}－${it.variety}`, 42, y + 33);
+        c.font = 'bold 18px sans-serif';
+        c.fillText(`${it.category}－${it.variety}${specTxt}`, 42, y + 33);
 
         c.fillStyle = '#0d47a1';
         c.font = 'bold 19px sans-serif';
-        c.fillText(`${catties} 斤`, 320, y + 33);
+        c.fillText(`${catties} 斤`, 340, y + 33);
 
         c.fillStyle = '#334155';
         c.font = '18px sans-serif';
-        c.fillText(`$${price}`, 445, y + 33);
+        c.fillText(`$${price}`, 455, y + 33);
 
         c.fillStyle = '#bf360c';
         c.font = 'bold 19px sans-serif';
-        c.fillText(`$${sub.toLocaleString()}`, 555, y + 33);
+        c.fillText(`$${sub.toLocaleString()}`, 560, y + 33);
 
         y += rowHeight;
       });
@@ -2027,21 +3009,31 @@
       return outCanvas.toDataURL('image/png');
     }
 
+    // =========================================================
+    // 📤 送出預報與送出實際交貨（含源頭防重複檢查與 Idempotency Token）
+    // =========================================================
     function submitForecast() {
       const forecastDate = document.getElementById('forecastDate').value;
       const note = document.getElementById('forecastNote').value.trim();
       const items = [];
+      let missingSpec = false;
 
       document.querySelectorAll('#forecastItemList .item-card').forEach(card => {
         const p = productPrices[card.querySelector('.f-variety').value] || productPrices[0];
         const catties = parseFloat(card.querySelector('.f-qty').value) || 0;
+        const spec = isTomatoCategory(p.category) ? (card.querySelector('.f-spec').value || '') : '';
         if (catties > 0) {
-          items.push({ category: p.category, variety: p.variety, qty: catties, unit: '斤', catties: catties });
+          if (isTomatoCategory(p.category) && !spec) missingSpec = true;
+          items.push({ category: p.category, variety: p.variety, spec: spec, qty: catties, unit: '斤', catties: catties });
         }
       });
 
       if (!forecastDate || items.length === 0) {
-        alert('請選擇預計交貨日期並輸入預估斤數！');
+        showToast('⚠️ 請選擇預計交貨日期並輸入預估斤數！');
+        return;
+      }
+      if (missingSpec) {
+        showToast('⚠️ 小番茄請務必點選「有蒂」或「去蒂」！');
         return;
       }
 
@@ -2065,7 +3057,11 @@
       })
       .then(res => res.json())
       .then(data => {
-        if (handleAuthError(data)) return;
+        if (handleAuthError(data)) {
+          btn.disabled = false;
+          btn.innerText = '📤 送出下週交貨預報';
+          return;
+        }
         if (data.status === 'success' && data.receiptId) {
           liff.sendMessages([{ type: 'text', text: `📅 交貨預報回執 #${data.receiptId}` }])
             .finally(() => liff.closeWindow());
@@ -2074,7 +3070,7 @@
         }
       })
       .catch(err => {
-        alert('送出失敗：' + err.message);
+        showToast('送出失敗：' + err.message);
         btn.disabled = false;
         btn.innerText = '📤 送出下週交貨預報';
       });
@@ -2084,16 +3080,20 @@
       const deliveryDate = document.getElementById('deliveryDate').value;
       const items = [];
       const forecastRowIndices = [];
+      let missingSpec = false;
 
       document.querySelectorAll('#deliveryItemList .item-card').forEach(card => {
         const p = productPrices[card.querySelector('.d-variety').value] || productPrices[0];
         const catties = parseFloat(card.querySelector('.d-qty').value) || 0;
+        const spec = isTomatoCategory(p.category) ? (card.querySelector('.d-spec').value || '') : '';
         const fcRow = card.getAttribute('data-forecast-row');
 
         if (catties > 0) {
+          if (isTomatoCategory(p.category) && !spec) missingSpec = true;
           items.push({
             category: p.category,
             variety: p.variety,
+            spec: spec,
             unitPrice: p.unitPrice,
             updatedAt: p.updatedAt,
             qty: catties,
@@ -2105,18 +3105,46 @@
       });
 
       if (!deliveryDate || items.length === 0) {
-        alert('請選擇實際交貨日期並填寫交貨斤數！');
+        showToast('⚠️ 請選擇實際交貨日期並填寫交貨斤數！');
+        return;
+      }
+      if (missingSpec) {
+        showToast('⚠️ 小番茄請務必點選「有蒂」或「去蒂」！');
         return;
       }
       if (compressedPhotosBase64.length === 0) {
-        alert('請務必上傳甜度檢測照片後再送出！');
+        showToast('⚠️ 請務必上傳甜度檢測照片後再送出！');
         return;
       }
       if (!hasSigned) {
-        alert('請先在下方簽名框手寫簽名，完成電子簽收！');
+        showToast('⚠️ 請先在下方簽名框手寫簽名，完成電子簽收！');
         return;
       }
 
+      // 🛡️ 源頭防重複提醒：比對當日個人既有交貨紀錄
+      const dupMatch = items.find(it =>
+        (allMyDeliveries || []).some(d =>
+          d.deliveryDate === deliveryDate &&
+          d.category === it.category &&
+          d.variety === it.variety &&
+          (d.spec || '') === (it.spec || '') &&
+          Math.abs((parseFloat(d.catties) || 0) - it.catties) < 0.01
+        )
+      );
+
+      if (dupMatch) {
+        const specTxt = dupMatch.spec ? `(${dupMatch.spec})` : '';
+        openConfirmModal(
+          `⚠️ 偵測到疑似重複交貨！\n您於 ${deliveryDate} 已有「${dupMatch.category}－${dupMatch.variety}${specTxt} ${dupMatch.catties} 斤」的交貨紀錄。\n\n確定這是一筆全新的交貨，仍要送出嗎？`,
+          () => executeSubmitDelivery(deliveryDate, items, forecastRowIndices)
+        );
+        return;
+      }
+
+      executeSubmitDelivery(deliveryDate, items, forecastRowIndices);
+    }
+
+    function executeSubmitDelivery(deliveryDate, items, forecastRowIndices) {
       const idToken = getValidIdToken();
       if (!idToken) return;
 
@@ -2131,6 +3159,7 @@
         body: JSON.stringify({
           action: 'addDelivery',
           idToken: idToken,
+          submitToken: currentDeliverySubmitToken,
           farmerName: currentUserName,
           deliveryDate: deliveryDate,
           items: items,
@@ -2141,8 +3170,13 @@
       })
       .then(res => res.json())
       .then(data => {
-        if (handleAuthError(data)) return;
+        if (handleAuthError(data)) {
+          btn.disabled = false;
+          btn.innerText = '✅ 確認簽收並送出交貨單';
+          return;
+        }
         if (data.status === 'success' && data.receiptId) {
+          currentDeliverySubmitToken = generateSubmitToken();
           liff.sendMessages([{ type: 'text', text: `🧾 交貨簽收回執 #${data.receiptId}` }])
             .finally(() => liff.closeWindow());
         } else {
@@ -2150,7 +3184,7 @@
         }
       })
       .catch(err => {
-        alert('交貨送出失敗：' + err.message);
+        showToast('交貨送出失敗：' + err.message);
         btn.disabled = false;
         btn.innerText = '✅ 確認簽收並送出交貨單';
       });
