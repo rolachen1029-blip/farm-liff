@@ -10,6 +10,7 @@
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f4f6f8; color: #212121; margin: 0; font-size: 16px; padding-bottom: 30px; }
     .nav-tabs { display: flex; background: #fff; border-bottom: 3px solid #2e7d32; position: sticky; top: 0; z-index: 50; }
     .tab-btn { flex: 1; padding: 14px 4px; text-align: center; font-weight: bold; border: none; background: none; font-size: 14px; color: #666; cursor: pointer; }
+    .tab-btn.director-tab { color: #4a148c; }
     .tab-btn.active { background: #2e7d32; color: #fff; }
     .tab-btn.active-orange { background: #e65100; color: #fff; }
     .tab-btn.active-blue { background: #1565c0; color: #fff; }
@@ -404,7 +405,7 @@
     <button id="btnTabForecast" class="tab-btn active" onclick="switchTab('forecast')">📅 下週預報</button>
     <button id="btnTabDelivery" class="tab-btn" onclick="switchTab('delivery')">🚚 我要交貨</button>
     <button id="btnTabRecords" class="tab-btn" onclick="switchTab('records')">📊 我的看板</button>
-    <button id="btnTabDirector" class="tab-btn" style="display:none; color:#4a148c;" onclick="switchTab('director')">👑 管理員後台</button>
+    <button id="btnTabDirector" class="tab-btn director-tab" style="display:none;" onclick="switchTab('director')">👑 管理員後台</button>
   </div>
 
   <!-- 分頁 1：每週交貨預報 -->
@@ -969,6 +970,12 @@
       return `🍅 本區小番茄小計（共 <b>${stats.grandTotal}斤</b>）：${parts.join(' ｜ ')}`;
     }
 
+    function renderSpecBadgeHtml(spec) {
+      if (spec === '有蒂') return '<span class="spec-badge stem">🌿 有蒂</span>';
+      if (spec === '去蒂') return '<span class="spec-badge nostem">✂️ 去蒂</span>';
+      return '';
+    }
+
     function renderChannelBadgeHtml(channel) {
       if (channel) return `<span class="channel-badge">🏪 ${escapeHtml(channel)}</span>`;
       return '<span class="channel-badge none">未指定通路</span>';
@@ -1167,7 +1174,7 @@
       document.getElementById('btnTabForecast').className = 'tab-btn';
       document.getElementById('btnTabDelivery').className = 'tab-btn';
       document.getElementById('btnTabRecords').className = 'tab-btn';
-      document.getElementById('btnTabDirector').className = 'tab-btn';
+      document.getElementById('btnTabDirector').className = 'tab-btn director-tab';
 
       if (tab === 'forecast') {
         document.getElementById('tabForecast').style.display = 'block';
@@ -1589,10 +1596,356 @@
           showToast(`✅ 已新增「${category}－${variety}」！`);
           document.getElementById('newProdVar').value = '';
           document.getElementById('newProdPrice').value = '';
-          if (Array.isArray(data.prices)) applyUpdatedPrices(data.prices);
+          if (Array.isArray(data.prices)) applyUpdatedPrices(data.prices, data.channels);
           else loadInitData();
         } else {
           showToast('新增失敗：' + data.message);
+        }
+      })
+      .catch(err => {
+        if (targetBtn) {
+          targetBtn.disabled = false;
+          targetBtn.innerText = '➕ 新增至價目表';
+        }
+        showToast('新增發生錯誤：' + err.message);
+      });
+    }
+
+    // =========================================================
+    // 🧾 管理員子分頁 2：驗收簽名 ＋ 方案 A 選通路套價 ＋ ✂️ 拆單分通路 ＋ 疑似重複偵測
+    // =========================================================
+    function getDuplicateDeliveryRowSet() {
+      const buckets = {};
+      (directorData.deliveries || []).forEach(r => {
+        const key = `${r.deliveryDate}|||${r.farmerName}|||${r.category}|||${r.variety}|||${r.spec || ''}|||${r.channel || ''}|||${Math.round((parseFloat(r.catties) || 0) * 10)}`;
+        if (!buckets[key]) buckets[key] = [];
+        buckets[key].push(r.rowIndex);
+      });
+      const dupSet = new Set();
+      Object.values(buckets).forEach(arr => {
+        if (arr.length > 1) arr.forEach(id => dupSet.add(id));
+      });
+      return dupSet;
+    }
+
+    function renderDirectorVerifyList() {
+      const filter = document.getElementById('dirVerifyFilter')?.value || 'WAIT';
+      const dupSet = getDuplicateDeliveryRowSet();
+
+      const dupBanner = document.getElementById('dirDupBanner');
+      if (dupBanner) {
+        if (dupSet.size > 0) {
+          dupBanner.style.display = 'block';
+          dupBanner.innerHTML = `⚠️ 系統偵測到 <b>${dupSet.size} 筆疑似重複交貨</b>（同日期＋同農友＋同品項品種＋同斤數），已標記紅框，請核對後點選「🗑️ 刪除」多餘單據。`;
+        } else {
+          dupBanner.style.display = 'none';
+        }
+      }
+
+      const list = (directorData.deliveries || []).filter(r => {
+        if (filter === 'WAIT') return r.verifyStatus !== '已驗收';
+        if (filter === 'DUP') return dupSet.has(r.rowIndex);
+        if (filter === 'OK') return r.verifyStatus === '已驗收';
+        return true;
+      });
+
+      const container = document.getElementById('dirVerifyList');
+      if (!container) return;
+      if (list.length === 0) {
+        container.innerHTML = '<p style="text-align:center; color:#777; padding:16px 0;">目前沒有符合條件的交貨單</p>';
+        return;
+      }
+
+      container.innerHTML = list.map(r => {
+        const isDup = dupSet.has(r.rowIndex);
+        const isSettled = String(r.payStatus || '').includes('已結算') || String(r.payStatus || '').includes('已撥款');
+        const deleteBtn = isSettled
+          ? `<button type="button" class="btn-dir-lock" disabled title="已結算不可刪除">🔒 已結算</button>`
+          : `<button type="button" class="btn-dir-del" data-row="${r.rowIndex}" data-receipt="${escapeHtml(r.receiptId)}" data-farmer="${escapeHtml(r.farmerName)}" data-cat="${escapeHtml(r.category)}" data-var="${escapeHtml(r.variety)}" data-spec="${escapeHtml(r.spec || '')}" data-date="${escapeHtml(r.deliveryDate)}" data-catties="${r.catties}" data-total="${r.totalPrice}" onclick="deleteDeliveryRecord(this)">🗑️ 刪除</button>`;
+        const splitBtn = isSettled
+          ? ''
+          : `<button type="button" class="btn-dir-split" onclick="openSplitModal(${r.rowIndex})">✂️ 拆單</button>`;
+
+        const sigLink = (r.signatureUrl && r.signatureUrl.startsWith('https://'))
+          ? `<button type="button" class="proof-link" data-url="${escapeHtml(r.signatureUrl)}" data-title="✍️ 電子簽收單圖檔" onclick="openProtectedImage(this)">✍️ 簽收單</button>` : '';
+        const photoLink = buildPhotoLinksHtml(r.photoUrl);
+        const chanOptions = buildChannelSelectOptionsHtml(r.category, r.variety, r.channel || '', r.unitPrice);
+
+        return `
+          <div class="hist-item ${isDup ? 'is-dup' : ''}">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+              <b>📅 ${escapeHtml(r.deliveryDate)} ｜ 👨‍🌾 ${escapeHtml(r.farmerName)}（${escapeHtml(r.region || '未分類')}）</b>
+              <div style="display:flex; gap:4px; align-items:center;">
+                ${isDup ? '<span class="badge-dup">⚠️ 疑似重複</span>' : ''}
+                <span class="${r.verifyStatus === '已驗收' ? 'badge-ok' : 'badge-wait'}">${escapeHtml(r.verifyStatus)}</span>
+              </div>
+            </div>
+            <div style="font-size:14px; margin-top:5px;">
+              品項：<b>${escapeHtml(r.category)}－${escapeHtml(r.variety)}</b>${renderSpecBadgeHtml(r.spec)}${renderChannelBadgeHtml(r.channel)}
+            </div>
+            <div style="font-size:12.5px; color:#64748b; margin-top:3px;">
+              申報 <b>${r.catties} 斤</b> × $${r.unitPrice}/斤 ＝ <b>$${Math.round(r.totalPrice).toLocaleString()} 元</b> ｜ 回執 ${escapeHtml(r.receiptId)} ｜ ${escapeHtml(r.payStatus)}
+            </div>
+            ${(sigLink || photoLink) ? `<div class="proof-links">${sigLink}${photoLink}</div>` : ''}
+            <div style="margin-top:9px; background:#f8fafc; padding:8px; border-radius:8px; border:1px solid #e2e8f0;">
+              <div style="display:flex; gap:6px; align-items:center; margin-bottom:6px;">
+                <span style="font-size:12.5px; font-weight:bold; color:#5b21b6; white-space:nowrap;">🏪 通路：</span>
+                <select id="verifyChan_${r.rowIndex}" onchange="onVerifyInputChange(${r.rowIndex})" ${isSettled ? 'disabled' : ''} style="margin-top:0; padding:7px 8px; font-size:14px; border-color:#c4b5fd; flex:1;">
+                  ${chanOptions}
+                </select>
+              </div>
+              <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
+                <span style="font-size:12.5px; font-weight:bold; white-space:nowrap;">複磅：</span>
+                <input type="number" id="verifyCat_${r.rowIndex}" value="${r.catties}" oninput="onVerifyInputChange(${r.rowIndex})" ${isSettled ? 'disabled' : ''} style="margin-top:0; padding:6px; font-size:15px; width:76px;">
+                <button type="button" class="btn-dir-verify" style="white-space:nowrap;" ${isSettled ? 'disabled' : ''} onclick="verifyOneRecord(${r.rowIndex}, this)">✅ 驗收</button>
+                ${splitBtn}
+                ${deleteBtn}
+              </div>
+              <div id="verifyPreview_${r.rowIndex}" class="verify-calc-preview">
+                <span>套用單價：<b>$${r.unitPrice}/斤</b></span>
+                <span>重算貨款：<b>$${Math.round(r.totalPrice).toLocaleString()} 元</b></span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function onVerifyInputChange(rowIndex) {
+      const rec = (directorData.deliveries || []).find(r => r.rowIndex === rowIndex);
+      if (!rec) return;
+      const selChan = document.getElementById(`verifyChan_${rowIndex}`)?.value || '';
+      const newCat = parseFloat(document.getElementById(`verifyCat_${rowIndex}`)?.value) || 0;
+      const eff = getEffectiveUnitPrice(rec.category, rec.variety, selChan, rec.unitPrice);
+      const newTotal = Math.round(eff.price * newCat);
+      const previewEl = document.getElementById(`verifyPreview_${rowIndex}`);
+      if (previewEl) {
+        const chanTag = selChan ? `（${escapeHtml(selChan)}）` : '（基準價）';
+        previewEl.innerHTML = `<span>套用單價${chanTag}：<b>$${eff.price}/斤</b></span><span>重算貨款：<b>$${newTotal.toLocaleString()} 元</b></span>`;
+      }
+    }
+
+    function verifyOneRecord(rowIndex, btn) {
+      const newCat = parseFloat(document.getElementById(`verifyCat_${rowIndex}`)?.value) || 0;
+      if (newCat <= 0) { showToast('⚠️ 複磅斤數必須大於 0'); return; }
+      const selChan = document.getElementById(`verifyChan_${rowIndex}`)?.value || '';
+
+      const idToken = getValidIdToken();
+      if (!idToken) return;
+
+      if (btn) {
+        btn.disabled = true;
+        btn.innerText = '驗收中...';
+      }
+
+      fetch(GAS_API_URL, {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'verifyDelivery',
+          idToken: idToken,
+          rowIndex: rowIndex,
+          newCatties: newCat,
+          channel: selChan
+        })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerText = '✅ 驗收';
+        }
+        if (handleAuthError(data)) return;
+        if (data.status === 'success') {
+          const chanText = data.channel ? `【${data.channel} $${data.unitPrice}/斤】` : `【基準價 $${data.unitPrice}/斤】`;
+          showToast(`✅ 驗收完成${chanText}！貨款 $${Number(data.newTotal || 0).toLocaleString()} 元`);
+          loadDirectorData();
+          loadInitData();
+        } else {
+          showToast('驗收失敗：' + (data.message || '未知錯誤'));
+        }
+      })
+      .catch(err => {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerText = '✅ 驗收';
+        }
+        showToast('驗收發生錯誤：' + err.message);
+      });
+    }
+
+    // =========================================================
+    // ✂️ 拆單分通路彈窗邏輯（一筆交貨拆給多個通路各自計價）
+    // =========================================================
+    function openSplitModal(rowIndex) {
+      const rec = (directorData.deliveries || []).find(r => r.rowIndex === rowIndex);
+      if (!rec) return;
+      if (String(rec.payStatus || '').includes('已結算') || String(rec.payStatus || '').includes('已撥款')) {
+        showToast('🔒 此筆交貨已完成結算，無法拆單');
+        return;
+      }
+      activeSplitRowIndex = rowIndex;
+      splitRowCounter = 0;
+
+      document.getElementById('splitSourceInfo').innerHTML = `
+        <b>📅 ${escapeHtml(rec.deliveryDate)} ｜ 👨‍🌾 ${escapeHtml(rec.farmerName)}（${escapeHtml(rec.region || '未分類')}）</b><br>
+        品項：<b>${escapeHtml(rec.category)}－${escapeHtml(rec.variety)}</b>${renderSpecBadgeHtml(rec.spec)}<br>
+        原始總斤數：<b style="color:#1d4ed8; font-size:15px;">${rec.catties} 斤</b>（回執 ${escapeHtml(rec.receiptId)}）
+      `;
+
+      document.getElementById('splitRowsContainer').innerHTML = '';
+      const channels = directorData.channels || [];
+      const firstHalf = Math.round(rec.catties * 0.6);
+      const secondHalf = Math.round((rec.catties - firstHalf) * 10) / 10;
+      addSplitRow(channels[0] || '', firstHalf);
+      addSplitRow(channels[1] || channels[0] || '', secondHalf);
+      updateSplitSummary();
+      document.getElementById('splitDeliveryModal').style.display = 'flex';
+    }
+
+    function closeSplitModal() {
+      activeSplitRowIndex = null;
+      document.getElementById('splitDeliveryModal').style.display = 'none';
+    }
+
+    function addSplitRow(presetChannel, presetQty) {
+      const rec = (directorData.deliveries || []).find(r => r.rowIndex === activeSplitRowIndex);
+      if (!rec) return;
+      const id = splitRowCounter++;
+      const div = document.createElement('div');
+      div.className = 'split-row-card';
+      div.id = `splitRow_${id}`;
+
+      const chanOptions = buildChannelSelectOptionsHtml(rec.category, rec.variety, presetChannel || '', rec.unitPrice);
+      div.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <b style="font-size:13px; color:#1e293b;">📦 分配明細</b>
+          <div style="display:flex; gap:5px;">
+            <button type="button" onclick="fillRemainingSplit(${id})" style="background:#e0f2fe; color:#0369a1; border:1px solid #7dd3fc; border-radius:6px; padding:3px 8px; font-size:11.5px; font-weight:bold; cursor:pointer;">⚡ 帶入剩餘</button>
+            <button type="button" onclick="removeSplitRow(${id})" style="background:#ffebee; color:#c62828; border:none; border-radius:6px; padding:3px 8px; font-size:11.5px; font-weight:bold; cursor:pointer;">✕</button>
+          </div>
+        </div>
+        <select class="sp-chan" onchange="updateSplitSummary()" style="margin-top:0; padding:8px; font-size:14px; border-color:#c4b5fd;">
+          ${chanOptions}
+        </select>
+        <div style="display:flex; gap:8px; align-items:center; margin-top:7px;">
+          <div style="flex:1;">
+            <input type="number" class="sp-qty" value="${presetQty !== undefined && presetQty !== '' ? presetQty : ''}" placeholder="輸入分配斤數" oninput="updateSplitSummary()" style="margin-top:0; padding:8px; font-size:15px; font-weight:bold;">
+          </div>
+          <div class="sp-sub" style="font-size:13.5px; font-weight:bold; color:#065f46; min-width:110px; text-align:right;">$0 元</div>
+        </div>
+      `;
+      document.getElementById('splitRowsContainer').appendChild(div);
+      updateSplitSummary();
+    }
+
+    function removeSplitRow(id) {
+      const container = document.getElementById('splitRowsContainer');
+      if (container.children.length <= 2) {
+        showToast('⚠️ 拆單至少需要保留 2 筆分配通路');
+        return;
+      }
+      document.getElementById(`splitRow_${id}`)?.remove();
+      updateSplitSummary();
+    }
+
+    function fillRemainingSplit(targetId) {
+      const rec = (directorData.deliveries || []).find(r => r.rowIndex === activeSplitRowIndex);
+      if (!rec) return;
+      let otherSum = 0;
+      document.querySelectorAll('#splitRowsContainer .split-row-card').forEach(card => {
+        if (card.id !== `splitRow_${targetId}`) {
+          otherSum += parseFloat(card.querySelector('.sp-qty')?.value) || 0;
+        }
+      });
+      const rem = Math.max(0, Math.round((rec.catties - otherSum) * 10) / 10);
+      const targetInput = document.querySelector(`#splitRow_${targetId} .sp-qty`);
+      if (targetInput) {
+        targetInput.value = rem;
+        updateSplitSummary();
+      }
+    }
+
+    function updateSplitSummary() {
+      const rec = (directorData.deliveries || []).find(r => r.rowIndex === activeSplitRowIndex);
+      if (!rec) return;
+      let totalAssigned = 0;
+      let totalAmt = 0;
+
+      document.querySelectorAll('#splitRowsContainer .split-row-card').forEach(card => {
+        const ch = card.querySelector('.sp-chan')?.value || '';
+        const qty = parseFloat(card.querySelector('.sp-qty')?.value) || 0;
+        const eff = getEffectiveUnitPrice(rec.category, rec.variety, ch, rec.unitPrice);
+        const sub = Math.round(qty * eff.price);
+        card.querySelector('.sp-sub').innerText = `$${sub.toLocaleString()} 元`;
+        totalAssigned += qty;
+        totalAmt += sub;
+      });
+
+      totalAssigned = Math.round(totalAssigned * 10) / 10;
+      const diff = Math.round((rec.catties - totalAssigned) * 10) / 10;
+      const bar = document.getElementById('splitSummaryBar');
+
+      if (Math.abs(diff) < 0.01) {
+        bar.className = 'split-summary-bar match';
+        bar.innerHTML = `✅ 分配吻合！原斤數 <b>${rec.catties} 斤</b> ＝ 已分配 <b>${totalAssigned} 斤</b><br>💰 拆單後合計總貨款：<b style="font-size:15px;">$${totalAmt.toLocaleString()} 元</b>`;
+      } else if (diff > 0) {
+        bar.className = 'split-summary-bar warn';
+        bar.innerHTML = `⚠️ 尚餘 <b>${diff} 斤</b> 未分配（原 ${rec.catties} 斤／已分配 ${totalAssigned} 斤）<br>💰 目前合計總貨款：<b>$${totalAmt.toLocaleString()} 元</b>`;
+      } else {
+        bar.className = 'split-summary-bar warn';
+        bar.innerHTML = `⚠️ 超出原申報 <b>${Math.abs(diff)} 斤</b>（原 ${rec.catties} 斤／已分配 ${totalAssigned} 斤，將以實際複磅為主）<br>💰 目前合計總貨款：<b>$${totalAmt.toLocaleString()} 元</b>`;
+      }
+    }
+
+    function confirmSplitDelivery() {
+      const orig = (directorData.deliveries || []).find(r => r.rowIndex === activeSplitRowIndex);
+      if (!orig) return;
+
+      const splits = [];
+      document.querySelectorAll('#splitRowsContainer .split-row-card').forEach(card => {
+        const ch = card.querySelector('.sp-chan')?.value || '';
+        const qty = parseFloat(card.querySelector('.sp-qty')?.value) || 0;
+        if (qty > 0) {
+          splits.push({ channel: ch, catties: Math.round(qty * 10) / 10 });
+        }
+      });
+
+      if (splits.length < 2) {
+        showToast('⚠️ 拆單請至少填寫 2 筆大於 0 的分配斤數');
+        return;
+      }
+
+      const idToken = getValidIdToken();
+      if (!idToken) return;
+
+      const btn = document.getElementById('btnConfirmSplit');
+      btn.disabled = true;
+      btn.innerText = '⏳ 拆單驗收中...';
+
+      fetch(GAS_API_URL, {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'splitDelivery',
+          idToken: idToken,
+          rowIndex: orig.rowIndex,
+          receiptId: orig.receiptId,
+          farmerName: orig.farmerName,
+          variety: orig.variety,
+          splits: splits
+        })
+      })
+      .then(res => res.json())
+      .then(data => {
+        btn.disabled = false;
+        btn.innerText = '✅ 確認拆單並完成驗收';
+        if (handleAuthError(data)) return;
+        if (data.status === 'success') {
+          closeSplitModal();
+          showToast(`✂️ 已拆成 ${data.count} 筆通路明細並完成驗收！`);
+          loadDirectorData();
+          loadInitData();
+        } else {
+          showToast('拆單失敗：' + (data.message || '未知錯誤'));
         }
       })
       .catch(err => {
@@ -1600,6 +1953,716 @@
         btn.innerText = '✅ 確認拆單並完成驗收';
         showToast('拆單發生錯誤：' + err.message);
       });
+    }
+
+    // =========================================================
+    // 💰 管理員子分頁 4：動態通路管理 ＋ 各通路專屬單價 ＋ 小番茄分類
+    // =========================================================
+    function applyUpdatedPrices(newPrices, newChannels) {
+      if (Array.isArray(newPrices)) {
+        directorData.prices = newPrices;
+        productPrices = newPrices.length > 0 ? newPrices : DEFAULT_PRODUCT_CATALOG;
+      }
+      if (Array.isArray(newChannels)) {
+        directorData.channels = newChannels;
+      }
+      renderChannelManager();
+      renderDirectorPriceEditor();
+      renderDirectorVerifyList();
+      renderDirectorForecasts();
+      renderRegionChannelFilter();
+      renderDirectorRegionSummary();
+    }
+
+    function renderChannelManager() {
+      const chipsEl = document.getElementById('dirChannelChips');
+      if (!chipsEl) return;
+      const list = directorData.channels || [];
+      if (list.length === 0) {
+        chipsEl.innerHTML = '<span style="font-size:12.5px; color:#64748b;">尚未建立任何通路，請在下方輸入新增</span>';
+        return;
+      }
+      chipsEl.innerHTML = list.map(ch => `
+        <span class="channel-chip">
+          🏪 ${escapeHtml(ch)}
+          <button type="button" data-ch="${escapeHtml(ch)}" onclick="removeChannel(this)" title="移除通路">✕</button>
+        </span>
+      `).join('');
+    }
+
+    function addNewChannel(btn) {
+      const input = document.getElementById('newChannelNameInput');
+      const chName = (input?.value || '').trim();
+      if (!chName) { showToast('⚠️ 請輸入通路名稱'); return; }
+
+      const idToken = getValidIdToken();
+      if (!idToken) return;
+
+      const targetBtn = btn || document.getElementById('btnAddChannel');
+      if (targetBtn) { targetBtn.disabled = true; targetBtn.innerText = '新增中...'; }
+
+      fetch(GAS_API_URL, {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'addChannel',
+          idToken: idToken,
+          channelName: chName
+        })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (targetBtn) { targetBtn.disabled = false; targetBtn.innerText = '➕ 新增通路'; }
+        if (handleAuthError(data)) return;
+        if (data.status === 'success') {
+          input.value = '';
+          applyUpdatedPrices(data.prices, data.channels);
+          showToast(`✅ 已新增通路「${chName}」`);
+        } else {
+          showToast('新增失敗：' + (data.message || '未知錯誤'));
+        }
+      })
+      .catch(err => {
+        if (targetBtn) { targetBtn.disabled = false; targetBtn.innerText = '➕ 新增通路'; }
+        showToast('新增通路發生錯誤：' + err.message);
+      });
+    }
+
+    function removeChannel(btn) {
+      const chName = btn.getAttribute('data-ch') || '';
+      if (!chName) return;
+      openConfirmModal(`確定要從價目表移除通路「${chName}」嗎？\n（歷史已驗收的交貨紀錄會原樣保留不受影響）`, () => {
+        const idToken = getValidIdToken();
+        if (!idToken) return;
+
+        fetch(GAS_API_URL, {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'removeChannel',
+            idToken: idToken,
+            channelName: chName
+          })
+        })
+        .then(res => res.json())
+        .then(data => {
+          if (handleAuthError(data)) return;
+          if (data.status === 'success') {
+            applyUpdatedPrices(data.prices, data.channels);
+            showToast(`🗑️ 已移除通路「${chName}」`);
+          } else {
+            showToast('移除失敗：' + (data.message || '未知錯誤'));
+          }
+        })
+        .catch(err => showToast('移除通路發生錯誤：' + err.message));
+      });
+    }
+
+    function selectAdminPriceCategory(cat) {
+      selectedAdminPriceCat = cat;
+      renderDirectorPriceEditor();
+    }
+
+    function togglePriceChannelPanel(rowIndex) {
+      if (expandedPriceRows.has(rowIndex)) expandedPriceRows.delete(rowIndex);
+      else expandedPriceRows.add(rowIndex);
+      renderDirectorPriceEditor();
+    }
+
+    function renderDirectorPriceEditor() {
+      const priceList = directorData.prices || [];
+      const channels = directorData.channels || [];
+      const catTabs = document.getElementById('dirPriceCatTabs');
+      if (catTabs) {
+        const cats = ['ALL', ...new Set(priceList.map(p => p.category))];
+        catTabs.innerHTML = cats.map(c => {
+          const active = selectedAdminPriceCat === c;
+          const style = active ? 'background:#4a148c; color:#fff; border-color:#4a148c;' : 'background:#fff; color:#475569; border-color:#cbd5e1;';
+          return `<button type="button" onclick="selectAdminPriceCategory('${escapeHtml(c)}')" style="${style} border:1.5px solid; border-radius:16px; padding:5px 12px; font-size:12.5px; font-weight:bold; white-space:nowrap; cursor:pointer;">${c === 'ALL' ? '📋 全部' : escapeHtml(c)}</button>`;
+        }).join('');
+      }
+
+      const kw = (document.getElementById('dirPriceSearchInput')?.value || '').trim().toLowerCase();
+      const list = priceList.filter(p =>
+        (selectedAdminPriceCat === 'ALL' || p.category === selectedAdminPriceCat) &&
+        (!kw || p.variety.toLowerCase().includes(kw) || p.category.toLowerCase().includes(kw))
+      );
+
+      const container = document.getElementById('dirPriceEditorList');
+      if (!container) return;
+      if (list.length === 0) {
+        container.innerHTML = '<p style="text-align:center; color:#777; padding:12px 0;">查無品項</p>';
+        return;
+      }
+
+      container.innerHTML = list.map(p => {
+        const isTom = isTomatoCategory(p.category);
+        const tomatoCtrl = isTom ? `
+          <div style="display:flex; gap:6px; margin-top:7px; padding-top:7px; border-top:1px dashed #e2e8f0; align-items:center;">
+            <span style="font-size:12px; color:#9a3412; font-weight:bold; white-space:nowrap;">🍅 分類：</span>
+            <select id="pColor_${p.rowIndex}" onchange="onEditPriceColorChange(${p.rowIndex})" style="margin-top:0; padding:5px 6px; font-size:13px; border-width:1.5px;">
+              <option value="紅色" ${p.color === '紅色' ? 'selected' : ''}>🔴 紅色</option>
+              <option value="黃色" ${p.color === '黃色' ? 'selected' : ''}>🟡 黃色</option>
+            </select>
+            <select id="pSub_${p.rowIndex}" style="margin-top:0; padding:5px 6px; font-size:13px; border-width:1.5px; display:${p.color === '黃色' ? 'none' : 'block'};">
+              <option value="玉女" ${p.subtype !== '聖女' ? 'selected' : ''}>玉女</option>
+              <option value="聖女" ${p.subtype === '聖女' ? 'selected' : ''}>聖女</option>
+            </select>
+          </div>
+        ` : '';
+
+        const cp = p.channelPrices || {};
+        const setEntries = channels.filter(ch => cp[ch] > 0);
+        const isExpanded = expandedPriceRows.has(p.rowIndex);
+        const summaryTags = channels.length === 0
+          ? '<span style="font-size:11.5px; color:#94a3b8;">請先於上方新增通路</span>'
+          : (setEntries.length > 0
+            ? setEntries.map(ch => `<span class="channel-badge">${escapeHtml(ch)} $${cp[ch]}</span>`).join('')
+            : '<span style="font-size:11.5px; color:#94a3b8;">全通路沿用基準價</span>');
+
+        const channelInputsHtml = (isExpanded && channels.length > 0) ? `
+          <div id="pChanPanel_${p.rowIndex}" class="channel-price-panel">
+            <div style="font-size:11.5px; color:#5b21b6; font-weight:bold; margin-bottom:6px;">設定各通路收購單價（留空＝沿用基準價 $${p.unitPrice}/斤）：</div>
+            <div class="channel-price-grid">
+              ${channels.map((ch, cIdx) => `
+                <div class="channel-price-cell">
+                  <span style="font-size:12px; font-weight:bold; color:#334155; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(ch)}</span>
+                  <input type="number" id="pChan_${p.rowIndex}_${cIdx}" data-chan="${escapeHtml(ch)}" value="${cp[ch] > 0 ? cp[ch] : ''}" placeholder="${p.unitPrice}" style="width:60px; margin-top:0; padding:4px 5px; font-size:14px; font-weight:bold; text-align:right; border-width:1.5px;">
+                </div>
+              `).join('')}
+            </div>
+            <button type="button" onclick="updateExistingPrice(${p.rowIndex}, this)" style="width:100%; margin-top:7px; padding:8px; background:#5b21b6; color:#fff; border:none; border-radius:6px; font-weight:bold; font-size:13px; cursor:pointer;">💾 儲存「${escapeHtml(p.variety)}」基準價與通路價</button>
+          </div>
+        ` : '';
+
+        return `
+          <div style="border:1.5px solid #e2e8f0; border-radius:10px; padding:10px; margin-bottom:8px; background:#fff;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+              <div style="flex:1; min-width:0;">
+                <div style="font-weight:bold; font-size:14.5px;">
+                  <span style="font-size:11px; background:#f1f5f9; color:#475569; padding:2px 5px; border-radius:4px; margin-right:4px;">${escapeHtml(p.category)}</span>${escapeHtml(p.variety)}
+                </div>
+                <div style="font-size:11.5px; color:#64748b; margin-top:2px;">基準價 ｜ ${escapeHtml(p.updatedAt || '')}</div>
+              </div>
+              <div style="display:flex; align-items:center; gap:4px; flex-shrink:0;">
+                <span style="font-size:13px; color:#64748b;">$</span>
+                <input type="number" id="pPrice_${p.rowIndex}" value="${p.unitPrice}" style="width:64px; margin-top:0; padding:6px; font-size:15px; font-weight:bold; text-align:right;">
+                <button type="button" onclick="updateExistingPrice(${p.rowIndex}, this)" style="background:#1565c0; color:#fff; border:none; border-radius:6px; padding:8px 10px; font-weight:bold; font-size:13px; cursor:pointer;">儲存</button>
+                <button type="button" onclick="deleteExistingPrice(${p.rowIndex}, '${escapeHtml(p.category)}', '${escapeHtml(p.variety)}')" style="background:#ffebee; color:#c62828; border:1px solid #ef9a9a; border-radius:6px; padding:7px 8px; font-weight:bold; font-size:13px; cursor:pointer;">刪</button>
+              </div>
+            </div>
+            ${tomatoCtrl}
+            <div class="channel-price-toggle">
+              <div style="flex:1; min-width:0;">${summaryTags}</div>
+              ${channels.length > 0 ? `<button type="button" class="btn-chan-expand" onclick="togglePriceChannelPanel(${p.rowIndex})">🏪 通路價 ${isExpanded ? '▴' : '▾'}</button>` : ''}
+            </div>
+            ${channelInputsHtml}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function onEditPriceColorChange(rowIndex) {
+      const col = document.getElementById(`pColor_${rowIndex}`)?.value;
+      const sub = document.getElementById(`pSub_${rowIndex}`);
+      if (sub) sub.style.display = (col === '黃色') ? 'none' : 'block';
+    }
+
+    function updateExistingPrice(rowIndex, btn) {
+      const p = (directorData.prices || []).find(item => item.rowIndex === rowIndex);
+      if (!p) return;
+      const unitPrice = parseFloat(document.getElementById(`pPrice_${rowIndex}`)?.value);
+      if (isNaN(unitPrice) || unitPrice < 0) { showToast('⚠️ 單價格式不正確'); return; }
+
+      const idToken = getValidIdToken();
+      if (!idToken) return;
+
+      const payload = {
+        action: 'saveProductPrice',
+        idToken: idToken,
+        rowIndex: rowIndex,
+        unitPrice: unitPrice
+      };
+
+      if (isTomatoCategory(p.category)) {
+        const col = document.getElementById(`pColor_${rowIndex}`)?.value || '紅色';
+        payload.color = col;
+        payload.subtype = (col === '黃色') ? '' : (document.getElementById(`pSub_${rowIndex}`)?.value || '玉女');
+      }
+
+      const panelEl = document.getElementById(`pChanPanel_${rowIndex}`);
+      if (panelEl) {
+        const chMap = {};
+        panelEl.querySelectorAll('input[data-chan]').forEach(inp => {
+          const chName = inp.getAttribute('data-chan');
+          const v = parseFloat(inp.value);
+          chMap[chName] = (!isNaN(v) && v > 0) ? v : '';
+        });
+        payload.channelPrices = chMap;
+      }
+
+      const origText = btn ? btn.innerText : '';
+      if (btn) { btn.disabled = true; btn.innerText = '儲存中...'; }
+
+      fetch(GAS_API_URL, {
+        method: 'POST',
+        body: JSON.stringify(payload)
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (btn) { btn.disabled = false; btn.innerText = origText; }
+        if (handleAuthError(data)) return;
+        if (data.status === 'success') {
+          applyUpdatedPrices(data.prices, data.channels);
+          showToast(`✅ 「${p.variety}」單價設定已更新！`);
+        } else {
+          showToast('更新失敗：' + (data.message || '未知錯誤'));
+        }
+      })
+      .catch(err => {
+        if (btn) { btn.disabled = false; btn.innerText = origText; }
+        showToast('更新單價發生錯誤：' + err.message);
+      });
+    }
+
+    function deleteExistingPrice(rowIndex, category, variety) {
+      openConfirmModal(`確定要從價目表刪除「${category}－${variety}」嗎？`, () => {
+        const idToken = getValidIdToken();
+        if (!idToken) return;
+
+        fetch(GAS_API_URL, {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'deleteProductPrice',
+            idToken: idToken,
+            rowIndex: rowIndex
+          })
+        })
+        .then(res => res.json())
+        .then(data => {
+          if (handleAuthError(data)) return;
+          if (data.status === 'success') {
+            applyUpdatedPrices(data.prices, data.channels);
+            showToast(`🗑️ 已刪除「${category}－${variety}」`);
+          } else {
+            showToast('刪除失敗：' + (data.message || '未知錯誤'));
+          }
+        })
+        .catch(err => showToast('刪除發生錯誤：' + err.message));
+      });
+    }
+
+    // =========================================================
+    // 📍 管理員子分頁 6：總計（阿蓮／美濃兩區貨量總結 ＋ 依通路篩選 ＋ 複製 LINE 日報）
+    // =========================================================
+    function renderRegionChannelFilter() {
+      const sel = document.getElementById('dirRegionChannel');
+      if (!sel) return;
+      const prev = sel.value || 'ALL';
+      const channels = directorData.channels || [];
+      let html = '<option value="ALL">🏪 全部通路</option>';
+      channels.forEach(ch => {
+        html += `<option value="${escapeHtml(ch)}">🏪 ${escapeHtml(ch)}</option>`;
+      });
+      html += '<option value="UNASSIGNED">⬜ 未指定通路</option>';
+      sel.innerHTML = html;
+      sel.value = [...sel.options].some(o => o.value === prev) ? prev : 'ALL';
+    }
+
+    function normalizeRegionBucket(regStr) {
+      const s = String(regStr || '').trim();
+      if (s.includes('阿蓮')) return '阿蓮';
+      if (s.includes('美濃')) return '美濃';
+      return '未分類';
+    }
+
+    function renderRegionDetailBlock(records) {
+      if (!records || records.length === 0) {
+        return '<p style="color:#777; font-size:13px; text-align:center; padding:8px 0;">當日無紀錄</p>';
+      }
+      const itemMap = {};
+      records.forEach(r => {
+        const key = `${r.category}|||${r.variety}|||${r.spec || ''}`;
+        if (!itemMap[key]) itemMap[key] = { category: r.category, variety: r.variety, spec: r.spec || '', catties: 0, farmers: [] };
+        itemMap[key].catties += (parseFloat(r.catties) || 0);
+        const chanTag = r.channel ? `[${r.channel}]` : '';
+        itemMap[key].farmers.push(`${r.farmerName} ${Math.round((parseFloat(r.catties) || 0) * 10) / 10}斤${chanTag}`);
+      });
+
+      return Object.values(itemMap).map(info => {
+        let tomatoBadge = '';
+        if (isTomatoCategory(info.category)) {
+          const meta = getTomatoMeta(info.variety);
+          tomatoBadge = `<span class="tomato-badge ${meta.badgeClass}">${escapeHtml(meta.plainLabel)}</span>`;
+        }
+        return `
+          <div class="hist-item" style="margin-bottom:8px; padding:10px 12px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+              <div><b>${escapeHtml(info.category)}－${escapeHtml(info.variety)}</b>${tomatoBadge}${renderSpecBadgeHtml(info.spec)}</div>
+              <b style="color:#1b5e20; font-size:15px; white-space:nowrap;">${Math.round(info.catties * 10) / 10} 斤</b>
+            </div>
+            <div style="font-size:12px; color:#64748b; margin-top:4px;">👨‍🌾 ${escapeHtml(info.farmers.join('、'))}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderDirectorRegionSummary() {
+      const targetDate = document.getElementById('dirRegionDate')?.value || '';
+      const mode = document.getElementById('dirRegionMode')?.value || 'DELIVERY';
+      const chanSelEl = document.getElementById('dirRegionChannel');
+      if (chanSelEl) chanSelEl.style.display = (mode === 'FORECAST') ? 'none' : 'block';
+      const chanFilter = (mode === 'FORECAST') ? 'ALL' : (chanSelEl?.value || 'ALL');
+
+      const sourceList = (mode === 'FORECAST')
+        ? (directorData.forecasts || []).filter(r => !isForecastCancelled(r) && (!targetDate || r.forecastDate === targetDate))
+        : (directorData.deliveries || []).filter(r => {
+            if (targetDate && r.deliveryDate !== targetDate) return false;
+            if (chanFilter === 'UNASSIGNED') return !r.channel;
+            if (chanFilter !== 'ALL') return r.channel === chanFilter;
+            return true;
+          });
+
+      const alianRecs = [], meinongRecs = [], otherRecs = [];
+      sourceList.forEach(r => {
+        const bucket = normalizeRegionBucket(r.region);
+        if (bucket === '阿蓮') alianRecs.push(r);
+        else if (bucket === '美濃') meinongRecs.push(r);
+        else otherRecs.push(r);
+      });
+
+      const sumCat = arr => Math.round(arr.reduce((s, r) => s + (parseFloat(r.catties) || 0), 0) * 10) / 10;
+      const alianTotal = sumCat(alianRecs);
+      const meinongTotal = sumCat(meinongRecs);
+      const otherTotal = sumCat(otherRecs);
+      const grandTotal = Math.round((alianTotal + meinongTotal + otherTotal) * 10) / 10;
+
+      document.getElementById('dirRegAlianCatties').innerText = `${alianTotal} 斤`;
+      document.getElementById('dirRegAlianCount').innerText = `共 ${alianRecs.length} 筆`;
+      document.getElementById('dirRegMeinongCatties').innerText = `${meinongTotal} 斤`;
+      document.getElementById('dirRegMeinongCount').innerText = `共 ${meinongRecs.length} 筆`;
+      document.getElementById('dirRegGrandTotal').innerText = `${grandTotal} 斤`;
+
+      const allTomato = computeTomatoStats(sourceList);
+      const tBox = document.getElementById('dirRegionTomatoBox');
+      if (tBox) {
+        if (allTomato.grandTotal > 0) {
+          tBox.style.display = 'block';
+          tBox.innerHTML = buildTomatoStatCardHtml(allTomato, '🍅 全社小番茄分類總計');
+        } else {
+          tBox.style.display = 'none';
+        }
+      }
+
+      const alianTomatoHtml = buildCompactRegionTomatoBar(computeTomatoStats(alianRecs));
+      const alianBar = document.getElementById('dirRegAlianTomatoBar');
+      if (alianBar) {
+        alianBar.style.display = alianTomatoHtml ? 'block' : 'none';
+        alianBar.innerHTML = alianTomatoHtml;
+      }
+
+      const meinongTomatoHtml = buildCompactRegionTomatoBar(computeTomatoStats(meinongRecs));
+      const meinongBar = document.getElementById('dirRegMeinongTomatoBar');
+      if (meinongBar) {
+        meinongBar.style.display = meinongTomatoHtml ? 'block' : 'none';
+        meinongBar.innerHTML = meinongTomatoHtml;
+      }
+
+      const alertEl = document.getElementById('dirRegUnassignedAlert');
+      const otherWrap = document.getElementById('dirRegOtherWrap');
+      if (otherRecs.length > 0) {
+        const missingNames = [...new Set(otherRecs.map(r => r.farmerName).filter(Boolean))].join('、');
+        alertEl.style.display = 'block';
+        alertEl.innerHTML = `⚠️ 有 <b>${otherRecs.length} 筆（${otherTotal} 斤）</b>尚未設定地區：<b>${escapeHtml(missingNames)}</b>（請至試算表「綁定名冊」F 欄補填阿蓮或美濃）。`;
+        otherWrap.style.display = 'block';
+        document.getElementById('dirRegOtherList').innerHTML = renderRegionDetailBlock(otherRecs);
+      } else {
+        alertEl.style.display = 'none';
+        otherWrap.style.display = 'none';
+      }
+
+      document.getElementById('dirRegAlianList').innerHTML = renderRegionDetailBlock(alianRecs);
+      document.getElementById('dirRegMeinongList').innerHTML = renderRegionDetailBlock(meinongRecs);
+
+      const modeTitle = (mode === 'FORECAST') ? '有效預報量' : '實際交貨量';
+      const chanHeader = (mode === 'DELIVERY' && chanFilter !== 'ALL')
+        ? `｜${chanFilter === 'UNASSIGNED' ? '未指定通路' : chanFilter}`
+        : '';
+      const buildLines = (title, recs, total) => {
+        if (recs.length === 0) return [`${title}：0 斤`];
+        const map = {};
+        recs.forEach(r => {
+          const specTxt = r.spec ? `(${r.spec})` : '';
+          const k = `${r.category}－${r.variety}${specTxt}`;
+          map[k] = (map[k] || 0) + (parseFloat(r.catties) || 0);
+        });
+        const lines = [`${title}：${total} 斤（${recs.length} 筆）`];
+        Object.entries(map).forEach(([k, v]) => lines.push(`• ${k}：${Math.round(v * 10) / 10} 斤`));
+        return lines;
+      };
+
+      const tomatoLines = allTomato.grandTotal > 0 ? [
+        '🍅 小番茄分類總計：',
+        `• 紅色×玉女：${allTomato.RED_YUNU.total} 斤（有蒂 ${allTomato.RED_YUNU.stem}／去蒂 ${allTomato.RED_YUNU.noStem}）`,
+        `• 紅色×聖女：${allTomato.RED_SHENGNU.total} 斤（有蒂 ${allTomato.RED_SHENGNU.stem}／去蒂 ${allTomato.RED_SHENGNU.noStem}）`,
+        `• 黃色：${allTomato.YELLOW.total} 斤（有蒂 ${allTomato.YELLOW.stem}／去蒂 ${allTomato.YELLOW.noStem}）`
+      ] : [];
+
+      lastRegionSummaryText = [
+        `【然婕軒合作社｜${targetDate || '全部日期'}${chanHeader} 兩區${modeTitle}總結】`,
+        ...buildLines('📍 阿蓮地區', alianRecs, alianTotal),
+        ...buildLines('📍 美濃地區', meinongRecs, meinongTotal),
+        ...(otherRecs.length > 0 ? buildLines('⬜ 未分類', otherRecs, otherTotal) : []),
+        ...(tomatoLines.length > 0 ? ['━━━━━━━━━━', ...tomatoLines] : []),
+        '━━━━━━━━━━',
+        `📦 當日合計總量：${grandTotal} 斤`
+      ].join('\n');
+    }
+
+    function copyRegionDailySummary() {
+      const text = lastRegionSummaryText || '';
+      if (!text) { showToast('⚠️ 目前沒有可複製的資料'); return; }
+      const fallbackCopy = () => {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.cssText = 'position:fixed; left:-9999px; top:-9999px; opacity:0;';
+          document.body.appendChild(ta);
+          ta.select();
+          ta.setSelectionRange(0, 99999);
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+        } catch (e) {}
+        showToast('📋 已複製當日兩區總結，可直接貼到 LINE 群組！');
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast('📋 已複製當日兩區總結，可直接貼到 LINE 群組！'))
+          .catch(() => fallbackCopy());
+      } else {
+        fallbackCopy();
+      }
+    }
+
+    // =========================================================
+    // 📥 管理員一鍵匯出通路用 Excel (.xlsx)：直接存雲端硬碟並自動開啟下載
+    // =========================================================
+    function triggerExternalDownload(url) {
+      if (!url) return;
+      try {
+        if (typeof liff !== 'undefined' && liff.isInClient && liff.isInClient()) {
+          liff.openWindow({ url: url, external: true });
+          return;
+        }
+      } catch (e) {}
+      window.open(url, '_blank');
+    }
+
+    function exportChannelExcel(mode, dateFilter, btn, channelFilter) {
+      if (isExportingExcel) return;
+      const isForecast = (mode === 'FORECAST');
+      const effChan = isForecast ? 'ALL' : (channelFilter || 'ALL');
+      const source = isForecast
+        ? (directorData.forecasts || []).filter(r => !isForecastCancelled(r) && (!dateFilter || dateFilter === 'ALL' || r.forecastDate === dateFilter))
+        : (directorData.deliveries || []).filter(r => {
+            if (dateFilter && dateFilter !== 'ALL' && r.deliveryDate !== dateFilter) return false;
+            if (effChan === 'UNASSIGNED') return !r.channel;
+            if (effChan !== 'ALL') return r.channel === effChan;
+            return true;
+          });
+
+      if (source.length === 0) {
+        showToast('⚠️ 所選條件目前無資料可匯出');
+        return;
+      }
+
+      const rowMap = {};
+      source.forEach(r => {
+        const dStr = isForecast ? r.forecastDate : r.deliveryDate;
+        const chanStr = isForecast ? '' : (r.channel || '未指定');
+        const tomatoCls = isTomatoCategory(r.category) ? getTomatoMeta(r.variety).plainLabel : '-';
+        const specStr = r.spec || '-';
+        const key = `${dStr}|||${chanStr}|||${r.farmerName}|||${r.category}|||${tomatoCls}|||${r.variety}|||${specStr}`;
+        if (!rowMap[key]) {
+          rowMap[key] = { date: dStr, channel: chanStr, farmerName: r.farmerName, category: r.category, tomatoCls: tomatoCls, variety: r.variety, spec: specStr, alian: 0, meinong: 0, total: 0 };
+        }
+        const qty = parseFloat(r.catties) || 0;
+        const bucket = normalizeRegionBucket(r.region);
+        if (bucket === '阿蓮') rowMap[key].alian += qty;
+        else if (bucket === '美濃') rowMap[key].meinong += qty;
+        rowMap[key].total += qty;
+      });
+
+      const round1 = n => Math.round(n * 10) / 10;
+      const toPieces = n => Math.round((n / 20) * 100) / 100;
+
+      const sheet1Header = isForecast
+        ? ['日期', '農友名', '品項', '番茄分類', '品種', '規格', '阿蓮(斤)', '美濃(斤)', '合計總斤數(斤)', '換算件數(20斤=1件)']
+        : ['日期', '通路', '農友名', '品項', '番茄分類', '品種', '規格', '阿蓮(斤)', '美濃(斤)', '合計總斤數(斤)', '換算件數(20斤=1件)'];
+
+      const sheet1Data = Object.values(rowMap).map(it => {
+        const totalCatties = round1(it.total);
+        return isForecast
+          ? [it.date, it.farmerName, it.category, it.tomatoCls, it.variety, it.spec, round1(it.alian), round1(it.meinong), totalCatties, toPieces(totalCatties)]
+          : [it.date, it.channel, it.farmerName, it.category, it.tomatoCls, it.variety, it.spec, round1(it.alian), round1(it.meinong), totalCatties, toPieces(totalCatties)];
+      });
+
+      const colAlian = isForecast ? 6 : 7;
+      const colMeinong = isForecast ? 7 : 8;
+      const colAll = isForecast ? 8 : 9;
+      const sumAlian = round1(sheet1Data.reduce((s, r) => s + r[colAlian], 0));
+      const sumMeinong = round1(sheet1Data.reduce((s, r) => s + r[colMeinong], 0));
+      const sumAll = round1(sheet1Data.reduce((s, r) => s + r[colAll], 0));
+      const totalRow1 = isForecast
+        ? ['合計', '', '', '', '', '', sumAlian, sumMeinong, sumAll, toPieces(sumAll)]
+        : ['合計', '', '', '', '', '', '', sumAlian, sumMeinong, sumAll, toPieces(sumAll)];
+      const sheet1Rows = [sheet1Header, ...sheet1Data, totalRow1];
+
+      const tMap = {};
+      source.filter(r => isTomatoCategory(r.category)).forEach(r => {
+        const cls = getTomatoMeta(r.variety).plainLabel;
+        const spec = r.spec || '未指定';
+        const k = `${cls}|||${spec}`;
+        if (!tMap[k]) tMap[k] = { cls: cls, spec: spec, alian: 0, meinong: 0, total: 0 };
+        const qty = parseFloat(r.catties) || 0;
+        const bucket = normalizeRegionBucket(r.region);
+        if (bucket === '阿蓮') tMap[k].alian += qty;
+        else if (bucket === '美濃') tMap[k].meinong += qty;
+        tMap[k].total += qty;
+      });
+
+      const sheet2Header = ['小番茄分類', '規格', '阿蓮(斤)', '美濃(斤)', '合計總斤數(斤)', '換算件數(20斤=1件)'];
+      const sheet2Data = Object.values(tMap).map(it => {
+        const totalCatties = round1(it.total);
+        return [it.cls, it.spec, round1(it.alian), round1(it.meinong), totalCatties, toPieces(totalCatties)];
+      });
+      const tAlian = round1(sheet2Data.reduce((s, r) => s + r[2], 0));
+      const tMeinong = round1(sheet2Data.reduce((s, r) => s + r[3], 0));
+      const tAll = round1(sheet2Data.reduce((s, r) => s + r[4], 0));
+      const sheet2Rows = [sheet2Header, ...sheet2Data, ['小番茄總計', '', tAlian, tMeinong, tAll, toPieces(tAll)]];
+
+      const dateTag = (!dateFilter || dateFilter === 'ALL') ? '全部日期' : dateFilter;
+      const modeTag = isForecast ? '預報貨量' : '實際交貨';
+      const chanFileTag = (!isForecast && effChan !== 'ALL') ? `_${effChan === 'UNASSIGNED' ? '未指定通路' : effChan}` : '';
+      let fileName = `然婕軒合作社_通路貨量表_${dateTag}${chanFileTag}_${modeTag}.xlsx`;
+
+      let fileBase64 = '';
+      try {
+        if (typeof XLSX !== 'undefined') {
+          const wb = XLSX.utils.book_new();
+          const ws1 = XLSX.utils.aoa_to_sheet(sheet1Rows);
+          ws1['!cols'] = isForecast
+            ? [{ wch: 12 }, { wch: 10 }, { wch: 9 }, { wch: 12 }, { wch: 14 }, { wch: 8 }, { wch: 10 }, { wch: 10 }, { wch: 14 }, { wch: 16 }]
+            : [{ wch: 12 }, { wch: 12 }, { wch: 10 }, { wch: 9 }, { wch: 12 }, { wch: 14 }, { wch: 8 }, { wch: 10 }, { wch: 10 }, { wch: 14 }, { wch: 16 }];
+          const ws2 = XLSX.utils.aoa_to_sheet(sheet2Rows);
+          ws2['!cols'] = [{ wch: 14 }, { wch: 10 }, { wch: 10 }, { wch: 10 }, { wch: 14 }, { wch: 16 }];
+          XLSX.utils.book_append_sheet(wb, ws1, '各品種數量總表');
+          XLSX.utils.book_append_sheet(wb, ws2, '小番茄分類彙總');
+          fileBase64 = XLSX.write(wb, { bookType: 'xlsx', type: 'base64' });
+        } else {
+          fileName = fileName.replace(/\.xlsx$/, '.csv');
+          const csv = '\uFEFF' + sheet1Rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+          fileBase64 = btoa(unescape(encodeURIComponent(csv)));
+        }
+      } catch (err) {
+        showToast('⚠️ 產生 Excel 失敗：' + err.message);
+        return;
+      }
+
+      latestExcelPayload = { fileName: fileName, sheet1Rows: sheet1Rows, sheet2Rows: sheet2Rows, downloadUrl: '', fileUrl: '' };
+
+      const buildTableHtml = rows => {
+        const head = `<tr>${rows[0].map(c => `<th>${escapeHtml(c)}</th>`).join('')}</tr>`;
+        const body = rows.slice(1).map((r, i) => {
+          const isLast = (i === rows.length - 2);
+          return `<tr class="${isLast ? 'total-row' : ''}">${r.map(c => `<td>${escapeHtml(c)}</td>`).join('')}</tr>`;
+        }).join('');
+        return `<table class="excel-preview-table"><thead>${head}</thead><tbody>${body}</tbody></table>`;
+      };
+
+      const idToken = getValidIdToken();
+      if (!idToken) return;
+
+      isExportingExcel = true;
+      const origText = btn ? btn.innerText : '';
+      if (btn) { btn.disabled = true; btn.innerText = '⏳ 存入雲端並準備下載...'; }
+
+      fetch(GAS_API_URL, {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'saveChannelExcel',
+          idToken: idToken,
+          fileName: fileName,
+          fileBase64: fileBase64
+        })
+      })
+      .then(res => res.json())
+      .then(data => {
+        isExportingExcel = false;
+        if (btn) { btn.disabled = false; btn.innerText = origText; }
+        if (handleAuthError(data)) return;
+
+        const titleChan = (!isForecast && effChan !== 'ALL') ? `・${effChan === 'UNASSIGNED' ? '未指定通路' : effChan}` : '';
+        document.getElementById('excelModalTitle').innerText = `📥 通路 Excel（${modeTag}${titleChan}）`;
+        document.getElementById('excelFileNameText').innerText = `檔案名稱：${fileName}`;
+        document.getElementById('excelSheet1Preview').innerHTML = buildTableHtml(sheet1Rows);
+        document.getElementById('excelSheet2Preview').innerHTML = sheet2Data.length > 0
+          ? buildTableHtml(sheet2Rows)
+          : '<p style="font-size:12.5px; color:#64748b; margin:6px 0;">此區間無小番茄紀錄</p>';
+
+        const statusBox = document.getElementById('excelDriveStatusBox');
+        if (data.status === 'success' && data.downloadUrl) {
+          latestExcelPayload.downloadUrl = data.downloadUrl;
+          latestExcelPayload.fileUrl = data.fileUrl || '';
+          statusBox.innerHTML = `✅ 已自動存入 Google 雲端硬碟「<b>${escapeHtml(data.folderName || '然婕軒合作社_通路匯出報表')}</b>」並開啟外部瀏覽器下載！`;
+          document.getElementById('excelPreviewModal').style.display = 'flex';
+          triggerExternalDownload(data.downloadUrl);
+        } else {
+          statusBox.innerHTML = `⚠️ 雲端存檔未完成（${escapeHtml(data.message || '改為本機下載')}），請點擊下方按鈕直接下載。`;
+          document.getElementById('excelPreviewModal').style.display = 'flex';
+        }
+      })
+      .catch(err => {
+        isExportingExcel = false;
+        if (btn) { btn.disabled = false; btn.innerText = origText; }
+        showToast('⚠️ 匯出連線失敗，改由本機直接下載');
+        downloadLatestExcel();
+      });
+    }
+
+    function downloadLatestExcel() {
+      if (!latestExcelPayload) return;
+      if (latestExcelPayload.downloadUrl) {
+        triggerExternalDownload(latestExcelPayload.downloadUrl);
+        return;
+      }
+      try {
+        if (typeof XLSX !== 'undefined') {
+          const wb = XLSX.utils.book_new();
+          const ws1 = XLSX.utils.aoa_to_sheet(latestExcelPayload.sheet1Rows);
+          const ws2 = XLSX.utils.aoa_to_sheet(latestExcelPayload.sheet2Rows);
+          XLSX.utils.book_append_sheet(wb, ws1, '各品種數量總表');
+          XLSX.utils.book_append_sheet(wb, ws2, '小番茄分類彙總');
+          XLSX.writeFile(wb, latestExcelPayload.fileName);
+          showToast(`✅ 已開始下載 ${latestExcelPayload.fileName}`);
+        } else {
+          const csv = '\uFEFF' + latestExcelPayload.sheet1Rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+          const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = latestExcelPayload.fileName.replace(/\.xlsx$/, '.csv');
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          showToast('✅ 已匯出 CSV 檔案');
+        }
+      } catch (err) {
+        showToast('⚠️ 下載失敗：' + err.message);
+      }
+    }
+
+    function closeExcelPreviewModal() {
+      document.getElementById('excelPreviewModal').style.display = 'none';
     }
 
     function deleteDeliveryRecord(btn) {
