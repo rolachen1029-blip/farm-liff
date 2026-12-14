@@ -16,6 +16,88 @@
     .tab-btn.active-blue { background: #1565c0; color: #fff; }
     .tab-btn.active-purple { background: #4a148c; color: #fff; }
 
+    /* 👑 頂部統一黏貼區（管理員身分切換條 ＋ 農友 3 分頁列） */
+    .top-sticky-header {
+      position: sticky; top: 0; z-index: 60; background: #fff;
+      box-shadow: 0 2px 8px rgba(15,23,42,0.08);
+    }
+    .top-sticky-header .nav-tabs { position: static; }
+
+    /* 👑 管理員專屬身分切換條（一般農友完全隱藏） */
+    .role-switch-bar {
+      display: flex; gap: 6px; padding: 8px 10px;
+      background: #1e1b4b; border-bottom: 1px solid #312e81;
+    }
+    .role-switch-btn {
+      flex: 1; padding: 10px 8px; border-radius: 10px;
+      border: 1.5px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.08);
+      color: #cbd5e1; font-size: 15px; font-weight: bold; cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .role-switch-btn.active-farmer {
+      background: #2e7d32; border-color: #81c784; color: #fff;
+      box-shadow: 0 2px 8px rgba(46,125,50,0.4);
+    }
+    .role-switch-btn.active-admin {
+      background: #6d28d9; border-color: #c4b5fd; color: #fff;
+      box-shadow: 0 2px 8px rgba(109,40,217,0.45);
+    }
+
+    /* 👑 管理員 6 大功能大卡片首頁 */
+    .admin-home-header {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      background: linear-gradient(135deg, #4a148c, #6d28d9); color: #fff;
+      padding: 14px; border-radius: 12px; margin-bottom: 12px;
+    }
+    .btn-admin-sync {
+      background: rgba(255,255,255,0.18); color: #fff;
+      border: 1px solid rgba(255,255,255,0.35); border-radius: 8px;
+      padding: 8px 11px; font-size: 13px; font-weight: bold; cursor: pointer; white-space: nowrap;
+    }
+    .admin-menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .admin-menu-card {
+      background: #fff; border: 2px solid #e2e8f0; border-radius: 14px;
+      padding: 14px 12px; text-align: left; cursor: pointer;
+      display: flex; flex-direction: column; justify-content: space-between;
+      min-height: 128px; box-shadow: 0 2px 6px rgba(15,23,42,0.05);
+      transition: transform 0.12s ease, box-shadow 0.15s ease;
+    }
+    .admin-menu-card:active { transform: scale(0.98); }
+    .admin-menu-card.accent-purple { border-color: #d8b4fe; background: linear-gradient(180deg, #faf5ff 0%, #fff 45%); }
+    .admin-menu-card.accent-teal { border-color: #99f6e4; background: linear-gradient(180deg, #f0fdfa 0%, #fff 45%); }
+    .admin-menu-card.accent-green { border-color: #bbf7d0; background: linear-gradient(180deg, #f0fdf4 0%, #fff 45%); }
+    .admin-menu-card.accent-indigo { border-color: #c7d2fe; background: linear-gradient(180deg, #eef2ff 0%, #fff 45%); }
+    .admin-menu-card.accent-orange { border-color: #fed7aa; background: linear-gradient(180deg, #fff7ed 0%, #fff 45%); }
+    .admin-menu-card.accent-blue { border-color: #bfdbfe; background: linear-gradient(180deg, #eff6ff 0%, #fff 45%); }
+
+    .admin-card-top { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+    .admin-card-icon { font-size: 24px; line-height: 1; }
+    .admin-card-title { font-size: 16.5px; font-weight: bold; color: #0f172a; }
+    .admin-card-badges { display: flex; flex-direction: column; gap: 4px; margin: 4px 0 6px 0; }
+    .admin-stat-pill {
+      display: inline-block; font-size: 12px; font-weight: bold;
+      padding: 3px 8px; border-radius: 7px; width: fit-content; max-width: 100%;
+    }
+    .admin-stat-pill.warn { background: #fff3e0; color: #c2410c; border: 1px solid #fdba74; }
+    .admin-stat-pill.danger { background: #dc2626; color: #fff; }
+    .admin-stat-pill.ok { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .admin-stat-pill.info { background: #ede9fe; color: #5b21b6; border: 1px solid #c4b5fd; }
+    .admin-stat-pill.teal { background: #ccfbf1; color: #115e59; border: 1px solid #5eead4; }
+    .admin-stat-pill.blue { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
+    .admin-card-sub { font-size: 12px; color: #64748b; line-height: 1.35; }
+
+    /* ⬅️ 管理員子功能頂部返回列 */
+    .admin-subpage-header {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding-bottom: 11px; margin-bottom: 12px; border-bottom: 2px solid #ede9fe;
+    }
+    .btn-back-menu {
+      background: #4a148c; color: #fff; border: none; border-radius: 10px;
+      padding: 10px 14px; font-size: 14.5px; font-weight: bold; cursor: pointer;
+      white-space: nowrap; box-shadow: 0 2px 6px rgba(74,20,140,0.25);
+    }
+    .admin-subpage-title { font-size: 17px; font-weight: bold; color: #4a148c; text-align: right; }
+
     .card { background: #fff; padding: 18px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); margin: 12px; }
     .user-badge { background: #e8f5e9; color: #1b5e20; padding: 8px 14px; border-radius: 20px; font-weight: bold; font-size: 15px; display: inline-block; margin-bottom: 10px; border: 1px solid #c8e6c9; }
     .director-badge { background: #f3e5f5; color: #4a148c; padding: 6px 12px; border-radius: 20px; font-weight: bold; font-size: 13px; border: 1px solid #ce93d8; }
@@ -400,12 +482,18 @@
 
   <div id="toastEl" class="toast-bar"></div>
 
-  <!-- 頂部功能切換 -->
-  <div class="nav-tabs">
-    <button id="btnTabForecast" class="tab-btn active" onclick="switchTab('forecast')">📅 下週預報</button>
-    <button id="btnTabDelivery" class="tab-btn" onclick="switchTab('delivery')">🚚 我要交貨</button>
-    <button id="btnTabRecords" class="tab-btn" onclick="switchTab('records')">📊 我的看板</button>
-    <button id="btnTabDirector" class="tab-btn director-tab" style="display:none;" onclick="switchTab('director')">👑 管理員後台</button>
+  <!-- 頂部功能切換（管理員專屬身分切換條 ＋ 農友清爽 3 分頁） -->
+  <div class="top-sticky-header">
+    <div id="roleSwitchBar" class="role-switch-bar" style="display:none;">
+      <button type="button" id="btnRoleFarmer" class="role-switch-btn" onclick="switchRoleMode('farmer')">👨‍🌾 農友模式</button>
+      <button type="button" id="btnRoleAdmin" class="role-switch-btn active-admin" onclick="switchRoleMode('admin')">👑 管理員模式</button>
+    </div>
+
+    <div id="farmerNavTabs" class="nav-tabs">
+      <button id="btnTabForecast" class="tab-btn active" style="font-size:15px; padding:14px 6px;" onclick="switchTab('forecast')">📅 下週預報</button>
+      <button id="btnTabDelivery" class="tab-btn" style="font-size:15px; padding:14px 6px;" onclick="switchTab('delivery')">🚚 我要交貨</button>
+      <button id="btnTabRecords" class="tab-btn" style="font-size:15px; padding:14px 6px;" onclick="switchTab('records')">📊 我的看板</button>
+    </div>
   </div>
 
   <!-- 分頁 1：每週交貨預報 -->
@@ -452,21 +540,21 @@
 
     <div class="grand-total-box">
       <div style="font-size:14px; color:#666;">本次交貨總斤數：<b id="totalCattiesDisplay">0</b> 斤</div>
-      <div style="margin-top:4px;">預估總貨款：<span class="amt" id="grandTotalDisplay">$0 元</span></div>
+      <div style="margin-top:4px;">基準預估總貨款：<span class="amt" id="grandTotalDisplay">$0 元</span></div>
     </div>
 
-    <label style="color:#c62828;">2. 🖼️ 從手機相簿上傳照片（必填，不限張數，自動押日期浮水印）：</label>
-    <div style="font-size:13px; color:#c62828; background:#ffebee; border:1px solid #ef9a9a; border-radius:6px; padding:6px 10px; margin-top:4px; font-weight:bold;">
-      ⚠️ 備註：請務必上傳甜度檢測照片（系統會自動押上「然婕軒合作社｜上傳日期時間｜農友姓名」浮水印）
+    <label style="color:#c62828;">2. 🖼️ 甜度檢測照片（必填，自動壓印右下角浮水印）：</label>
+    <div style="font-size:13px; color:#c62828; background:#ffebee; border:1px solid #ef9a9a; border-radius:6px; padding:7px 10px; margin-top:4px; font-weight:bold;">
+      ⚠️ 請先拍好甜度計照片再上傳，系統會自動壓印「然婕軒合作社｜上傳日期時間｜農友姓名」浮水印
     </div>
-    <input type="file" id="photoInput" accept="image/*" multiple onchange="handlePhotoSelect(this)" style="margin-top:6px; font-size:15px;">
+    <input type="file" id="photoInput" accept="image/*" multiple onchange="handlePhotoSelect(this)" style="margin-top:8px; font-size:15px;">
     <div id="photoPreviewWrap" style="margin-top:8px; display:none; flex-wrap:wrap; gap:8px;"></div>
 
     <label style="color:#e65100;">3. ✍️ 農友電子簽收（請在框內手寫簽名）：</label>
     <div class="sig-box">
       <canvas id="sigCanvas"></canvas>
       <div class="sig-toolbar">
-        <span>無人現場時，簽名即完成電子交貨存證</span>
+        <span>手寫簽名即完成電子交貨存證</span>
         <button type="button" class="btn-clear-sig" onclick="clearSignature()">🔄 清除重簽</button>
       </div>
     </div>
@@ -476,11 +564,8 @@
 
   <!-- 分頁 3：📊 農友個人交貨與貨款看板 -->
   <div id="tabRecords" class="card" style="display:none;">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-      <div class="user-badge user-name-display" style="margin-bottom:0;">⏳ 驗證中...</div>
-      <button type="button" onclick="loadInitData()" style="background:#e3f2fd; color:#1565c0; border:1px solid #90caf9; border-radius:8px; padding:6px 10px; font-weight:bold; font-size:13px; cursor:pointer;">🔄 重新整理</button>
-    </div>
-    <h3 style="margin: 6px 0 10px 0; color: #1565c0;">📊 我的交貨與貨款看板</h3>
+    <div class="user-badge user-name-display">⏳ 驗證 LINE 身分中...</div>
+    <h3 style="margin:4px 0 12px 0; color:#1565c0;">📊 我的交貨與貨款看板</h3>
 
     <div class="dash-filter-bar">
       <select id="dashFilterMonth" onchange="renderFarmerDashboard()"><option value="ALL">📅 全部月份</option></select>
@@ -526,27 +611,111 @@
     </div>
 
     <div id="dashDeliveryList">⏳ 讀取中...</div>
-    <div id="dashForecastList" style="display:none;"></div>
+    <div id="dashForecastList" style="display:none;">⏳ 讀取中...</div>
   </div>
 
-  <!-- 分頁 4：👑 管理員專屬手機後台 -->
+  <!-- 分頁 4：👑 管理員專屬手機後台（大卡片首頁 ＋ 全畫面子功能 ＋ 返回選單） -->
   <div id="tabDirector" class="card" style="display:none;">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-      <span class="director-badge">👑 管理員權限已啟用</span>
-      <button type="button" onclick="loadDirectorData()" style="background:#f3e5f5; color:#4a148c; border:1px solid #ce93d8; border-radius:8px; padding:6px 10px; font-weight:bold; font-size:13px; cursor:pointer;">🔄 同步最新資料</button>
+    <!-- 👑 管理員大卡片首頁 -->
+    <div id="adminHomeView">
+      <div class="admin-home-header">
+        <div>
+          <div style="font-size:17px; font-weight:bold;">👑 然婕軒｜管理員工作台</div>
+          <div style="font-size:12px; color:#e9d5ff; margin-top:2px;">字大好按・即時顯示今日待辦數字</div>
+        </div>
+        <button type="button" class="btn-admin-sync" onclick="loadDirectorData(true)">🔄 同步資料</button>
+      </div>
+
+      <div class="admin-menu-grid">
+        <button type="button" class="admin-menu-card accent-purple" onclick="openAdminSubPage(2)">
+          <div>
+            <div class="admin-card-top">
+              <span class="admin-card-icon">🧾</span>
+              <span class="admin-card-title">現場驗收</span>
+            </div>
+            <div class="admin-card-badges">
+              <span id="homeBadgeWaitVerify" class="admin-stat-pill warn">⏳ 讀取中...</span>
+              <span id="homeBadgeDupAlert" class="admin-stat-pill danger" style="display:none;">⚠️ 疑似重複 0 筆</span>
+            </div>
+          </div>
+          <div class="admin-card-sub">選通路套價・✂️拆單・刪重複</div>
+        </button>
+
+        <button type="button" class="admin-menu-card accent-teal" onclick="openAdminSubPage(6)">
+          <div>
+            <div class="admin-card-top">
+              <span class="admin-card-icon">📍</span>
+              <span class="admin-card-title">今日總計</span>
+            </div>
+            <div class="admin-card-badges">
+              <span id="homeBadgeTodayTotal" class="admin-stat-pill teal">📦 今日實收 0 斤</span>
+            </div>
+          </div>
+          <div class="admin-card-sub">阿蓮／美濃日報・通路 Excel</div>
+        </button>
+
+        <button type="button" class="admin-menu-card accent-green" onclick="openAdminSubPage(3)">
+          <div>
+            <div class="admin-card-top">
+              <span class="admin-card-icon">📅</span>
+              <span class="admin-card-title">預報彙整</span>
+            </div>
+            <div class="admin-card-badges">
+              <span id="homeBadgeForecast" class="admin-stat-pill ok">📋 有效預報 0 斤</span>
+            </div>
+          </div>
+          <div class="admin-card-sub">小番茄三分類・預報 Excel</div>
+        </button>
+
+        <button type="button" class="admin-menu-card accent-indigo" onclick="openAdminSubPage(4)">
+          <div>
+            <div class="admin-card-top">
+              <span class="admin-card-icon">💰</span>
+              <span class="admin-card-title">單價與通路</span>
+            </div>
+            <div class="admin-card-badges">
+              <span id="homeBadgePriceChan" class="admin-stat-pill info">🏪 0 通路・0 品項</span>
+            </div>
+          </div>
+          <div class="admin-card-sub">調整基準價・新增通路與通路價</div>
+        </button>
+
+        <button type="button" class="admin-menu-card accent-orange" onclick="openAdminSubPage(1)">
+          <div>
+            <div class="admin-card-top">
+              <span class="admin-card-icon">📊</span>
+              <span class="admin-card-title">貨款結算</span>
+            </div>
+            <div class="admin-card-badges">
+              <span id="homeBadgeUnpaid" class="admin-stat-pill warn">⏳ 未結算 $0</span>
+            </div>
+          </div>
+          <div class="admin-card-sub">各農友區間總表・一鍵結清</div>
+        </button>
+
+        <button type="button" class="admin-menu-card accent-blue" onclick="openAdminSubPage(5)">
+          <div>
+            <div class="admin-card-top">
+              <span class="admin-card-icon">🗓️</span>
+              <span class="admin-card-title">開放交貨日</span>
+            </div>
+            <div class="admin-card-badges">
+              <span id="homeBadgeOpenDates" class="admin-stat-pill blue">🟢 已開放 0 天</span>
+            </div>
+          </div>
+          <div class="admin-card-sub">未來 14 天一鍵開關</div>
+        </button>
+      </div>
     </div>
 
-    <div class="sub-tabs grid-3x2">
-      <button id="btnDirSub1" class="sub-tab-btn active-purple" onclick="switchDirSubTab(1)">📊 結算</button>
-      <button id="btnDirSub2" class="sub-tab-btn" onclick="switchDirSubTab(2)">🧾 驗收</button>
-      <button id="btnDirSub3" class="sub-tab-btn" onclick="switchDirSubTab(3)">📅 預報</button>
-      <button id="btnDirSub4" class="sub-tab-btn" onclick="switchDirSubTab(4)">💰 單價</button>
-      <button id="btnDirSub5" class="sub-tab-btn" onclick="switchDirSubTab(5)">🗓️ 開放日</button>
-      <button id="btnDirSub6" class="sub-tab-btn" onclick="switchDirSubTab(6)">總計</button>
+    <!-- ⬅️ 進入單一管理功能後的頂部返回列 -->
+    <div id="adminSubPageHeader" class="admin-subpage-header" style="display:none;">
+      <button type="button" class="btn-back-menu" onclick="openAdminHome()">⬅️ 返回管理選單</button>
+      <div id="adminSubPageTitle" class="admin-subpage-title">🧾 現場驗收</div>
     </div>
 
     <!-- 子分頁 1：結算總表 -->
-    <div id="dirView1">
+    <div id="dirView1" style="display:none;">
       <div class="dash-filter-bar">
         <div style="flex:1;"><span style="font-size:12px; color:#666;">起始日</span><input type="date" id="dirStartDate" onchange="renderDirectorViews()"></div>
         <div style="flex:1;"><span style="font-size:12px; color:#666;">結束日</span><input type="date" id="dirEndDate" onchange="renderDirectorViews()"></div>
@@ -782,6 +951,20 @@
     let currentDeliverySubmitToken = "";
     let pendingConfirmCallback = null;
     let toastTimer = null;
+    let currentRoleMode = 'farmer';
+    let currentAdminSubPage = 0;
+    let lastFarmerTab = 'forecast';
+    let hasAutoEnteredAdmin = false;
+    let requestedTabParam = '';
+
+    const ADMIN_SUBPAGE_TITLES = {
+      1: '📊 貨款結算總表',
+      2: '🧾 現場驗收簽名',
+      3: '📅 預報量彙整',
+      4: '💰 單價與通路管理',
+      5: '🗓️ 開放交貨日設定',
+      6: '📍 今日兩區總計'
+    };
 
     let forecastCount = 0;
     let deliveryCount = 0;
@@ -1060,7 +1243,8 @@
       document.getElementById('dirRegionDate').value = todayStr;
 
       const params = new URLSearchParams(window.location.search);
-      const initTab = params.get('tab') || 'forecast';
+      requestedTabParam = params.get('tab') || '';
+      const initTab = (requestedTabParam === 'delivery' || requestedTabParam === 'records') ? requestedTabParam : 'forecast';
       switchTab(initTab);
 
       initSignaturePad();
@@ -1117,24 +1301,36 @@
           }
 
           if (isAdminUser) {
-            document.getElementById('btnTabDirector').style.display = 'block';
+            document.getElementById('roleSwitchBar').style.display = 'flex';
             loadDirectorData();
+            if (!hasAutoEnteredAdmin) {
+              hasAutoEnteredAdmin = true;
+              // 管理員預設直接進入「👑 管理員模式」大卡片首頁（除非網址明確指定農友分頁）
+              if (requestedTabParam !== 'forecast' && requestedTabParam !== 'delivery' && requestedTabParam !== 'records') {
+                switchRoleMode('admin');
+              }
+            }
+          } else {
+            document.getElementById('roleSwitchBar').style.display = 'none';
+            document.getElementById('farmerNavTabs').style.display = 'flex';
           }
 
           productPrices = (data.prices && data.prices.length > 0) ? data.prices : DEFAULT_PRODUCT_CATALOG;
           openForecastDates = data.openDates || [];
-          renderFarmerForecastDateDropdown();
+          allMyDeliveries = data.myDeliveries || [];
+          allMyForecasts = data.myForecasts || [];
 
+          renderFarmerForecastDateDropdown();
           if (document.getElementById('forecastItemList').children.length === 0) addForecastItem();
           if (document.getElementById('deliveryItemList').children.length === 0) addDeliveryItem();
 
-          allMyDeliveries = data.myDeliveries || [];
-          allMyForecasts = data.myForecasts || [];
           renderPendingForecastPanels();
           setupDashboardFilters();
           renderFarmerDashboard();
         })
-        .catch(err => showToast('⚠️ 載入資料失敗，請檢查網路連線'));
+        .catch(err => {
+          showToast('⚠️ 載入初始資料失敗，請重新整理頁面');
+        });
     }
 
     function selectBindRegion(region) {
@@ -1144,51 +1340,199 @@
     }
 
     function submitBinding() {
-      const nameInput = document.getElementById("inputBindName").value.trim();
-      const regionInput = document.getElementById("inputBindRegion").value.trim();
-      if (!nameInput) { showToast("⚠️ 請先輸入您的姓名！"); return; }
-      if (!regionInput) { showToast("⚠️ 請先點選您的所屬地區（阿蓮或美濃）！"); return; }
+      const name = (document.getElementById('inputBindName')?.value || '').trim();
+      const region = (document.getElementById('inputBindRegion')?.value || '').trim();
+      if (!name) { showToast('⚠️ 請輸入您的真實姓名'); return; }
+      if (!region) { showToast('⚠️ 請點選您的所屬地區（阿蓮或美濃）'); return; }
+
       const idToken = getValidIdToken();
       if (!idToken) return;
 
       fetch(GAS_API_URL, {
-        method: "POST",
-        body: JSON.stringify({ action: "bindFarmer", idToken: idToken, userName: nameInput, region: regionInput })
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'bindFarmer',
+          idToken: idToken,
+          userName: name,
+          region: region
+        })
       })
       .then(res => res.json())
       .then(data => {
         if (handleAuthError(data)) return;
-        showToast(`✅ 綁定成功！歡迎 ${nameInput} 農友（${regionInput}地區）`);
-        document.getElementById("bindModal").style.display = "none";
-        loadInitData();
+        if (data.status === 'success' || data.status === 'exists') {
+          document.getElementById('bindModal').style.display = 'none';
+          showToast(`✅ 綁定成功！歡迎 ${name}（${region}地區）`);
+          loadInitData();
+        } else {
+          showToast('綁定失敗：' + (data.message || '未知錯誤'));
+        }
       })
-      .catch(err => showToast('⚠️ 綁定發生錯誤：' + err.message));
+      .catch(err => showToast('綁定發生錯誤：' + err.message));
+    }
+
+    function switchRoleMode(mode) {
+      if (mode === 'admin' && !isAdminUser) return;
+
+      currentRoleMode = mode;
+      const btnFarmer = document.getElementById('btnRoleFarmer');
+      const btnAdmin = document.getElementById('btnRoleAdmin');
+      const farmerNav = document.getElementById('farmerNavTabs');
+      const tabDirector = document.getElementById('tabDirector');
+
+      if (mode === 'admin') {
+        if (btnFarmer) btnFarmer.className = 'role-switch-btn';
+        if (btnAdmin) btnAdmin.className = 'role-switch-btn active-admin';
+        if (farmerNav) farmerNav.style.display = 'none';
+        ['tabForecast', 'tabDelivery', 'tabRecords'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.style.display = 'none';
+        });
+        if (tabDirector) tabDirector.style.display = 'block';
+        openAdminHome();
+      } else {
+        if (btnFarmer) btnFarmer.className = 'role-switch-btn active-farmer';
+        if (btnAdmin) btnAdmin.className = 'role-switch-btn';
+        if (farmerNav) farmerNav.style.display = 'flex';
+        if (tabDirector) tabDirector.style.display = 'none';
+        switchTab(lastFarmerTab || 'forecast');
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openAdminHome() {
+      currentAdminSubPage = 0;
+      document.getElementById('adminHomeView').style.display = 'block';
+      document.getElementById('adminSubPageHeader').style.display = 'none';
+      [1, 2, 3, 4, 5, 6].forEach(i => {
+        const el = document.getElementById(`dirView${i}`);
+        if (el) el.style.display = 'none';
+      });
+      renderAdminHomeBadges();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openAdminSubPage(num) {
+      currentAdminSubPage = num;
+      document.getElementById('adminHomeView').style.display = 'none';
+      document.getElementById('adminSubPageHeader').style.display = 'flex';
+      document.getElementById('adminSubPageTitle').innerText = ADMIN_SUBPAGE_TITLES[num] || '管理功能';
+      [1, 2, 3, 4, 5, 6].forEach(i => {
+        const el = document.getElementById(`dirView${i}`);
+        if (el) el.style.display = (i === num) ? 'block' : 'none';
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // 📊 即時更新管理員大卡片首頁的待辦數字提醒
+    function renderAdminHomeBadges() {
+      const deliveries = directorData.deliveries || [];
+      const forecasts = directorData.forecasts || [];
+      const prices = directorData.prices || productPrices || [];
+      const channels = directorData.channels || [];
+      const openDates = directorData.openDates || openForecastDates || [];
+
+      const waitCount = deliveries.filter(r => r.verifyStatus !== '已驗收').length;
+      const dupCount = getDuplicateDeliveryRowSet().size;
+      const waitEl = document.getElementById('homeBadgeWaitVerify');
+      if (waitEl) {
+        if (waitCount > 0) {
+          waitEl.className = 'admin-stat-pill warn';
+          waitEl.innerText = `⏳ 待驗收 ${waitCount} 筆`;
+        } else {
+          waitEl.className = 'admin-stat-pill ok';
+          waitEl.innerText = '✅ 全部已驗收';
+        }
+      }
+      const dupEl = document.getElementById('homeBadgeDupAlert');
+      if (dupEl) {
+        if (dupCount > 0) {
+          dupEl.style.display = 'inline-block';
+          dupEl.innerText = `⚠️ 疑似重複 ${dupCount} 筆`;
+        } else {
+          dupEl.style.display = 'none';
+        }
+      }
+
+      const regDate = document.getElementById('dirRegionDate')?.value || '';
+      const todayCatties = deliveries
+        .filter(r => !regDate || r.deliveryDate === regDate)
+        .reduce((s, r) => s + (parseFloat(r.catties) || 0), 0);
+      const todayEl = document.getElementById('homeBadgeTodayTotal');
+      if (todayEl) todayEl.innerText = `📦 今日實收 ${Math.round(todayCatties * 10) / 10} 斤`;
+
+      const activeFore = forecasts.filter(r => !isForecastCancelled(r));
+      const foreCatties = activeFore.reduce((s, r) => s + (parseFloat(r.catties) || 0), 0);
+      const foreEl = document.getElementById('homeBadgeForecast');
+      if (foreEl) foreEl.innerText = `📋 ${activeFore.length} 筆・${Math.round(foreCatties * 10) / 10} 斤`;
+
+      const priceChanEl = document.getElementById('homeBadgePriceChan');
+      if (priceChanEl) priceChanEl.innerText = `🏪 ${channels.length} 通路・${prices.length} 品項`;
+
+      const start = document.getElementById('dirStartDate')?.value || '';
+      const end = document.getElementById('dirEndDate')?.value || '';
+      const unpaidTotal = deliveries
+        .filter(r => (!start || r.deliveryDate >= start) && (!end || r.deliveryDate <= end) && !String(r.payStatus || '').includes('已結算') && !String(r.payStatus || '').includes('已撥款'))
+        .reduce((s, r) => s + (parseFloat(r.totalPrice) || 0), 0);
+      const unpaidEl = document.getElementById('homeBadgeUnpaid');
+      if (unpaidEl) {
+        if (unpaidTotal > 0) {
+          unpaidEl.className = 'admin-stat-pill warn';
+          unpaidEl.innerText = `⏳ 未結算 $${Math.round(unpaidTotal).toLocaleString()}`;
+        } else {
+          unpaidEl.className = 'admin-stat-pill ok';
+          unpaidEl.innerText = '✅ 區間皆已結清';
+        }
+      }
+
+      const openEl = document.getElementById('homeBadgeOpenDates');
+      if (openEl) openEl.innerText = `🟢 已開放 ${openDates.length} 天`;
     }
 
     function switchTab(tab) {
-      document.getElementById('tabForecast').style.display = 'none';
-      document.getElementById('tabDelivery').style.display = 'none';
-      document.getElementById('tabRecords').style.display = 'none';
-      document.getElementById('tabDirector').style.display = 'none';
+      if (tab === 'director' || tab === 'admin') {
+        if (isAdminUser) switchRoleMode('admin');
+        return;
+      }
 
-      document.getElementById('btnTabForecast').className = 'tab-btn';
-      document.getElementById('btnTabDelivery').className = 'tab-btn';
-      document.getElementById('btnTabRecords').className = 'tab-btn';
-      document.getElementById('btnTabDirector').className = 'tab-btn director-tab';
+      if (currentRoleMode !== 'farmer') {
+        currentRoleMode = 'farmer';
+        const btnFarmer = document.getElementById('btnRoleFarmer');
+        const btnAdmin = document.getElementById('btnRoleAdmin');
+        const farmerNav = document.getElementById('farmerNavTabs');
+        const tabDirector = document.getElementById('tabDirector');
+        if (btnFarmer) btnFarmer.className = 'role-switch-btn active-farmer';
+        if (btnAdmin) btnAdmin.className = 'role-switch-btn';
+        if (farmerNav) farmerNav.style.display = 'flex';
+        if (tabDirector) tabDirector.style.display = 'none';
+      }
+
+      lastFarmerTab = tab;
+      ['tabForecast', 'tabDelivery', 'tabRecords'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = 'none';
+      });
+      ['btnTabForecast', 'btnTabDelivery', 'btnTabRecords'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.className = 'tab-btn';
+      });
 
       if (tab === 'forecast') {
-        document.getElementById('tabForecast').style.display = 'block';
-        document.getElementById('btnTabForecast').classList.add('active');
+        const el = document.getElementById('tabForecast');
+        const btn = document.getElementById('btnTabForecast');
+        if (el) el.style.display = 'block';
+        if (btn) btn.classList.add('active');
       } else if (tab === 'delivery') {
-        document.getElementById('tabDelivery').style.display = 'block';
-        document.getElementById('btnTabDelivery').classList.add('active-orange');
+        const el = document.getElementById('tabDelivery');
+        const btn = document.getElementById('btnTabDelivery');
+        if (el) el.style.display = 'block';
+        if (btn) btn.classList.add('active-orange');
         setTimeout(resizeCanvas, 50);
-      } else if (tab === 'director' || tab === 'admin') {
-        document.getElementById('tabDirector').style.display = 'block';
-        document.getElementById('btnTabDirector').classList.add('active-purple');
       } else {
-        document.getElementById('tabRecords').style.display = 'block';
-        document.getElementById('btnTabRecords').classList.add('active-blue');
+        const el = document.getElementById('tabRecords');
+        const btn = document.getElementById('btnTabRecords');
+        if (el) el.style.display = 'block';
+        if (btn) btn.classList.add('active-blue');
       }
     }
 
@@ -1390,7 +1734,7 @@
     // =========================================================
     // 👑 管理員後台資料載入與子分頁切換
     // =========================================================
-    function loadDirectorData() {
+    function loadDirectorData(showSyncToast) {
       const idToken = getValidIdToken();
       if (!idToken) return;
 
@@ -1423,17 +1767,15 @@
           renderDirectorOpenDateGrid();
           renderRegionChannelFilter();
           renderDirectorRegionSummary();
+          renderAdminHomeBadges();
+          if (showSyncToast) showToast('🔄 已同步最新資料與待辦統計數字');
         })
         .catch(err => showToast('⚠️ 管理員資料同步失敗'));
     }
 
     function switchDirSubTab(num) {
-      [1, 2, 3, 4, 5, 6].forEach(i => {
-        const viewEl = document.getElementById(`dirView${i}`);
-        const btnEl = document.getElementById(`btnDirSub${i}`);
-        if (viewEl) viewEl.style.display = (i === num) ? 'block' : 'none';
-        if (btnEl) btnEl.classList.toggle('active-purple', i === num);
-      });
+      if (num === 0) openAdminHome();
+      else openAdminSubPage(num);
     }
 
     // =========================================================
@@ -1972,6 +2314,7 @@
       renderDirectorForecasts();
       renderRegionChannelFilter();
       renderDirectorRegionSummary();
+      renderAdminHomeBadges();
     }
 
     function renderChannelManager() {
@@ -2861,6 +3204,7 @@
           renderDirectorOpenDateGrid();
           renderFarmerForecastDateDropdown();
           renderDirectorForecastDateFilter();
+          renderAdminHomeBadges();
           showToast(data.isOpen ? `✅ 已開放 ${dateStr} 供農友預報與交貨` : `⬜ 已關閉 ${dateStr}`);
         } else {
           showToast('切換失敗：' + (data.message || '未知錯誤'));
