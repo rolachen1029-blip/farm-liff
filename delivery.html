@@ -1776,7 +1776,10 @@
           renderAdminHomeBadges();
           if (showSyncToast) showToast('🔄 已同步最新資料與待辦統計數字');
         })
-        .catch(err => showToast('⚠️ 管理員資料同步失敗'));
+        .catch(err => {
+          console.error('loadDirectorData error:', err);
+          showToast('⚠️ 管理員資料同步失敗：' + (err && err.message ? err.message : '請稍後再試'));
+        });
     }
 
     function switchDirSubTab(num) {
@@ -2030,10 +2033,6 @@
             </div>
             <div style="font-size:14px; margin-top:5px;">
               品項：<b>${escapeHtml(r.category)}－${escapeHtml(r.variety)}</b>${renderSpecBadgeHtml(r.spec)}${renderChannelBadgeHtml(r.channel)}
-            </div>
-            </div>
-            <div style="font-size:14px; margin-top:5px;">
-              品項：<b>${escapeHtml(r.category)}－${escapeHtml(r.variety)}</b>${renderSpecBadgeHtml(r.spec)}${renderChannelBadgeHtml(r.channel)}${snapBadge}
             </div>
             <div style="font-size:12.5px; color:#64748b; margin-top:3px;">
               申報 <b>${r.catties} 斤</b> × $${r.unitPrice}/斤 ＝ <b>$${Math.round(r.totalPrice).toLocaleString()} 元</b> ｜ 回執 ${escapeHtml(r.receiptId)} ｜ ${escapeHtml(r.payStatus)}
