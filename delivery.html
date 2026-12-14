@@ -231,6 +231,10 @@
       margin-left: 4px; vertical-align: middle; background: #ede9fe; color: #5b21b6; border: 1px solid #c4b5fd;
     }
     .channel-badge.none { background: #f1f5f9; color: #64748b; border-color: #cbd5e1; }
+    .snapshot-badge {
+      display: inline-block; font-size: 10.5px; font-weight: bold; padding: 2px 6px; border-radius: 6px;
+      margin-left: 4px; vertical-align: middle; background: #fef3c7; color: #92400e; border: 1px solid #fcd34d;
+    }
     .channel-mgr-card {
       background: #f5f3ff; border: 1.5px solid #c4b5fd; border-radius: 10px; padding: 10px 12px; margin-bottom: 12px;
     }
@@ -1164,11 +1168,12 @@
       return '<span class="channel-badge none">未指定通路</span>';
     }
 
-    // 🏪 依據「品項＋品種＋通路」取得生效單價（未設定通路價時沿用基準價）
+    // 🏪 依據「品項＋品種＋通路」取得生效單價（未設定通路價時保留簽收單原申報單價）
     function getEffectiveUnitPrice(category, variety, channelName, fallbackPrice) {
       const priceList = (directorData.prices && directorData.prices.length > 0) ? directorData.prices : productPrices;
       const prod = (priceList || []).find(p => p.category === category && p.variety === variety);
-      const basePrice = prod ? (parseFloat(prod.unitPrice) || 0) : (parseFloat(fallbackPrice) || 0);
+      const fallbackNum = parseFloat(fallbackPrice);
+      const basePrice = (!isNaN(fallbackNum) && fallbackNum > 0) ? fallbackNum : (prod ? (parseFloat(prod.unitPrice) || 0) : 0);
       if (channelName && prod && prod.channelPrices && prod.channelPrices[channelName] > 0) {
         return { price: parseFloat(prod.channelPrices[channelName]), isChannelPrice: true, basePrice: basePrice };
       }
@@ -1177,12 +1182,13 @@
 
     function buildChannelSelectOptionsHtml(category, variety, selectedChannel, fallbackPrice) {
       const baseInfo = getEffectiveUnitPrice(category, variety, '', fallbackPrice);
-      let html = `<option value="" ${!selectedChannel ? 'selected' : ''}>未指定通路（基準價 $${baseInfo.basePrice}/斤）</option>`;
+      const baseLabel = (parseFloat(fallbackPrice) > 0) ? '原申報價' : '基準價';
+      let html = `<option value="" ${!selectedChannel ? 'selected' : ''}>未指定通路（${baseLabel} $${baseInfo.basePrice}/斤）</option>`;
       const list = [...(directorData.channels || [])];
       if (selectedChannel && !list.includes(selectedChannel)) list.push(selectedChannel);
       list.forEach(ch => {
         const eff = getEffectiveUnitPrice(category, variety, ch, fallbackPrice);
-        const tag = eff.isChannelPrice ? '通路價' : '同基準價';
+        const tag = eff.isChannelPrice ? '通路價' : `同${baseLabel}`;
         const sel = (ch === selectedChannel) ? 'selected' : '';
         html += `<option value="${escapeHtml(ch)}" ${sel}>🏪 ${escapeHtml(ch)}（$${eff.price}/斤・${tag}）</option>`;
       });
@@ -2025,6 +2031,10 @@
             <div style="font-size:14px; margin-top:5px;">
               品項：<b>${escapeHtml(r.category)}－${escapeHtml(r.variety)}</b>${renderSpecBadgeHtml(r.spec)}${renderChannelBadgeHtml(r.channel)}
             </div>
+            </div>
+            <div style="font-size:14px; margin-top:5px;">
+              品項：<b>${escapeHtml(r.category)}－${escapeHtml(r.variety)}</b>${renderSpecBadgeHtml(r.spec)}${renderChannelBadgeHtml(r.channel)}${snapBadge}
+            </div>
             <div style="font-size:12.5px; color:#64748b; margin-top:3px;">
               申報 <b>${r.catties} 斤</b> × $${r.unitPrice}/斤 ＝ <b>$${Math.round(r.totalPrice).toLocaleString()} 元</b> ｜ 回執 ${escapeHtml(r.receiptId)} ｜ ${escapeHtml(r.payStatus)}
             </div>
@@ -2032,14 +2042,22 @@
             <div style="margin-top:9px; background:#f8fafc; padding:8px; border-radius:8px; border:1px solid #e2e8f0;">
               <div style="display:flex; gap:6px; align-items:center; margin-bottom:6px;">
                 <span style="font-size:12.5px; font-weight:bold; color:#5b21b6; white-space:nowrap;">🏪 通路：</span>
-                <select id="verifyChan_${r.rowIndex}" onchange="onVerifyInputChange(${r.rowIndex})" ${isSettled ? 'disabled' : ''} style="margin-top:0; padding:7px 8px; font-size:14px; border-color:#c4b5fd; flex:1;">
+                <select id="verifyChan_${r.rowIndex}" onchange="onVerifyChannelChange(${r.rowIndex})" ${isSettled ? 'disabled' : ''} style="margin-top:0; padding:7px 8px; font-size:14px; border-color:#c4b5fd; flex:1;">
                   ${chanOptions}
                 </select>
               </div>
-              <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
-                <span style="font-size:12.5px; font-weight:bold; white-space:nowrap;">複磅：</span>
-                <input type="number" id="verifyCat_${r.rowIndex}" value="${r.catties}" oninput="onVerifyInputChange(${r.rowIndex})" ${isSettled ? 'disabled' : ''} style="margin-top:0; padding:6px; font-size:15px; width:76px;">
-                <button type="button" class="btn-dir-verify" style="white-space:nowrap;" ${isSettled ? 'disabled' : ''} onclick="verifyOneRecord(${r.rowIndex}, this)">✅ 驗收</button>
+              <div class="row-2col" style="margin-bottom:6px;">
+                <div>
+                  <span style="font-size:12px; font-weight:bold; color:#334155;">⚖️ 複磅(斤)：</span>
+                  <input type="number" id="verifyCat_${r.rowIndex}" value="${r.catties}" oninput="onVerifyInputChange(${r.rowIndex})" ${isSettled ? 'disabled' : ''} style="margin-top:3px; padding:6px 8px; font-size:15px; font-weight:bold;">
+                </div>
+                <div>
+                  <span style="font-size:12px; font-weight:bold; color:#b45309;">💰 單價($/斤)：</span>
+                  <input type="number" id="verifyPrice_${r.rowIndex}" value="${r.unitPrice}" oninput="onVerifyInputChange(${r.rowIndex})" ${isSettled ? 'disabled' : ''} style="margin-top:3px; padding:6px 8px; font-size:15px; font-weight:bold; border-color:#f59e0b;">
+                </div>
+              </div>
+              <div style="display:flex; gap:5px; align-items:center;">
+                <button type="button" class="btn-dir-verify" style="flex:2; padding:8px 10px; white-space:nowrap;" ${isSettled ? 'disabled' : ''} onclick="verifyOneRecord(${r.rowIndex}, this)">✅ 確認驗收</button>
                 ${splitBtn}
                 ${deleteBtn}
               </div>
@@ -2053,23 +2071,36 @@
       }).join('');
     }
 
+    function onVerifyChannelChange(rowIndex) {
+      const rec = (directorData.deliveries || []).find(r => r.rowIndex === rowIndex);
+      if (!rec) return;
+      const selChan = document.getElementById(`verifyChan_${rowIndex}`)?.value || '';
+      const eff = getEffectiveUnitPrice(rec.category, rec.variety, selChan, rec.unitPrice);
+      const priceInput = document.getElementById(`verifyPrice_${rowIndex}`);
+      if (priceInput) priceInput.value = eff.price;
+      onVerifyInputChange(rowIndex);
+    }
+
     function onVerifyInputChange(rowIndex) {
       const rec = (directorData.deliveries || []).find(r => r.rowIndex === rowIndex);
       if (!rec) return;
       const selChan = document.getElementById(`verifyChan_${rowIndex}`)?.value || '';
       const newCat = parseFloat(document.getElementById(`verifyCat_${rowIndex}`)?.value) || 0;
-      const eff = getEffectiveUnitPrice(rec.category, rec.variety, selChan, rec.unitPrice);
-      const newTotal = Math.round(eff.price * newCat);
+      const rawPrice = parseFloat(document.getElementById(`verifyPrice_${rowIndex}`)?.value);
+      const effPrice = (!isNaN(rawPrice) && rawPrice >= 0) ? rawPrice : 0;
+      const newTotal = Math.round(effPrice * newCat);
       const previewEl = document.getElementById(`verifyPreview_${rowIndex}`);
       if (previewEl) {
-        const chanTag = selChan ? `（${escapeHtml(selChan)}）` : '（基準價）';
-        previewEl.innerHTML = `<span>套用單價${chanTag}：<b>$${eff.price}/斤</b></span><span>重算貨款：<b>$${newTotal.toLocaleString()} 元</b></span>`;
+        const chanTag = selChan ? `（${escapeHtml(selChan)}）` : '（原申報價）';
+        previewEl.innerHTML = `<span>套用單價${chanTag}：<b>$${effPrice}/斤</b></span><span>重算貨款：<b>$${newTotal.toLocaleString()} 元</b></span>`;
       }
     }
 
     function verifyOneRecord(rowIndex, btn) {
       const newCat = parseFloat(document.getElementById(`verifyCat_${rowIndex}`)?.value) || 0;
       if (newCat <= 0) { showToast('⚠️ 複磅斤數必須大於 0'); return; }
+      const rawPrice = parseFloat(document.getElementById(`verifyPrice_${rowIndex}`)?.value);
+      if (isNaN(rawPrice) || rawPrice < 0) { showToast('⚠️ 請輸入有效的單價（不可小於 0）'); return; }
       const selChan = document.getElementById(`verifyChan_${rowIndex}`)?.value || '';
 
       const idToken = getValidIdToken();
@@ -2087,18 +2118,19 @@
           idToken: idToken,
           rowIndex: rowIndex,
           newCatties: newCat,
-          channel: selChan
+          channel: selChan,
+          customUnitPrice: rawPrice
         })
       })
       .then(res => res.json())
       .then(data => {
         if (btn) {
           btn.disabled = false;
-          btn.innerText = '✅ 驗收';
+          btn.innerText = '✅ 確認驗收';
         }
         if (handleAuthError(data)) return;
         if (data.status === 'success') {
-          const chanText = data.channel ? `【${data.channel} $${data.unitPrice}/斤】` : `【基準價 $${data.unitPrice}/斤】`;
+          const chanText = data.channel ? `【${data.channel} $${data.unitPrice}/斤】` : `【$${data.unitPrice}/斤】`;
           showToast(`✅ 驗收完成${chanText}！貨款 $${Number(data.newTotal || 0).toLocaleString()} 元`);
           loadDirectorData();
           loadInitData();
@@ -2109,7 +2141,7 @@
       .catch(err => {
         if (btn) {
           btn.disabled = false;
-          btn.innerText = '✅ 驗收';
+          btn.innerText = '✅ 確認驗收';
         }
         showToast('驗收發生錯誤：' + err.message);
       });
@@ -2158,6 +2190,7 @@
       div.id = `splitRow_${id}`;
 
       const chanOptions = buildChannelSelectOptionsHtml(rec.category, rec.variety, presetChannel || '', rec.unitPrice);
+      const initEff = getEffectiveUnitPrice(rec.category, rec.variety, presetChannel || '', rec.unitPrice);
       div.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
           <b style="font-size:13px; color:#1e293b;">📦 分配明細</b>
@@ -2166,17 +2199,35 @@
             <button type="button" onclick="removeSplitRow(${id})" style="background:#ffebee; color:#c62828; border:none; border-radius:6px; padding:3px 8px; font-size:11.5px; font-weight:bold; cursor:pointer;">✕</button>
           </div>
         </div>
-        <select class="sp-chan" onchange="updateSplitSummary()" style="margin-top:0; padding:8px; font-size:14px; border-color:#c4b5fd;">
+        <select class="sp-chan" onchange="onSplitChannelChange(${id})" style="margin-top:0; padding:8px; font-size:14px; border-color:#c4b5fd;">
           ${chanOptions}
         </select>
-        <div style="display:flex; gap:8px; align-items:center; margin-top:7px;">
-          <div style="flex:1;">
-            <input type="number" class="sp-qty" value="${presetQty !== undefined && presetQty !== '' ? presetQty : ''}" placeholder="輸入分配斤數" oninput="updateSplitSummary()" style="margin-top:0; padding:8px; font-size:15px; font-weight:bold;">
+        <div class="row-2col" style="margin-top:7px;">
+          <div>
+            <span style="font-size:11.5px; font-weight:bold; color:#334155;">⚖️ 分配斤數：</span>
+            <input type="number" class="sp-qty" value="${presetQty !== undefined && presetQty !== '' ? presetQty : ''}" placeholder="輸入斤數" oninput="updateSplitSummary()" style="margin-top:3px; padding:7px 8px; font-size:15px; font-weight:bold;">
           </div>
-          <div class="sp-sub" style="font-size:13.5px; font-weight:bold; color:#065f46; min-width:110px; text-align:right;">$0 元</div>
+          <div>
+            <span style="font-size:11.5px; font-weight:bold; color:#b45309;">💰 單價($/斤)：</span>
+            <input type="number" class="sp-price" value="${initEff.price}" oninput="updateSplitSummary()" style="margin-top:3px; padding:7px 8px; font-size:15px; font-weight:bold; border-color:#f59e0b;">
+          </div>
+        </div>
+        <div style="text-align:right; margin-top:5px;">
+          <span class="sp-sub" style="font-size:13.5px; font-weight:bold; color:#065f46;">小計：$0 元</span>
         </div>
       `;
       document.getElementById('splitRowsContainer').appendChild(div);
+      updateSplitSummary();
+    }
+
+    function onSplitChannelChange(id) {
+      const rec = (directorData.deliveries || []).find(r => r.rowIndex === activeSplitRowIndex);
+      const card = document.getElementById(`splitRow_${id}`);
+      if (!rec || !card) return;
+      const ch = card.querySelector('.sp-chan')?.value || '';
+      const eff = getEffectiveUnitPrice(rec.category, rec.variety, ch, rec.unitPrice);
+      const priceInp = card.querySelector('.sp-price');
+      if (priceInp) priceInp.value = eff.price;
       updateSplitSummary();
     }
 
@@ -2214,11 +2265,11 @@
       let totalAmt = 0;
 
       document.querySelectorAll('#splitRowsContainer .split-row-card').forEach(card => {
-        const ch = card.querySelector('.sp-chan')?.value || '';
         const qty = parseFloat(card.querySelector('.sp-qty')?.value) || 0;
-        const eff = getEffectiveUnitPrice(rec.category, rec.variety, ch, rec.unitPrice);
-        const sub = Math.round(qty * eff.price);
-        card.querySelector('.sp-sub').innerText = `$${sub.toLocaleString()} 元`;
+        const rawPrice = parseFloat(card.querySelector('.sp-price')?.value);
+        const effPrice = (!isNaN(rawPrice) && rawPrice >= 0) ? rawPrice : 0;
+        const sub = Math.round(qty * effPrice);
+        card.querySelector('.sp-sub').innerText = `小計：$${sub.toLocaleString()} 元`;
         totalAssigned += qty;
         totalAmt += sub;
       });
@@ -2244,14 +2295,25 @@
       if (!orig) return;
 
       const splits = [];
+      let invalidPrice = false;
       document.querySelectorAll('#splitRowsContainer .split-row-card').forEach(card => {
         const ch = card.querySelector('.sp-chan')?.value || '';
         const qty = parseFloat(card.querySelector('.sp-qty')?.value) || 0;
+        const rawPrice = parseFloat(card.querySelector('.sp-price')?.value);
         if (qty > 0) {
-          splits.push({ channel: ch, catties: Math.round(qty * 10) / 10 });
+          if (isNaN(rawPrice) || rawPrice < 0) invalidPrice = true;
+          splits.push({
+            channel: ch,
+            catties: Math.round(qty * 10) / 10,
+            unitPrice: rawPrice
+          });
         }
       });
 
+      if (invalidPrice) {
+        showToast('⚠️ 請確認拆單單價不可為空白或小於 0');
+        return;
+      }
       if (splits.length < 2) {
         showToast('⚠️ 拆單請至少填寫 2 筆大於 0 的分配斤數');
         return;
