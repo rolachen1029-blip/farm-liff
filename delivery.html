@@ -85,6 +85,7 @@
     .admin-stat-pill.info { background: #ede9fe; color: #5b21b6; border: 1px solid #c4b5fd; }
     .admin-stat-pill.teal { background: #ccfbf1; color: #115e59; border: 1px solid #5eead4; }
     .admin-stat-pill.blue { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
+    .admin-stat-pill.neutral { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
     .admin-card-sub { font-size: 12px; color: #64748b; line-height: 1.35; }
 
     /* ⬅️ 管理員子功能頂部返回列 */
@@ -755,7 +756,7 @@
       <div class="admin-home-header">
         <div>
           <div style="font-size:17px; font-weight:bold;">👑 然婕軒｜管理員工作台</div>
-          <div style="font-size:12px; color:#e9d5ff; margin-top:2px;"> </div>
+          <div style="font-size:12px; color:#e9d5ff; margin-top:2px;">字大好按・即時顯示今日待辦數字</div>
         </div>
         <button type="button" class="btn-admin-sync" onclick="loadDirectorData(true)">🔄 同步資料</button>
       </div>
@@ -1750,10 +1751,16 @@
       const openEl = document.getElementById('homeBadgeOpenDates');
       if (openEl) openEl.innerText = `🟢 已開放 ${openDates.length} 天`;
 
+      // ⚖️ 更新「預報實交差異」首頁卡片狀態（無任何預報與交貨時顯示中性提示，避免非交貨日誤判）
       const diffData = buildForecastDiffDataset();
       const diffBadge = document.getElementById('homeBadgeForecastDiff');
       if (diffBadge) {
-        if (diffData.anomalyCount > 0) {
+        if (diffData.totalFore === 0 && diffData.totalAct === 0) {
+          const todayStr = new Date().toISOString().split('T')[0];
+          const isToday = (diffData.start === todayStr && diffData.end === todayStr);
+          diffBadge.className = 'admin-stat-pill neutral';
+          diffBadge.innerText = isToday ? '📭 今日無預報與交貨' : '📭 此區間無預報與交貨';
+        } else if (diffData.anomalyCount > 0) {
           diffBadge.className = 'admin-stat-pill warn';
           diffBadge.innerText = `⚠️ 差異異常 ${diffData.anomalyCount} 項`;
         } else {
