@@ -443,6 +443,48 @@
         page-break-after: auto; break-after: auto;
       }
     }
+
+    /* 🧾 農友貨款對帳單按鈕與預覽彈窗樣式 */
+    .btn-dir-statement {
+      background: #e0f2fe; color: #0369a1; border: 1.5px solid #7dd3fc; border-radius: 8px;
+      padding: 9px 12px; font-weight: bold; font-size: 13.5px; cursor: pointer; width: 100%; margin-top: 7px;
+    }
+    .stmt-preview-card {
+      background: #fff; border: 1.5px solid #a5d6a7; border-radius: 10px; overflow: hidden; margin-bottom: 10px;
+    }
+    .stmt-preview-header {
+      background: #1b5e20; color: #fff; padding: 10px 12px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px;
+    }
+    .stmt-meta-box {
+      padding: 9px 12px; background: #f1f8e9; font-size: 12.5px; color: #1e293b; line-height: 1.6;
+      border-bottom: 1px dashed #c8e6c9;
+    }
+    .stmt-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .stmt-table th { background: #f8fafc; color: #334155; padding: 6px 5px; border-bottom: 1.5px solid #cbd5e1; text-align: left; white-space: nowrap; }
+    .stmt-table td { padding: 6px 5px; border-bottom: 1px solid #e2e8f0; vertical-align: middle; }
+    .stmt-summary-bar {
+      padding: 10px 12px; background: #ecfdf5; border-top: 1.5px solid #86efac;
+      font-size: 13px; color: #065f46; line-height: 1.65;
+    }
+    .stmt-action-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .btn-stmt-line {
+      flex: 1 1 100%; background: #06c755; color: #fff; border: none; border-radius: 8px;
+      padding: 11px 10px; font-weight: bold; font-size: 14.5px; cursor: pointer;
+    }
+    .btn-stmt-img {
+      flex: 1; background: #1565c0; color: #fff; border: none; border-radius: 8px;
+      padding: 10px 8px; font-weight: bold; font-size: 13px; cursor: pointer;
+    }
+    .btn-stmt-copy {
+      flex: 1; background: #00695c; color: #fff; border: none; border-radius: 8px;
+      padding: 10px 8px; font-weight: bold; font-size: 13px; cursor: pointer;
+    }
+    .settle-checkbox-row {
+      display: flex; align-items: flex-start; gap: 8px; text-align: left;
+      background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 8px; padding: 9px 10px; margin: 10px 0;
+      font-size: 13px; color: #166534; cursor: pointer;
+    }
   </style>
 </head>
 <body>
@@ -611,6 +653,61 @@
         <button type="button" onclick="closeSplitModal()" style="flex:1; padding:11px; background:#e2e8f0; color:#334155; border:none; border-radius:8px; font-weight:bold; cursor:pointer;">取消</button>
         <button type="button" id="btnConfirmSplit" onclick="confirmSplitDelivery()" style="flex:2; padding:11px; background:#1d4ed8; color:#fff; border:none; border-radius:8px; font-weight:bold; cursor:pointer;">✅ 確認拆單並完成驗收</button>
       </div>
+    </div>
+  </div>
+
+  <!-- 💰 匯款結清並自動發送對帳單彈窗 -->
+  <div id="settleConfirmModal" class="modal-backdrop">
+    <div class="modal-box" style="max-width:400px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e2e8f0; padding-bottom:8px; margin-bottom:10px;">
+        <b style="color:#4a148c; font-size:15.5px;">💰 確認結清並發送對帳單</b>
+        <button type="button" onclick="closeSettleConfirmModal()" style="background:#e2e8f0; border:none; border-radius:50%; width:30px; height:30px; cursor:pointer;">✕</button>
+      </div>
+      <div id="settleConfirmSummary" style="background:#faf5ff; border:1.5px solid #d8b4fe; border-radius:8px; padding:10px 12px; font-size:13.5px; color:#3b0764; line-height:1.6;"></div>
+
+      <label style="margin-top:10px; font-size:13.5px; color:#334155;">🏦 匯款備註（選填，將顯示在農友對帳單上）：</label>
+      <input type="text" id="settleRemitNoteInput" placeholder="例如：已匯入農會帳戶末五碼 12345" style="margin-top:4px; padding:9px 10px; font-size:14.5px;">
+
+      <label class="settle-checkbox-row">
+        <input type="checkbox" id="chkSettleSendLine" checked onchange="updateSettleConfirmBtnText()" style="width:18px; height:18px; margin-top:2px; flex-shrink:0;">
+        <span><b>同時透過 LINE 自動推播「正式貨款結算對帳單」給該農民</b><br><span style="font-size:11.5px; color:#15803d;">農民手機 LINE 會立即收到含逐筆明細與總額的對帳卡片</span></span>
+      </label>
+
+      <div style="display:flex; gap:8px; margin-top:12px;">
+        <button type="button" onclick="closeSettleConfirmModal()" style="flex:1; padding:11px; background:#e2e8f0; color:#334155; border:none; border-radius:8px; font-weight:bold; cursor:pointer;">取消</button>
+        <button type="button" id="btnConfirmSettleSubmit" onclick="executeSettleFarmerPayments()" style="flex:2; padding:11px; background:#4a148c; color:#fff; border:none; border-radius:8px; font-weight:bold; cursor:pointer;">✅ 確認結清並發送</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 🧾 農友貨款對帳單預覽、補發 LINE、產生圖檔與複製文字彈窗 -->
+  <div id="statementModal" class="modal-backdrop">
+    <div class="modal-box" style="max-width:520px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #e2e8f0; padding-bottom:8px; margin-bottom:10px;">
+        <b id="stmtModalTitle" style="color:#1b5e20; font-size:15.5px;">🧾 農友貨款對帳單</b>
+        <button type="button" onclick="closeStatementModal()" style="background:#e2e8f0; border:none; border-radius:50%; width:30px; height:30px; cursor:pointer;">✕</button>
+      </div>
+
+      <div class="dash-filter-bar" style="margin-bottom:8px;">
+        <select id="stmtScopeFilter" onchange="renderStatementModalBody()" style="font-size:13.5px; padding:8px; border-color:#86efac;">
+          <option value="PAID">✅ 僅列「已結算／已撥款」明細（匯款對帳用）</option>
+          <option value="ALL">📋 列出區間「全部」交貨明細</option>
+          <option value="UNPAID">⏳ 僅列「未結算」明細（匯款前核對用）</option>
+        </select>
+      </div>
+
+      <div style="margin-bottom:10px;">
+        <input type="text" id="stmtRemitNoteInput" placeholder="🏦 匯款備註（選填，例：已匯入農會帳戶末五碼 12345）" oninput="renderStatementModalBody()" style="margin-top:0; padding:8px 10px; font-size:14px; border-color:#cbd5e1;">
+      </div>
+
+      <div id="stmtPreviewContainer"></div>
+
+      <div class="stmt-action-row">
+        <button type="button" id="btnPushStmtLine" class="btn-stmt-line" onclick="pushFarmerStatementToLine(this)">📨 透過 LINE 推播對帳單給農民</button>
+        <button type="button" class="btn-stmt-img" onclick="openStatementImagePreview()">🖼️ 產生對帳單圖檔 (PNG)</button>
+        <button type="button" class="btn-stmt-copy" onclick="copyFarmerStatementText()">📋 複製對帳文字</button>
+      </div>
+      <button type="button" onclick="closeStatementModal()" style="width:100%; margin-top:10px; padding:10px; background:#e2e8f0; color:#334155; border:none; border-radius:8px; font-weight:bold; cursor:pointer;">關閉視窗</button>
     </div>
   </div>
 
@@ -1154,6 +1251,9 @@
     let lastRegionSummaryText = "";
     let lastForecastDiffText = "";
     let latestExcelPayload = null;
+    let pendingSettlePayload = null;
+    let activeStatementFarmerName = "";
+    let lastStatementText = "";
     let isExportingExcel = false;
     let currentDeliverySubmitToken = "";
     let pendingConfirmCallback = null;
@@ -2130,6 +2230,7 @@
         const btn = info.unpaid > 0
           ? `<button type="button" class="btn-dir-settle" data-farmer="${safeName}" data-rows="${info.unpaidRows.join(',')}" data-amt="${Math.round(info.unpaid)}" onclick="settleFarmerPayments(this)">✅ 一鍵結清 ${safeName} 未撥款（$${Math.round(info.unpaid).toLocaleString()} 元）</button>`
           : `<div style="margin-top:8px; text-align:center; color:#2e7d32; font-weight:bold; font-size:13px;">✅ 本區間貨款已全數結清</div>`;
+        const stmtBtn = `<button type="button" class="btn-dir-statement" data-farmer="${safeName}" onclick="openStatementModal(this.getAttribute('data-farmer'))">🧾 檢視／發送對帳單（LINE推播・圖檔・複製）</button>`;
         return `
           <div class="hist-item">
             <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -2139,9 +2240,19 @@
             <div style="font-size:14px; margin-top:5px;">實收：<b>${Math.round(info.catties * 10) / 10} 斤</b> ｜ 應付：<b>$${Math.round(info.totalPay).toLocaleString()} 元</b></div>
             <div style="font-size:14px; color:#e65100; margin-top:2px;">未結算餘額：<b>$${Math.round(info.unpaid).toLocaleString()} 元</b></div>
             ${btn}
+            ${stmtBtn}
           </div>
         `;
       }).join('');
+    }
+
+    function getSettlementDateRangeLabel() {
+      const start = document.getElementById('dirStartDate')?.value || '';
+      const end = document.getElementById('dirEndDate')?.value || '';
+      if (start && end) return (start === end) ? start : `${start} ~ ${end}`;
+      if (start) return `${start} 起`;
+      if (end) return `至 ${end}`;
+      return '全部日期';
     }
 
     function settleFarmerPayments(btn) {
@@ -2151,41 +2262,409 @@
       const rowIndices = rowStr.split(',').map(n => parseInt(n, 10)).filter(n => !isNaN(n) && n >= 2);
       if (rowIndices.length === 0) return;
 
-      openConfirmModal(`確定將「${farmerName}」的 ${rowIndices.length} 筆交貨（共 $${totalAmt.toLocaleString()} 元）標記為「已結算」？`, () => {
-        const idToken = getValidIdToken();
-        if (!idToken) return;
+      const dateRange = getSettlementDateRangeLabel();
+      pendingSettlePayload = { farmerName, rowIndices, totalAmt, dateRange };
 
-        const origText = btn.innerText;
-        btn.disabled = true;
-        btn.innerText = '⏳ 結算中...';
+      document.getElementById('settleConfirmSummary').innerHTML = `
+        👨‍🌾 農友：<b>${escapeHtml(farmerName)}</b><br>
+        📅 對帳區間：<b>${escapeHtml(dateRange)}</b><br>
+        📦 本次結清筆數：<b>${rowIndices.length} 筆</b><br>
+        💰 結算撥款總額：<b style="color:#bf360c; font-size:17px;">$${totalAmt.toLocaleString()} 元</b>
+      `;
+      document.getElementById('settleRemitNoteInput').value = '';
+      document.getElementById('chkSettleSendLine').checked = true;
+      updateSettleConfirmBtnText();
+      document.getElementById('settleConfirmModal').style.display = 'flex';
+    }
 
-        fetch(GAS_API_URL, {
-          method: 'POST',
-          body: JSON.stringify({
-            action: 'settlePayments',
-            idToken: idToken,
-            rowIndices: rowIndices
-          })
+    function updateSettleConfirmBtnText() {
+      const sendLine = document.getElementById('chkSettleSendLine')?.checked;
+      const btn = document.getElementById('btnConfirmSettleSubmit');
+      if (btn) btn.innerText = sendLine ? '✅ 確認結清並發送對帳單' : '✅ 僅標記結清（不推播）';
+    }
+
+    function closeSettleConfirmModal() {
+      pendingSettlePayload = null;
+      document.getElementById('settleConfirmModal').style.display = 'none';
+    }
+
+    function executeSettleFarmerPayments() {
+      if (!pendingSettlePayload) return;
+      const { farmerName, rowIndices, totalAmt, dateRange } = pendingSettlePayload;
+      const remittanceNote = (document.getElementById('settleRemitNoteInput')?.value || '').trim();
+      const sendLinePush = !!document.getElementById('chkSettleSendLine')?.checked;
+
+      const idToken = getValidIdToken();
+      if (!idToken) return;
+
+      const btn = document.getElementById('btnConfirmSettleSubmit');
+      const origText = btn.innerText;
+      btn.disabled = true;
+      btn.innerText = sendLinePush ? '⏳ 結算並推播中...' : '⏳ 結算中...';
+
+      fetch(GAS_API_URL, {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'settlePayments',
+          idToken: idToken,
+          rowIndices: rowIndices,
+          farmerName: farmerName,
+          dateRange: dateRange,
+          remittanceNote: remittanceNote,
+          sendLinePush: sendLinePush
         })
-        .then(res => res.json())
-        .then(data => {
-          btn.disabled = false;
-          btn.innerText = origText;
-          if (handleAuthError(data)) return;
-          if (data.status === 'success') {
-            showToast(`✅ 已結清 ${farmerName} 共 ${data.count} 筆（$${totalAmt.toLocaleString()} 元）`);
-            loadDirectorData();
-            loadInitData();
+      })
+      .then(res => res.json())
+      .then(data => {
+        btn.disabled = false;
+        btn.innerText = origText;
+        if (handleAuthError(data)) return;
+        if (data.status === 'success') {
+          closeSettleConfirmModal();
+          if (sendLinePush && data.pushed) {
+            showToast(`✅ 已結清 ${farmerName}（$${totalAmt.toLocaleString()} 元）並已 LINE 推播對帳單！`);
+          } else if (sendLinePush && !data.pushed) {
+            showToast(`✅ 已結清貨款，但 LINE 推播未成功：${data.pushMessage || '可點「檢視／發送對帳單」存圖檔傳送'}`);
           } else {
-            showToast('結算失敗：' + (data.message || '未知錯誤'));
+            showToast(`✅ 已結清 ${farmerName} 共 ${data.count} 筆（$${totalAmt.toLocaleString()} 元）`);
           }
-        })
-        .catch(err => {
-          btn.disabled = false;
-          btn.innerText = origText;
-          showToast('結算發生錯誤：' + err.message);
-        });
+          loadDirectorData();
+          loadInitData();
+        } else {
+          showToast('結算失敗：' + (data.message || '未知錯誤'));
+        }
+      })
+      .catch(err => {
+        btn.disabled = false;
+        btn.innerText = origText;
+        showToast('結算發生錯誤：' + err.message);
       });
+    }
+
+    // =========================================================
+    // 🧾 農友貨款對帳單（預覽、手動 LINE 推播、720px PNG 圖檔生成與複製文字）
+    // =========================================================
+    function buildFarmerStatementData(farmerName, scopeFilter) {
+      const start = document.getElementById('dirStartDate')?.value || '';
+      const end = document.getElementById('dirEndDate')?.value || '';
+      const allInRange = (directorData.deliveries || []).filter(r =>
+        r.farmerName === farmerName &&
+        (!start || r.deliveryDate >= start) &&
+        (!end || r.deliveryDate <= end)
+      );
+
+      const isPaidRec = r => String(r.payStatus || '').includes('已結算') || String(r.payStatus || '').includes('已撥款');
+      const items = allInRange
+        .filter(r => {
+          if (scopeFilter === 'PAID') return isPaidRec(r);
+          if (scopeFilter === 'UNPAID') return !isPaidRec(r);
+          return true;
+        })
+        .slice()
+        .sort((a, b) => String(a.deliveryDate || '').localeCompare(String(b.deliveryDate || '')));
+
+      const region = (allInRange[0] && allInRange[0].region) ? allInRange[0].region : '未分類';
+      let totalCatties = 0, totalAmount = 0, paidAmount = 0, unpaidAmount = 0, totalTomatoPieces = 0;
+      items.forEach(r => {
+        const c = parseFloat(r.catties) || 0;
+        const amt = Math.round(parseFloat(r.totalPrice) || 0);
+        totalCatties += c;
+        totalAmount += amt;
+        if (isPaidRec(r)) paidAmount += amt; else unpaidAmount += amt;
+        if (isTomatoCategory(r.category) && c > 0) totalTomatoPieces += calcSingleTomatoPieces(c);
+      });
+
+      return {
+        farmerName: farmerName,
+        region: region,
+        dateRange: getSettlementDateRangeLabel(),
+        remittanceNote: (document.getElementById('stmtRemitNoteInput')?.value || '').trim(),
+        items: items,
+        rowIndices: items.map(r => r.rowIndex),
+        totalCatties: Math.round(totalCatties * 10) / 10,
+        totalAmount: Math.round(totalAmount),
+        paidAmount: Math.round(paidAmount),
+        unpaidAmount: Math.round(unpaidAmount),
+        totalTomatoPieces: totalTomatoPieces,
+        hasPaidInRange: allInRange.some(isPaidRec)
+      };
+    }
+
+    function openStatementModal(farmerName) {
+      activeStatementFarmerName = farmerName;
+      document.getElementById('stmtModalTitle').innerText = `🧾 ${farmerName}｜貨款對帳單`;
+      document.getElementById('stmtRemitNoteInput').value = '';
+
+      // 若該區間已有已結算紀錄，預設開啟「已結算明細（匯款對帳用）」；否則顯示全部明細
+      const checkData = buildFarmerStatementData(farmerName, 'ALL');
+      document.getElementById('stmtScopeFilter').value = checkData.hasPaidInRange ? 'PAID' : 'ALL';
+
+      renderStatementModalBody();
+      document.getElementById('statementModal').style.display = 'flex';
+    }
+
+    function closeStatementModal() {
+      document.getElementById('statementModal').style.display = 'none';
+    }
+
+    function renderStatementModalBody() {
+      if (!activeStatementFarmerName) return;
+      const scope = document.getElementById('stmtScopeFilter')?.value || 'PAID';
+      const stmt = buildFarmerStatementData(activeStatementFarmerName, scope);
+      const container = document.getElementById('stmtPreviewContainer');
+
+      if (stmt.items.length === 0) {
+        container.innerHTML = '<div style="text-align:center; color:#64748b; padding:22px 10px; background:#f8fafc; border-radius:10px; border:1px dashed #cbd5e1; font-size:13.5px;">此篩選條件下尚無明細（可切換上方選單改看「全部」或「未結算」）</div>';
+        lastStatementText = '';
+        return;
+      }
+
+      const rowsHtml = stmt.items.map(r => {
+        const isPaid = String(r.payStatus || '').includes('已結算') || String(r.payStatus || '').includes('已撥款');
+        const specTxt = r.spec ? `(${r.spec})` : '';
+        const qtyDisp = formatSingleRecordCatties(r.catties, r.category);
+        return `
+          <tr>
+            <td style="white-space:nowrap;">${escapeHtml((r.deliveryDate || '').slice(5))}</td>
+            <td><b>${escapeHtml(r.category)}－${escapeHtml(r.variety)}</b>${escapeHtml(specTxt)}<br><span style="font-size:11px; color:#64748b;">${escapeHtml(qtyDisp)} × $${r.unitPrice}</span></td>
+            <td style="text-align:right; white-space:nowrap;"><b>$${Math.round(r.totalPrice).toLocaleString()}</b><br><span style="font-size:10.5px; color:${isPaid ? '#1565c0' : '#e65100'};">${isPaid ? '已結算' : '未結算'}</span></td>
+          </tr>
+        `;
+      }).join('');
+
+      const scopeLabel = scope === 'PAID' ? '已結算／匯款明細' : (scope === 'UNPAID' ? '待結算明細' : '區間全部明細');
+      container.innerHTML = `
+        <div class="stmt-preview-card">
+          <div class="stmt-preview-header">
+            <b style="font-size:14.5px;">🧾 然婕軒合作社｜農友貨款對帳單</b>
+            <span style="font-size:11.5px; color:#dcfce7;">${escapeHtml(scopeLabel)}</span>
+          </div>
+          <div class="stmt-meta-box">
+            <div>👨‍🌾 農友：<b>${escapeHtml(stmt.farmerName)}（${escapeHtml(stmt.region)}）</b></div>
+            <div>📅 對帳區間：<b>${escapeHtml(stmt.dateRange)}</b></div>
+            ${stmt.remittanceNote ? `<div>🏦 匯款備註：<b>${escapeHtml(stmt.remittanceNote)}</b></div>` : ''}
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="stmt-table">
+              <thead><tr><th>日期</th><th>品項明細</th><th style="text-align:right;">小計</th></tr></thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          </div>
+          <div class="stmt-summary-bar">
+            <div>⚖️ 交貨總量：<b>${stmt.totalCatties} 斤</b>（共 ${stmt.items.length} 筆${stmt.totalTomatoPieces > 0 ? `・🍅 小番茄共 ${stmt.totalTomatoPieces} 件` : ''}）</div>
+            <div style="font-size:15.5px; margin-top:2px;">💰 對帳總金額：<b style="color:#bf360c;">$${stmt.totalAmount.toLocaleString()} 元</b></div>
+            ${scope === 'ALL' ? `<div style="font-size:12px; color:#334155;">✅ 已結算 $${stmt.paidAmount.toLocaleString()} 元 ｜ ⏳ 未結算 $${stmt.unpaidAmount.toLocaleString()} 元</div>` : ''}
+          </div>
+        </div>
+      `;
+
+      const lines = [
+        `【然婕軒合作社｜農友貨款對帳單】`,
+        `👨‍🌾 農友：${stmt.farmerName}（${stmt.region}）`,
+        `📅 對帳區間：${stmt.dateRange}`,
+        ...(stmt.remittanceNote ? [`🏦 匯款備註：${stmt.remittanceNote}`] : []),
+        '━━━━━━━━━━',
+        ...stmt.items.map(r => {
+          const specTxt = r.spec ? `(${r.spec})` : '';
+          const qtyDisp = formatSingleRecordCatties(r.catties, r.category);
+          const isPaid = String(r.payStatus || '').includes('已結算') || String(r.payStatus || '').includes('已撥款');
+          return `• ${(r.deliveryDate || '').slice(5)} ${r.category}－${r.variety}${specTxt}｜${qtyDisp} × $${r.unitPrice} ＝ $${Math.round(r.totalPrice).toLocaleString()} 元【${isPaid ? '已結算' : '未結算'}】`;
+        }),
+        '━━━━━━━━━━',
+        `⚖️ 總交貨量：${stmt.totalCatties} 斤（共 ${stmt.items.length} 筆${stmt.totalTomatoPieces > 0 ? `・小番茄共 ${stmt.totalTomatoPieces} 件` : ''}）`,
+        `💰 對帳總金額：$${stmt.totalAmount.toLocaleString()} 元`
+      ];
+      lastStatementText = lines.join('\n');
+    }
+
+    function pushFarmerStatementToLine(btn) {
+      const scope = document.getElementById('stmtScopeFilter')?.value || 'PAID';
+      const stmt = buildFarmerStatementData(activeStatementFarmerName, scope);
+      if (stmt.rowIndices.length === 0) {
+        showToast('⚠️ 目前沒有可發送的對帳明細');
+        return;
+      }
+      const idToken = getValidIdToken();
+      if (!idToken) return;
+
+      const origText = btn.innerText;
+      btn.disabled = true;
+      btn.innerText = '⏳ 正在透過 LINE 推播...';
+
+      fetch(GAS_API_URL, {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'sendFarmerStatement',
+          idToken: idToken,
+          farmerName: stmt.farmerName,
+          rowIndices: stmt.rowIndices,
+          dateRange: stmt.dateRange,
+          remittanceNote: stmt.remittanceNote
+        })
+      })
+      .then(res => res.json())
+      .then(data => {
+        btn.disabled = false;
+        btn.innerText = origText;
+        if (handleAuthError(data)) return;
+        if (data.status === 'success') {
+          showToast(`📨 已透過 LINE 推播對帳單給「${stmt.farmerName}」（共 ${data.count} 筆）！`);
+        } else {
+          showToast('⚠️ ' + (data.message || 'LINE 推播失敗，可改用圖檔或複製文字傳送'));
+        }
+      })
+      .catch(err => {
+        btn.disabled = false;
+        btn.innerText = origText;
+        showToast('推播發生錯誤：' + err.message);
+      });
+    }
+
+    function copyFarmerStatementText() {
+      copyTextToClipboardSafe(lastStatementText, `📋 已複製【${activeStatementFarmerName}】對帳單文字，可直接貼到 LINE！`);
+    }
+
+    function buildStatementReceiptDataUrl(stmt) {
+      const nowText = new Date().toLocaleString('zh-TW', { hour12: false });
+      const rowHeight = 56;
+      const hasRemit = !!stmt.remittanceNote;
+      const headerHeight = hasRemit ? 268 : 232;
+      const summaryBoxHeight = 96;
+      const footerHeight = 46;
+      const totalHeight = headerHeight + stmt.items.length * rowHeight + summaryBoxHeight + footerHeight;
+
+      const outCanvas = document.createElement('canvas');
+      outCanvas.width = 720;
+      outCanvas.height = totalHeight;
+      const c = outCanvas.getContext('2d');
+
+      c.fillStyle = '#ffffff';
+      c.fillRect(0, 0, outCanvas.width, outCanvas.height);
+      c.strokeStyle = '#1b5e20';
+      c.lineWidth = 4;
+      c.strokeRect(12, 12, outCanvas.width - 24, outCanvas.height - 24);
+
+      c.fillStyle = '#1b5e20';
+      c.fillRect(14, 14, outCanvas.width - 28, 76);
+      c.fillStyle = '#ffffff';
+      c.font = 'bold 28px sans-serif';
+      c.fillText('然婕軒合作社｜農友貨款對帳單', 32, 62);
+
+      c.fillStyle = '#1e293b';
+      c.font = 'bold 22px sans-serif';
+      c.fillText(`農友：${stmt.farmerName}（${stmt.region}）`, 32, 126);
+      c.fillText(`對帳區間：${stmt.dateRange}`, 350, 126);
+
+      c.fillStyle = '#546e7a';
+      c.font = '17px sans-serif';
+      c.fillText(`製單時間：${nowText}`, 32, 158);
+
+      let y = 182;
+      if (hasRemit) {
+        c.fillStyle = '#fef3c7';
+        c.fillRect(30, y - 6, outCanvas.width - 60, 34);
+        c.fillStyle = '#92400e';
+        c.font = 'bold 17px sans-serif';
+        c.fillText(`🏦 匯款備註：${stmt.remittanceNote}`, 42, y + 17);
+        y += 38;
+      }
+
+      c.fillStyle = '#e8f5e9';
+      c.fillRect(30, y, outCanvas.width - 60, 42);
+      c.strokeStyle = '#81c784';
+      c.lineWidth = 1.5;
+      c.strokeRect(30, y, outCanvas.width - 60, 42);
+
+      c.fillStyle = '#1b5e20';
+      c.font = 'bold 18px sans-serif';
+      c.fillText('日期', 42, y + 28);
+      c.fillText('品項 / 品種', 130, y + 28);
+      c.fillText('斤數', 360, y + 28);
+      c.fillText('單價', 480, y + 28);
+      c.fillText('小計', 575, y + 28);
+
+      y += 42;
+      stmt.items.forEach((it, idx) => {
+        const catties = Math.round((parseFloat(it.catties) || 0) * 10) / 10;
+        const price = parseFloat(it.unitPrice) || 0;
+        const sub = Math.round(parseFloat(it.totalPrice) || (catties * price));
+        const specTxt = it.spec ? `(${it.spec})` : '';
+
+        c.fillStyle = idx % 2 === 0 ? '#ffffff' : '#f8fafc';
+        c.fillRect(30, y, outCanvas.width - 60, rowHeight);
+        c.strokeStyle = '#e2e8f0';
+        c.lineWidth = 1;
+        c.strokeRect(30, y, outCanvas.width - 60, rowHeight);
+
+        c.fillStyle = '#475569';
+        c.font = '17px sans-serif';
+        c.fillText((it.deliveryDate || '').slice(5), 42, y + 34);
+
+        c.fillStyle = '#0f172a';
+        c.font = 'bold 18px sans-serif';
+        c.fillText(`${it.category}－${it.variety}${specTxt}`, 130, y + 34);
+
+        c.fillStyle = '#0d47a1';
+        c.font = 'bold 18px sans-serif';
+        if (isTomatoCategory(it.category) && catties > 0) {
+          c.fillText(`${catties} 斤`, 360, y + 24);
+          c.fillStyle = '#9a3412';
+          c.font = 'bold 12px sans-serif';
+          c.fillText(`(計 ${calcSingleTomatoPieces(catties)} 件)`, 360, y + 44);
+        } else {
+          c.fillText(`${catties} 斤`, 360, y + 34);
+        }
+
+        c.fillStyle = '#334155';
+        c.font = '17px sans-serif';
+        c.fillText(`$${price}`, 480, y + 34);
+
+        c.fillStyle = '#bf360c';
+        c.font = 'bold 18px sans-serif';
+        c.fillText(`$${sub.toLocaleString()}`, 575, y + 34);
+
+        y += rowHeight;
+      });
+
+      y += 14;
+      c.fillStyle = '#ecfdf5';
+      c.fillRect(30, y, outCanvas.width - 60, 76);
+      c.strokeStyle = '#6ee7b7';
+      c.lineWidth = 1.5;
+      c.strokeRect(30, y, outCanvas.width - 60, 76);
+
+      c.fillStyle = '#065f46';
+      c.font = 'bold 19px sans-serif';
+      const tomTxt = stmt.totalTomatoPieces > 0 ? `（小番茄共 ${stmt.totalTomatoPieces} 件）` : '';
+      c.fillText(`總交貨量：${stmt.totalCatties} 斤・共 ${stmt.items.length} 筆${tomTxt}`, 46, y + 30);
+
+      c.fillStyle = '#bf360c';
+      c.font = 'bold 24px sans-serif';
+      c.fillText(`本次結算對帳總額：$${stmt.totalAmount.toLocaleString()} 元`, 46, y + 62);
+
+      y += 96;
+      c.fillStyle = '#64748b';
+      c.font = '15px sans-serif';
+      c.fillText('然婕軒合作社製發｜如有疑問請透過 LINE 官方帳號聯繫合作社管理員', 32, y + 10);
+
+      return outCanvas.toDataURL('image/png');
+    }
+
+    function openStatementImagePreview() {
+      const scope = document.getElementById('stmtScopeFilter')?.value || 'PAID';
+      const stmt = buildFarmerStatementData(activeStatementFarmerName, scope);
+      if (stmt.items.length === 0) {
+        showToast('⚠️ 目前沒有可產生圖檔的對帳明細');
+        return;
+      }
+      const dataUrl = buildStatementReceiptDataUrl(stmt);
+      document.getElementById('imgPreviewTitle').innerText = `🧾 ${stmt.farmerName}｜貨款對帳單圖檔`;
+      document.getElementById('imgPreviewLoading').style.display = 'none';
+      const imgEl = document.getElementById('imgPreviewEl');
+      imgEl.src = dataUrl;
+      imgEl.style.display = 'block';
+      document.getElementById('imgPreviewHint').style.display = 'block';
+      document.getElementById('imagePreviewModal').style.display = 'flex';
     }
 
     function onNewProdCatChange() {
