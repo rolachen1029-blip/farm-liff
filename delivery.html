@@ -636,6 +636,32 @@
     #sigCanvas { height: 210px; height: clamp(150px, 27vh, 210px); background: #fff; border-radius: 12px; }
     .flow-photo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .flow-photo-grid img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 12px; border: 1px solid #cbd5e1; display: block; cursor: pointer; }
+
+    /* 🤝 代農友交貨（管理員）與農友確認畫面 */
+    .px-page { position: fixed; inset: 0; z-index: 9000; background: #f4f6f8; display: none; justify-content: center; }
+    .px-box { width: 100%; max-width: 520px; height: 100%; display: flex; flex-direction: column; background: #f4f6f8; }
+    .px-box .flow-head { position: static; background: #4a148c; }
+    .px-box .flow-body { min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+    .px-box .flow-foot { position: static; flex-shrink: 0; }
+    .px-box .flow-steps { padding: 12px 14px; gap: 6px; font-size: 15px; flex-shrink: 0; }
+    .px-box .flow-steps .now em, .flow-next.purple { background: #4a148c; }
+    .px-box .flow-steps .done em { background: #166534; }
+    .flow-next.purple:disabled, .flow-next.purple.off { background: #64748b; }
+    .flow-add.purple { border-color: #4a148c; background: #f5f0fb; color: #4a148c; }
+    .flow-item.purple { border-color: #7e57c2; }
+    .purple-pick .pick-btn.on { background: #4a148c; border-color: #4a148c; }
+    .px-who { width: 100%; min-height: 64px; box-sizing: border-box; border-radius: 12px; border: 2px solid #cbd5e1; background: #fff; color: #1e293b; padding: 8px 14px; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left; font-size: 14px; cursor: pointer; }
+    .px-who.on { border-color: #4a148c; background: #f5f0fb; }
+    .px-banner { background: #ede7f6; color: #4a148c; border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; font-size: 16px; }
+    .px-warn { background: #fff3e0; border: 1.5px solid #fdba74; border-radius: 12px; padding: 10px 12px; margin: 10px 0; color: #7c2d12; font-size: 15px; line-height: 1.5; }
+    .px-ok { background: #e7f6ec; border-radius: 12px; padding: 12px; font-size: 15px; line-height: 1.6; color: #14532d; }
+    #pxSigCanvas { width: 100%; height: 170px; display: block; touch-action: none; background: #fff; border-radius: 12px; }
+    .tag-proxy { display: inline-block; font-size: 13px; font-weight: bold; border-radius: 6px; padding: 2px 8px; white-space: nowrap; background: #ede7f6; color: #4a148c; }
+    #proxyNotice { display: none; margin: 10px 12px 0; }
+    #proxyNotice button { width: 100%; min-height: 64px; box-sizing: border-box; border: 2px solid #166534; border-radius: 12px; background: #e7f6ec; color: #14532d; padding: 10px 14px; text-align: left; font-size: 15px; line-height: 1.5; cursor: pointer; }
+    body.flow-sub #proxyNotice { display: none !important; }
+    body.px-on { overflow: hidden; }
+    body.px-on .toast-bar { top: 70px; bottom: auto; }
   </style>
 </head>
 <body>
@@ -822,6 +848,7 @@
         </div>
         <div id="settleRangeText" class="adm-sub" style="margin:2px 0 8px;"></div>
         <div id="settleQuick" style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:10px;"></div>
+        <div id="settleProxyBox" style="display:none;"></div>
         <div id="settleItems" class="adm-card" style="overflow:hidden;"></div>
         <div id="settleWarn" style="display:none; background:#fff3e0; border:1.5px solid #fdba74; border-radius:12px; padding:10px 12px; margin-bottom:10px; color:#7c2d12; font-size:15px; line-height:1.5;"></div>
 
@@ -895,6 +922,9 @@
       <button id="btnTabRecords" class="tab-btn" style="font-size:15px; padding:14px 6px;" onclick="switchTab('records')">📊 我的看板</button>
     </div>
   </div>
+
+  <!-- 🤝 有代辦單等農友確認時的提醒 -->
+  <div id="proxyNotice"></div>
 
   <!-- 分頁 1：每週交貨預報 -->
   <div id="tabForecast" class="card flow-page">
@@ -995,6 +1025,107 @@
     </div>
   </div>
 
+  <!-- 🤝 代農友交貨（管理員）：農友 → 斤數 → 照片 → 確認 -->
+  <div id="proxyPage" class="px-page">
+    <div class="px-box">
+      <div class="flow-head">
+        <button type="button" class="admin-back-btn" aria-label="返回" onclick="proxyBack()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+        <span id="pxHeadTitle">代農友交貨</span>
+      </div>
+      <div id="pxSteps" class="flow-steps"></div>
+
+      <div id="pxBody" class="flow-body">
+        <div id="pxStep1">
+          <input type="search" id="pxSearch" aria-label="搜尋農友姓名" placeholder="搜尋農友姓名" oninput="renderProxyFarmers()" style="width:100%; box-sizing:border-box; margin:0 0 14px; height:50px; padding:0 12px; border:1.5px solid #94a3b8; border-radius:10px; background:#fff; font-size:17px;">
+          <div class="flow-h" style="margin-top:0;">要幫哪一位農友登記？</div>
+          <div id="pxFarmerList"></div>
+          <div class="flow-hint">找不到人？農友要先用自己的 LINE 開過這個頁面並完成綁定，才會出現在名單。</div>
+        </div>
+
+        <div id="pxStep2" style="display:none;">
+          <div class="px-banner pxWhoText"></div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <div id="pxDateTitle" class="flow-title"></div>
+            <button type="button" class="flow-mini" onclick="toggleAdminPanel('pxDatePick')">改日期</button>
+          </div>
+          <div id="pxDatePick" class="pick-grid purple-pick" style="display:none; margin-top:10px; grid-template-columns:1fr 1fr;"></div>
+          <div id="pxDupWarn" class="px-warn" style="display:none;"></div>
+          <div class="flow-h">他交什麼？</div>
+          <div id="pxItemList"></div>
+          <button type="button" id="btnPxAdd" class="flow-add purple" onclick="openItemPicker('proxy')">＋ 選擇品種</button>
+          <div id="pxForecastWrap"></div>
+        </div>
+
+        <div id="pxStep3" style="display:none;">
+          <div class="px-banner pxWhoText"></div>
+          <label style="margin:0; min-height:120px; border-radius:16px; background:#4a148c; color:#fff; display:flex; align-items:center; justify-content:center; font-size:21px; cursor:pointer;">
+            打開相機拍照
+            <input type="file" id="pxPhotoCamera" accept="image/*" capture="environment" onchange="handlePhotoSelect(this, 'proxy')" style="position:absolute; width:1px; height:1px; opacity:0; padding:0; margin:0;">
+          </label>
+          <label style="margin:10px 0 0; min-height:58px; border-radius:12px; border:2px solid #94a3b8; background:#fff; color:#1e293b; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:18px; cursor:pointer;">
+            從相簿選照片
+            <span class="flow-hint" style="font-weight:normal;">農友用 LINE 傳來的，先存到相簿再選</span>
+            <input type="file" id="pxPhotoInput" accept="image/*" multiple onchange="handlePhotoSelect(this, 'proxy')" style="position:absolute; width:1px; height:1px; opacity:0; padding:0; margin:0;">
+          </label>
+          <div style="display:flex; justify-content:space-between; align-items:baseline;"><div id="pxPhotoCount" class="flow-h">還沒有照片</div><span class="flow-hint">至少要 1 張</span></div>
+          <div id="pxPhotoStatus" role="status" style="display:none; margin:10px 0; border:1.5px solid; border-radius:10px; padding:10px 12px; font-size:15px; line-height:1.6;"></div>
+          <div id="pxPhotoWrap" class="flow-photo-grid"></div>
+          <div class="flow-hint" style="margin-top:10px;">浮水印會寫農友姓名，並註明由誰代辦。</div>
+        </div>
+
+        <div id="pxStep4" style="display:none;">
+          <div id="pxReview"></div>
+          <div class="flow-h">農友怎麼確認？</div>
+          <div id="pxModePick" class="pick-grid purple-pick" style="grid-template-columns:1fr 1fr;"></div>
+          <div id="pxHereWrap" style="display:none;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin:14px 0 8px;">
+              <div class="flow-h" style="margin:0;">請把手機交給農友簽名</div>
+              <button type="button" class="flow-mini" onclick="resetProxySignature()">重簽</button>
+            </div>
+            <div style="margin-bottom:8px; font-size:15px; font-weight:bold; color:#9a3412;">必須由農友本人簽，管理員不能代簽。</div>
+            <div style="border:2px dashed #4a148c; border-radius:14px; background:#fff; overflow:hidden;"><canvas id="pxSigCanvas" aria-label="農友簽名區"></canvas></div>
+          </div>
+          <div id="pxAwayWrap" style="margin-top:14px;">
+            <div id="pxAwayText" class="px-ok"></div>
+            <label style="font-size:16px; margin-top:14px;">代辦原因
+              <select id="pxReason" style="margin-top:6px; height:50px; font-size:17px;"><option>照片無法上傳</option><option>手機沒電或故障</option><option>不會操作</option><option>其他</option></select>
+            </label>
+          </div>
+        </div>
+
+        <div id="pxStep5" style="display:none; text-align:center;">
+          <div style="display:flex; flex-direction:column; align-items:center; gap:14px; padding-top:20px;">
+            <div style="width:92px; height:92px; border-radius:50%; background:#166534; color:#fff; display:flex; align-items:center; justify-content:center; flex-shrink:0;"><svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></div>
+            <div id="pxDoneTitle" style="font-size:25px; font-weight:bold; color:#1e293b;"></div>
+            <div id="pxDoneRows" class="flow-sum" style="width:100%; box-sizing:border-box; text-align:left;"></div>
+            <div id="pxDoneText" style="font-size:16px; line-height:1.6;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flow-foot">
+        <div id="pxFootSum" style="display:none; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:8px; color:#1e293b;"></div>
+        <button type="button" id="btnPxNext" class="flow-next purple" onclick="proxyNext()"></button>
+        <div id="pxDoneBtns" style="display:none;">
+          <button type="button" class="flow-next purple" onclick="proxyGoVerify()">現在驗收這張單</button>
+          <button type="button" class="flow-mini" style="width:100%; min-height:52px; margin-top:8px;" onclick="startProxy()">再幫另一位農友登記</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 🤝 農友確認代辦單 -->
+  <div id="proxyConfirmPage" class="px-page">
+    <div class="px-box">
+      <div class="flow-head" style="background:#166534;">
+        <button type="button" class="admin-back-btn" aria-label="返回" onclick="closeProxyConfirm()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+        <span>請確認您的交貨單</span>
+      </div>
+      <div id="pcBody" class="flow-body"></div>
+      <div id="pcFoot" class="flow-foot"></div>
+    </div>
+  </div>
+
   <!-- ✅ 完成畫面（停留，由農友自己關閉） -->
   <div id="flowDoneModal" class="modal-backdrop" style="padding:0; align-items:stretch; background:#f4f6f8;">
     <div style="width:100%; max-width:520px; height:100%; display:flex; flex-direction:column; background:#f4f6f8;">
@@ -1078,6 +1209,7 @@
 
       <div style="font-size:17px; font-weight:bold; color:#1e293b; margin-bottom:10px;">所有功能</div>
       <div class="admin-menu-grid">
+        <button type="button" class="func-tile" style="grid-column: span 2; border-color:#7e57c2;" onclick="openProxyPage()">🤝 代農友交貨<span>農友無法上傳時，由管理員代為登記</span></button>
         <button type="button" class="func-tile" onclick="openAdminSubPage(2)">🧾 現場驗收<span>驗收、拆單、刪重複</span></button>
         <button type="button" class="func-tile" onclick="openAdminSubPage(1)">📊 貨款結算<span>結清、對帳單、匯出</span></button>
         <button type="button" class="func-tile" onclick="openAdminSubPage(3)">📅 預報彙整<span id="homeBadgeForecast">依品種或農友查看</span></button>
@@ -1455,7 +1587,7 @@
       return `<button type="button" class="chip-btn${isOn ? ' on' : ''}" aria-pressed="${isOn}" onclick="${onclick}">${escapeHtml(label)}</button>`;
     }
 
-    const flowCart = { delivery: [], forecast: [] }; // 這次要交貨／預報的品項
+    const flowCart = { delivery: [], forecast: [], proxy: [] }; // 這次要交貨／預報的品項
     let flowSeq = 1;
     let dlvStep = 1;
     let pickerState = null;
@@ -1853,11 +1985,12 @@
       document.getElementById('dirDiffEndDate').value = todayStr;
 
       const params = new URLSearchParams(window.location.search);
-      requestedTabParam = params.get('tab') || '';
+      requestedTabParam = params.get('tab') || new URLSearchParams((params.get('liff.state') || '').replace(/^[^?]*\?/, '')).get('tab') || '';
       const initTab = (requestedTabParam === 'delivery' || requestedTabParam === 'records') ? requestedTabParam : 'forecast';
       switchTab(initTab);
 
       initSignaturePad();
+      initProxySignature();
 
       // 正式於 LINE LIFF 或外部瀏覽器開啟時自動驗證登入；若在預覽框內則載入預設結構方便檢視不閃爍
       let isPreviewFrame = false;
@@ -1936,6 +2069,8 @@
           renderDeliveryFlow();
           setupDashboardFilters();
           renderFarmerDashboard();
+          renderProxyNotice();
+          refreshProxyConfirm();
         })
         .catch(err => {
           showToast('⚠️ 載入初始資料失敗，請重新整理頁面');
@@ -2000,6 +2135,7 @@
         if (tabDirector) tabDirector.style.display = 'block';
         document.body.classList.remove('flow-on', 'flow-sub');
         openAdminHome();
+        renderProxyNotice();
       } else {
         if (btnFarmer) btnFarmer.className = 'role-switch-btn active-farmer';
         if (btnAdmin) btnAdmin.className = 'role-switch-btn';
@@ -2007,6 +2143,7 @@
         if (farmerNav) farmerNav.style.display = 'flex';
         if (tabDirector) tabDirector.style.display = 'none';
         switchTab(lastFarmerTab || 'forecast');
+        renderProxyNotice();
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -2081,6 +2218,8 @@
         ? row('warn', waiting.length, '筆', '待驗收', waitParts.join('・'), "openVerifyWith('WAIT')")
         : row('done', '✓', '', '交貨單全部已驗收', '目前沒有待驗收', "openVerifyWith('TODAY')");
       if (dupCount > 0) html += row('danger', dupCount, '筆', '疑似重複交貨', '同一天、同農友、同品種、同斤數', "openVerifyWith('DUP')");
+      const disputeCount = deliveries.filter(isProxyDispute).length;
+      if (disputeCount > 0) html += row('danger', disputeCount, '筆', '農友說斤數不對', '請聯絡農友核對，處理完才能結清', "openVerifyWith('DISPUTE')");
       html += unpaidTotal > 0
         ? row('pay', unpaidNames, '位', '貨款還沒結', `合計 $${Math.round(unpaidTotal).toLocaleString()}（${getSettlementDateRangeLabel().replace(/\d{4}-(\d{2})-(\d{2})/g, '$1/$2')}）`, 'openAdminSubPage(1)')
         : row('done', '✓', '', '區間貨款皆已結清', getSettlementDateRangeLabel(), 'openAdminSubPage(1)');
@@ -2418,6 +2557,8 @@
       renderDirectorForecastDiffFilters();
       renderDirectorForecastDiff();
       renderAdminHomeBadges();
+      if (pxState && pxState.step === 1) renderProxyFarmers();
+      jumpToProxyReceipt();
     }
 
     function loadDirectorData(showSyncToast) {
@@ -2442,6 +2583,7 @@
             channels: data.channels || [],
             openDates: data.openDates || [],
             farmers: data.farmers || [],
+            farmerList: data.farmerList || null,
             deletedLogs: data.deletedLogs || [],
             loadedFrom: data.loadedFrom || '',
             olderCount: data.olderCount || 0,
@@ -2608,7 +2750,7 @@
         farmerName: farmerName,
         dateRange: getSettlementDateRangeLabel(),
         items: items,
-        selected: new Set(items.filter(r => r.verifyStatus === '已驗收').map(r => r.rowIndex))
+        selected: new Set(items.filter(r => r.verifyStatus === '已驗收' && !isProxyDispute(r)).map(r => r.rowIndex))
       };
       document.getElementById('settleTitle').innerText = `結清：${farmerName}`;
       document.getElementById('settleRangeText').innerText = `對帳區間：${settleModalState.dateRange}`;
@@ -2623,7 +2765,7 @@
     function quickSelectSettle(mode) {
       if (!settleModalState) return;
       settleModalState.selected = new Set(settleModalState.items
-        .filter(r => mode === 'ALL' || (mode === 'OK' && r.verifyStatus === '已驗收')).map(r => r.rowIndex));
+        .filter(r => !isProxyDispute(r) && (mode === 'ALL' || (mode === 'OK' && r.verifyStatus === '已驗收'))).map(r => r.rowIndex));
       renderSettleModal();
     }
 
@@ -2643,21 +2785,24 @@
       const st = settleModalState;
       if (!st) return;
       const { picked } = getSettleSelection();
-      const okCount = st.items.filter(r => r.verifyStatus === '已驗收').length;
+      const canPick = st.items.filter(r => !isProxyDispute(r));
+      const okCount = canPick.filter(r => r.verifyStatus === '已驗收').length;
       const pickedWait = picked.filter(r => r.verifyStatus !== '已驗收').length;
       const isOnlyOk = picked.length === okCount && pickedWait === 0 && okCount > 0;
       document.getElementById('settleCountText').innerText = `已選 ${picked.length} / ${st.items.length} 筆`;
       const quick = (label, on, mode) => `<button type="button" class="chip-btn${on ? ' on' : ''}" style="border-radius:10px; padding:0;" onclick="quickSelectSettle('${mode}')">${label}</button>`;
       document.getElementById('settleQuick').innerHTML =
-        quick('已驗收的', isOnlyOk, 'OK') + quick('全選', picked.length === st.items.length && !isOnlyOk, 'ALL') + quick('全不選', picked.length === 0, 'NONE');
+        quick('已驗收的', isOnlyOk, 'OK') + quick('全選', picked.length === canPick.length && canPick.length > 0 && !isOnlyOk, 'ALL') + quick('全不選', picked.length === 0, 'NONE');
       document.getElementById('settleItems').innerHTML = st.items.map(r => {
         const on = st.selected.has(r.rowIndex);
+        const isDispute = isProxyDispute(r);
         return `
-          <label class="st-row${on ? ' on' : ''}">
-            <input type="checkbox" ${on ? 'checked' : ''} onchange="toggleSettleItem(${r.rowIndex}, this.checked)">
+          <label class="st-row${on ? ' on' : ''}" ${isDispute ? 'style="background:#fef2f2;"' : ''}>
+            <input type="checkbox" ${on ? 'checked' : ''} ${isDispute ? 'disabled' : ''} onchange="toggleSettleItem(${r.rowIndex}, this.checked)">
             <span style="flex:1; min-width:0;">
               <b>${escapeHtml((r.deliveryDate || '').slice(5).replace('-', '/'))}　${escapeHtml(r.category)}－${escapeHtml(r.variety)}</b>${r.spec ? `<span class="adm-sub">・${escapeHtml(r.spec)}</span>` : ''}
               <span class="adm-sub" style="display:block;">${formatSingleRecordCatties(r.catties, r.category)} × $${r.unitPrice}${r.channel ? `・${escapeHtml(r.channel)}` : ''}</span>
+              ${r.proxyBy ? buildProxyTagHtml(r) : ''}
             </span>
             ${r.verifyStatus === '已驗收' ? '' : '<span class="tag-wait">未驗收</span>'}
             <b style="white-space:nowrap;">$${Math.round(r.totalPrice || 0).toLocaleString()}</b>
@@ -2666,6 +2811,7 @@
       const warnEl = document.getElementById('settleWarn');
       warnEl.style.display = pickedWait > 0 ? 'block' : 'none';
       warnEl.innerHTML = `<b>選到 ${pickedWait} 筆還沒驗收的單</b><br>結清後會直接改為已驗收，請先確認斤數和單價。`;
+      renderSettleProxyBox(st, picked);
       const rest = st.items.length - picked.length;
       document.getElementById('settleRestText').innerText = rest > 0 ? `沒勾的 ${rest} 筆會保留為未結算` : '這位農友的單全部結清';
       updateSettleConfirmBtnText();
@@ -3196,11 +3342,13 @@
       const today = getTaiwanToday();
       const all = directorData.deliveries || [];
       const waitCount = all.filter(r => r.verifyStatus !== '已驗收').length;
+      const disputeCount = all.filter(isProxyDispute).length;
 
       const chipsEl = document.getElementById('verifyChips');
       if (chipsEl) {
         const keepScroll = chipsEl.scrollLeft;
         chipsEl.innerHTML = [['WAIT', `待驗收 ${waitCount}`], ['TODAY', '今天'], ['DUP', `疑似重複 ${dupSet.size}`], ['OK', '已驗收'], ['ALL', '全部']]
+          .concat((disputeCount > 0 || filter === 'DISPUTE') ? [['DISPUTE', `農友有疑問 ${disputeCount}`]] : [])
           .map(c => buildChipHtml(c[1], filter === c[0], `setVerifyFilter('${c[0]}')`)).join('');
         chipsEl.scrollLeft = keepScroll;
       }
@@ -3215,6 +3363,7 @@
         if (filter === 'WAIT') return r.verifyStatus !== '已驗收';
         if (filter === 'TODAY') return r.deliveryDate === today;
         if (filter === 'DUP') return dupSet.has(r.rowIndex);
+        if (filter === 'DISPUTE') return isProxyDispute(r);
         if (filter === 'OK') return r.verifyStatus === '已驗收';
         return true;
       });
@@ -3248,12 +3397,12 @@
           <button type="button" style="border:1px solid #fca5a5; background:#fff; color:#b91c1c;" data-row="${r.rowIndex}" data-receipt="${escapeHtml(r.receiptId)}" data-farmer="${escapeHtml(r.farmerName)}" data-cat="${escapeHtml(r.category)}" data-var="${escapeHtml(r.variety)}" data-spec="${escapeHtml(r.spec || '')}" data-date="${escapeHtml(r.deliveryDate)}" data-catties="${r.catties}" data-chan="${escapeHtml(r.channel || '')}" data-total="${r.totalPrice}" onclick="deleteDeliveryRecord(this)">🗑️ 刪除</button>`;
 
         return `
-          <div class="adm-card ${isDup ? 'is-dup' : ''}" id="verifyCard_${r.rowIndex}">
+          <div class="adm-card ${isDup || isProxyDispute(r) ? 'is-dup' : ''}" id="verifyCard_${r.rowIndex}">
             <div class="vf-head">
               <button type="button" class="vf-main" aria-expanded="${isOpen}" onclick="toggleVerifyCard(${r.rowIndex})">
                 <b style="font-size:17px;">${escapeHtml(r.farmerName)}</b> <span class="adm-sub">${escapeHtml(dayText)}・${escapeHtml(r.region || '未分類')}</span>${isDup ? ' <span class="tag-dup">疑似重複</span>' : ''}<br>
                 ${escapeHtml(r.category)}－${escapeHtml(r.variety)}${r.spec ? `・${escapeHtml(r.spec)}` : ''}　<b id="verifyQty_${r.rowIndex}" style="white-space:nowrap;"></b><br>
-                <span id="verifySum_${r.rowIndex}" class="adm-sub"></span>
+                <span id="verifySum_${r.rowIndex}" class="adm-sub"></span>${r.proxyBy ? `<br><span class="tag-proxy">${escapeHtml(r.proxyBy)}代辦</span> ${buildProxyTagHtml(r)}` : ''}
               </button>
               ${isVerified
                 ? `<span class="tag-ok" style="font-size:14px; padding:5px 9px;">${isSettled ? '🔒 已結算' : '已驗收'}</span>`
@@ -3268,9 +3417,10 @@
                 <div><label>單價（元/斤）<input type="number" id="verifyPrice_${r.rowIndex}" value="${escapeHtml(price)}" oninput="onVerifyInputChange(${r.rowIndex})" ${dis}></label></div>
               </div>
               <div id="verifyPreview_${r.rowIndex}" class="verify-calc-preview" style="margin-top:10px; font-size:14px;"></div>
+              ${buildProxyPanelHtml(r)}
               ${(proofs.length > 0 || actions) ? `<div class="vf-btns">${proofs.join('')}${actions}</div>` : ''}
               ${isVerified && !isSettled ? `<button type="button" class="btn-dir-verify" style="width:100%; min-height:46px; margin-top:10px; font-size:16px;" onclick="verifyOneRecord(${r.rowIndex}, this)">儲存修改</button>` : ''}
-              <div class="adm-sub" style="margin-top:8px;">原始 ${formatSingleRecordCatties(r.catties, r.category)} × $${r.unitPrice} ＝ $${Math.round(r.totalPrice).toLocaleString()}・回執 ${escapeHtml(r.receiptId)}・${escapeHtml(r.payStatus)}</div>
+              <div class="adm-sub" style="margin-top:8px;">原始 ${formatSingleRecordCatties(r.catties, r.category)} × $${r.unitPrice} ＝ $${Math.round(r.totalPrice).toLocaleString()}・回執 ${escapeHtml(r.receiptId)}・${escapeHtml(r.payStatus)}${r.verifiedBy ? `・驗收人 ${escapeHtml(r.verifiedBy)}` : ''}</div>
             </div>
           </div>`;
       }).join('');
@@ -3390,6 +3540,7 @@
               unitPrice: data.unitPrice,
               totalPrice: data.newTotal,
               channel: data.channel || '',
+              verifiedBy: data.verifiedBy || '',
               verifyStatus: '已驗收'
             });
             renderAllDirectorViews();
@@ -5836,6 +5987,7 @@
                 <span class="${isPaid ? 'badge-paid' : 'badge-wait'}">${escapeHtml(r.payStatus)}</span>
               </div>
               <div style="font-size:12px; color:#64748b; margin-top:4px;">回執 ${escapeHtml(r.receiptId)}</div>
+              ${r.proxyBy ? `<div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:6px;"><span class="tag-proxy">管理員 ${escapeHtml(r.proxyBy)} 代為登記</span>${buildProxyTagHtml(r)}${canAnswerProxy(r) ? `<button type="button" class="flow-mini" style="width:100%; border-color:#166534; color:#166534;" data-receipt="${escapeHtml(r.receiptId)}" onclick="openProxyConfirm(this.getAttribute('data-receipt'))">查看並確認這張單</button>` : ''}</div>` : ''}
               ${(sigLink || photoLink) ? `<div class="proof-links">${sigLink}${photoLink}</div>` : ''}
             </div>
           `;
@@ -5930,11 +6082,11 @@
       const p = findProduct(it.category, it.variety);
       const isTom = isTomatoCategory(it.category);
       const spec = !isTom ? '' : `
-        <div class="pick-grid ${kind === 'forecast' ? 'green-pick' : ''}" style="grid-template-columns:1fr 1fr; margin-top:10px;">
+        <div class="pick-grid ${kind === 'forecast' ? 'green-pick' : (kind === 'proxy' ? 'purple-pick' : '')}" style="grid-template-columns:1fr 1fr; margin-top:10px;">
           ${['有蒂', '去蒂'].map(sp => `<button type="button" class="pick-btn${it.spec === sp ? ' on' : ''}" aria-pressed="${it.spec === sp}" style="min-height:46px; font-size:17px;" onclick="setFlowSpec('${kind}', ${it.id}, '${sp}')">${sp}</button>`).join('')}
         </div>`;
       return `
-        <div class="flow-item ${kind === 'forecast' ? 'green' : ''}">
+        <div class="flow-item ${kind === 'forecast' ? 'green' : (kind === 'proxy' ? 'purple' : '')}">
           <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
             <div>
               <div class="nm">${escapeHtml(it.category)}－${escapeHtml(it.variety)}</div>
@@ -5957,6 +6109,12 @@
         </div>`;
     }
 
+    function renderFlowByKind(kind) {
+      if (kind === 'proxy') renderProxyItems();
+      else if (kind === 'delivery') renderDeliveryFlow();
+      else renderForecastFlow();
+    }
+
     function setFlowQty(kind, id, value) {
       const it = flowCart[kind].find(x => x.id === id);
       if (!it) return;
@@ -5968,12 +6126,12 @@
       const it = flowCart[kind].find(x => x.id === id);
       if (!it) return;
       it.spec = spec;
-      if (kind === 'delivery') renderDeliveryFlow(); else renderForecastFlow();
+      renderFlowByKind(kind);
     }
 
     function removeFlowItem(kind, id) {
       flowCart[kind] = flowCart[kind].filter(x => x.id !== id);
-      if (kind === 'delivery') renderDeliveryFlow(); else renderForecastFlow();
+      renderFlowByKind(kind);
     }
 
     // 只更新金額與合計，不重畫輸入框，打字時鍵盤不會跳掉
@@ -5995,7 +6153,7 @@
       if (kind === 'forecast') {
         document.getElementById('forecastFootSum').innerHTML = kg > 0 ? `共 ${kg} 斤${pcsText}` : '<span class="flow-hint" style="font-size:16px;">還沒有選品種</span>';
       } else {
-        document.getElementById('dlvFootSum').innerHTML = kg > 0
+        document.getElementById(kind === 'proxy' ? 'pxFootSum' : 'dlvFootSum').innerHTML = kg > 0
           ? `<b style="font-size:18px;">共 ${kg} 斤${pcsText}</b><span style="font-size:16px; white-space:nowrap;">預估 <b style="font-size:21px; color:#9a3412;">$${amount.toLocaleString()}</b></span>`
           : '<span class="flow-hint" style="font-size:16px;">還沒有選品種</span>';
       }
@@ -6050,9 +6208,11 @@
       };
       document.getElementById('pickQty').value = it ? it.qty : '';
       document.getElementById('itemPickerTitle').innerText = it ? '修改品種' : '選擇品種';
-      document.getElementById('itemPickerHead').style.background = kind === 'forecast' ? '#00695c' : '#b93c0b';
+      document.getElementById('itemPickerHead').style.background = kind === 'forecast' ? '#00695c' : (kind === 'proxy' ? '#4a148c' : '#b93c0b');
       document.getElementById('itemPickerBox').classList.toggle('green-pick', kind === 'forecast');
+      document.getElementById('itemPickerBox').classList.toggle('purple-pick', kind === 'proxy');
       document.getElementById('btnPickOk').classList.toggle('green', kind === 'forecast');
+      document.getElementById('btnPickOk').classList.toggle('purple', kind === 'proxy');
       document.getElementById('pickQtyLabel').innerText = kind === 'forecast' ? '大約多少斤？' : '交多少斤？';
       renderItemPicker();
       document.getElementById('itemPickerModal').style.display = 'flex';
@@ -6109,7 +6269,7 @@
       else flowCart[st.kind].push(Object.assign({ id: flowSeq++ }, values));
       const kind = st.kind;
       closeItemPicker();
-      if (kind === 'delivery') renderDeliveryFlow(); else renderForecastFlow();
+      renderFlowByKind(kind);
     }
 
     // ---------- 交貨三步驟 ----------
@@ -6228,12 +6388,17 @@
       return `${yyyy}/${mm}/${dd} ${hh}:${mi}`;
     }
 
-    function drawWatermarkOnCanvas(targetCanvas, targetCtx) {
-      const text = `然婕軒合作社｜${formatWatermarkTimestamp()}｜${currentUserName || '農友'}`;
+    function drawWatermarkOnCanvas(targetCanvas, targetCtx, nameText) {
+      const text = `然婕軒合作社｜${formatWatermarkTimestamp()}｜${nameText || currentUserName || '農友'}`;
       const w = targetCanvas.width;
       const h = targetCanvas.height;
-      const fontSize = Math.max(16, Math.round(w * 0.032));
+      let fontSize = Math.max(16, Math.round(w * 0.032));
       targetCtx.font = `bold ${fontSize}px sans-serif`;
+      if (nameText) { // 代辦的字比較長，窄照片自動縮小避免被切掉
+        const fit = (w - 40) / (targetCtx.measureText(text).width + fontSize * 1.4);
+        if (fit < 1) fontSize = Math.max(8, Math.floor(fontSize * fit));
+        targetCtx.font = `bold ${fontSize}px sans-serif`;
+      }
       const metrics = targetCtx.measureText(text);
       const padX = Math.round(fontSize * 0.7);
       const padY = Math.round(fontSize * 0.45);
@@ -6321,8 +6486,8 @@
       return `${type.toUpperCase()}・${file.size >= 1048576 ? (file.size / 1048576).toFixed(1) + ' MB' : Math.round(file.size / 1024) + ' KB'}`;
     }
 
-    function setPhotoStatus(html, isError) {
-      const box = document.getElementById('photoStatusBox');
+    function setPhotoStatus(html, isError, isProxy) {
+      const box = document.getElementById(isProxy ? 'pxPhotoStatus' : 'photoStatusBox');
       if (!box) return;
       box.style.display = html ? 'block' : 'none';
       box.style.background = isError ? '#fee2e2' : '#e0f2fe';
@@ -6331,16 +6496,19 @@
       box.innerHTML = html;
     }
 
-    async function handlePhotoSelect(input) {
+    async function handlePhotoSelect(input, kind) {
       const files = Array.from(input.files || []);
       if (files.length === 0) return;
       const failed = [];
+      const isProxy = kind === 'proxy';
+      const target = isProxy ? pxState : null; // 處理途中若換了農友，照片不會混到別人的單
+      const redraw = () => { if (isProxy) renderProxyPhotos(); else renderPhotoPreviews(); };
       photoJobs++;
       try {
         // 一張一張處理，避免多張大照片同時載入造成手機記憶體不足
         for (let i = 0; i < files.length; i++) {
-          setPhotoStatus(`⏳ 照片處理中（${i + 1} / ${files.length}），請稍候...`, false);
-          renderPhotoPreviews();
+          setPhotoStatus(`⏳ 照片處理中（${i + 1} / ${files.length}），請稍候...`, false, isProxy);
+          redraw();
           try {
             const canvas = await readPhotoToCanvas(files[i], 900);
             const c = canvas.getContext('2d');
@@ -6348,10 +6516,10 @@
             c.fillStyle = '#ffffff';
             c.fillRect(0, 0, canvas.width, canvas.height);
             c.globalCompositeOperation = 'source-over';
-            drawWatermarkOnCanvas(canvas, c);
+            drawWatermarkOnCanvas(canvas, c, isProxy ? `${target.farmer.name}（${currentUserName}代辦）` : '');
             const out = canvas.toDataURL('image/jpeg', 0.75);
             if (!out.startsWith('data:image/')) throw new Error('encode');
-            compressedPhotosBase64.push(out);
+            (isProxy ? target.photos : compressedPhotosBase64).push(out);
           } catch (err) {
             console.error('照片處理失敗:', err, files[i].type, files[i].size);
             failed.push(`第 ${i + 1} 張（${describePhotoFile(files[i])}）`);
@@ -6362,8 +6530,8 @@
         input.value = '';
       }
       setPhotoStatus(failed.length === 0 ? '' :
-        `<b>⚠️ ${escapeHtml(failed.join('、'))} 讀取失敗，沒有加入</b><br>請試試：<br>1. 直接用相機重拍一張<br>2. 或打開那張照片「截圖」，再選截圖上傳`, true);
-      renderPhotoPreviews();
+        `<b>⚠️ ${escapeHtml(failed.join('、'))} 讀取失敗，沒有加入</b><br>請試試：<br>1. 直接用相機重拍一張<br>2. 或打開那張照片「截圖」，再選截圖上傳`, true, isProxy);
+      redraw();
     }
 
     function renderPhotoPreviews() {
@@ -6378,8 +6546,8 @@
       updateDeliveryButtons();
     }
 
-    function openLocalPhotoPreview(idx) {
-      const src = compressedPhotosBase64[idx];
+    function openLocalPhotoPreview(idx, kind) {
+      const src = (kind === 'proxy' ? pxState.photos : compressedPhotosBase64)[idx];
       if (!src) return;
       document.getElementById('imgPreviewTitle').innerText = '🖼️ 甜度照片（含浮水印預覽）';
       document.getElementById('imgPreviewLoading').style.display = 'none';
@@ -6444,6 +6612,553 @@
 
     function closeImagePreviewModal() {
       document.getElementById('imagePreviewModal').style.display = 'none';
+    }
+
+
+    // =========================================================
+    // 🤝 代農友交貨：共用判斷與標籤
+    // =========================================================
+    const confirmIs = (r, text) => String((r && r.farmerConfirm) || '').startsWith(text);
+    const isProxyWaiting = r => !!r.proxyBy && confirmIs(r, '待農友確認');
+    const isProxyDispute = r => confirmIs(r, '農友有疑問');
+    const canAnswerProxy = r => isProxyWaiting(r) || (!!r.proxyBy && isProxyDispute(r));
+
+    function buildProxyTagHtml(r) {
+      if (isProxyDispute(r)) return '<span class="tag-dup">農友有疑問</span>';
+      if (isProxyWaiting(r)) return '<span class="tag-wait">待農友確認</span>';
+      return `<span class="tag-ok">${confirmIs(r, '農友已確認') ? '農友已確認' : '農友已簽名'}</span>`;
+    }
+
+    function buildProxyPanelHtml(r) {
+      if (!r.proxyBy) return '';
+      const isDispute = isProxyDispute(r);
+      const btn = canAnswerProxy(r) ? `<button type="button" class="flow-mini" style="width:100%; margin-top:8px;" data-receipt="${escapeHtml(r.receiptId)}" data-uid="${escapeHtml(r.lineUserId)}" onclick="remindProxyFarmer(this)">${isDispute ? '已經核對好，請農友再確認一次' : '再用 LINE 提醒他一次'}</button>` : '';
+      return `<div class="${isDispute ? 'px-warn' : 'px-banner'}" style="font-size:14px; margin:10px 0 0;${isDispute ? ' background:#fef2f2; border-color:#fca5a5; color:#7f1d1d;' : ''}">
+        ${isDispute ? '<b>農友按了「斤數不對」</b><br>請先聯絡他。斤數有錯就在上面修改並驗收，再按下面的按鈕；處理完才能結清。<br>' : ''}
+        代辦人 ${escapeHtml(r.proxyBy)}・${escapeHtml(r.proxyReason || '')}<br>${escapeHtml(r.farmerConfirm || '')}${btn}</div>`;
+    }
+
+    function postAdmin(payload) {
+      return fetch(GAS_API_URL, { method: 'POST', body: JSON.stringify(payload) }).then(res => res.json());
+    }
+
+    // 同一張單（回執）全部品項一起更新成「待農友確認」
+    function sendProxyReminder(receiptId, uid) {
+      const idToken = getValidIdToken();
+      if (!idToken) return Promise.reject(new Error('請重新登入'));
+      return postAdmin({ action: 'remindProxyConfirm', idToken: idToken, receiptId: receiptId, farmerUserId: uid }).then(data => {
+        if (handleAuthError(data)) throw new Error('登入已過期');
+        if (data.status !== 'success') throw new Error(data.message || '處理失敗');
+        (directorData.deliveries || []).forEach(r => {
+          if (r.receiptId === receiptId && r.lineUserId === uid && isProxyDispute(r)) r.farmerConfirm = '待農友確認';
+        });
+        return data;
+      });
+    }
+
+    function remindProxyFarmer(btn) {
+      const label = btn.innerText;
+      btn.disabled = true;
+      btn.innerText = '傳送中...';
+      sendProxyReminder(btn.getAttribute('data-receipt'), btn.getAttribute('data-uid')).then(data => {
+        renderAllDirectorViews();
+        showToast(data.pushed ? '✅ 已用 LINE 通知農友' : `⚠️ 狀態已更新，但 LINE 沒有傳成功：${data.pushMessage}`);
+      }).catch(err => {
+        btn.disabled = false;
+        btn.innerText = label;
+        showToast('⚠️ ' + err.message);
+      });
+    }
+
+    function renderSettleProxyBox(st, picked) {
+      const box = document.getElementById('settleProxyBox');
+      const wait = picked.filter(isProxyWaiting);
+      const dispute = st.items.filter(isProxyDispute);
+      box.style.display = (wait.length || dispute.length) ? 'block' : 'none';
+      box.innerHTML = (dispute.length ? `<div class="px-warn" style="background:#fef2f2; border-color:#fca5a5; color:#7f1d1d;"><b>有 ${dispute.length} 筆農友說斤數不對，暫時不能勾選</b><br>請到「現場驗收」處理完再結清。</div>` : '') +
+        (wait.length ? `<div class="px-warn"><b>有 ${wait.length} 筆代辦的單，農友還沒確認</b><br>建議先請${escapeHtml(st.farmerName)}確認。您仍然可以直接結清。
+          <button type="button" class="flow-mini" style="width:100%; margin-top:8px;" onclick="remindSettleFarmer(this)">再用 LINE 提醒他一次</button></div>` : '');
+    }
+
+    function remindSettleFarmer(btn) {
+      const jobs = new Map();
+      getSettleSelection().picked.filter(isProxyWaiting).forEach(r => jobs.set(r.receiptId + '|' + r.lineUserId, r));
+      btn.disabled = true;
+      btn.innerText = '傳送中...';
+      let failed = '';
+      [...jobs.values()].reduce((chain, r) => chain.then(() => sendProxyReminder(r.receiptId, r.lineUserId))
+        .then(data => { if (data && !data.pushed) failed = data.pushMessage || 'LINE 沒有傳成功'; }), Promise.resolve())
+        .catch(err => { failed = err.message; })
+        .then(() => {
+          btn.innerText = failed ? '再試一次' : '已提醒';
+          btn.disabled = !failed;
+          showToast(failed ? '⚠️ ' + failed : '✅ 已用 LINE 提醒農友');
+        });
+    }
+
+    // =========================================================
+    // 🤝 代農友交貨：管理員填寫流程
+    // =========================================================
+    let pxState = null;            // { step, farmer, date, photos, mode, signed, token, busy, result }
+    let pxJumpReceipt = '';
+    let pxSig = null;
+
+    function setPxOpen(id, isOpen) {
+      document.getElementById(id).style.display = isOpen ? 'flex' : 'none';
+      document.body.classList.toggle('px-on', ['proxyPage', 'proxyConfirmPage'].some(x => document.getElementById(x).style.display === 'flex'));
+    }
+
+    function openProxyPage() {
+      if (!isAdminUser) return;
+      if (!directorData.farmerList) { showToast('⚠️ 農友名單還沒載入，請先按「同步資料」'); return; }
+      if (!pxState || pxState.step === 5) startProxy();
+      else goProxyStep(pxState.step); // 中途離開再回來，接著填
+      setPxOpen('proxyPage', true);
+    }
+
+    function startProxy() {
+      pxState = { step: 1, farmer: null, date: getTaiwanToday(), photos: [], mode: 'away', signed: false, signedKey: '', token: generateSubmitToken(), busy: false, result: null };
+      flowCart.proxy = [];
+      document.getElementById('pxSearch').value = '';
+      document.getElementById('pxReason').selectedIndex = 0;
+      document.getElementById('pxDatePick').style.display = 'none';
+      setPhotoStatus('', false, true);
+      goProxyStep(1);
+    }
+
+    // 代辦常是事後補登，所以除了開放日，也能選昨天和今天
+    function getProxyDates() {
+      const today = getTaiwanToday();
+      const y = new Date(today + 'T00:00:00Z');
+      y.setUTCDate(y.getUTCDate() - 1);
+      return [...new Set([y.toISOString().slice(0, 10), today].concat(openForecastDates || []))].sort();
+    }
+
+    function proxyBack() {
+      if (!pxState || pxState.busy) return;
+      if (pxState.step === 1 || pxState.step === 5) { setPxOpen('proxyPage', false); return; }
+      goProxyStep(pxState.step - 1);
+    }
+
+    function proxyDeliveriesOfDay() {
+      return (directorData.deliveries || []).filter(r => r.lineUserId === pxState.farmer.userId && r.deliveryDate === pxState.date);
+    }
+
+    function renderProxyFarmers() {
+      const q = document.getElementById('pxSearch').value.trim();
+      const today = getTaiwanToday();
+      const note = {};
+      (directorData.forecasts || []).forEach(r => {
+        if (r.status === '待交貨' && r.forecastDate === today) (note[r.lineUserId] = note[r.lineUserId] || { f: 0, d: new Set() }).f++;
+      });
+      (directorData.deliveries || []).forEach(r => {
+        if (r.deliveryDate === today) (note[r.lineUserId] = note[r.lineUserId] || { f: 0, d: new Set() }).d.add(r.receiptId);
+      });
+      const list = (directorData.farmerList || []).filter(f => f.userId !== myLineUserId() && (!q || f.name.includes(q)));
+      const rank = f => { const n = note[f.userId]; return !n ? 2 : (n.d.size ? 1 : 0); };
+      list.sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name, 'zh-Hant'));
+      document.getElementById('pxFarmerList').innerHTML = list.length === 0 ? '<div class="flow-hint" style="padding:16px 0; text-align:center; font-size:16px;">沒有符合的農友</div>' : list.map(f => {
+        const n = note[f.userId];
+        const on = !!(pxState && pxState.farmer && pxState.farmer.userId === f.userId);
+        const text = !n ? '' : (n.d.size ? `<b style="color:#9a3412;">今天已交 ${n.d.size} 次</b>` : `<b style="color:#00594f;">今天有預報，還沒交</b>`);
+        return `<button type="button" class="px-who${on ? ' on' : ''}" aria-pressed="${on}" data-uid="${escapeHtml(f.userId)}" onclick="pickProxyFarmer(this.getAttribute('data-uid'))"><span><b style="font-size:19px;">${escapeHtml(f.name)}</b><br>${escapeHtml(f.region || '未設定地區')}</span><span style="text-align:right;">${text}</span></button>`;
+      }).join('');
+      updateProxyFoot();
+    }
+
+    function myLineUserId() {
+      try { return JSON.parse(atob(liff.getIDToken().split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).sub || ''; } catch (e) { return ''; }
+    }
+
+    function pickProxyFarmer(uid) {
+      const f = (directorData.farmerList || []).find(x => x.userId === uid);
+      if (!f || (pxState.farmer && pxState.farmer.userId === uid)) return;
+      const apply = () => {
+        // 換人就清空，避免把前一位的斤數、照片、簽名送到別人名下
+        pxState = Object.assign({}, pxState, { farmer: f, photos: [], signed: false, signedKey: '', token: generateSubmitToken() });
+        flowCart.proxy = [];
+        setPhotoStatus('', false, true);
+        renderProxyFarmers();
+      };
+      if (flowCart.proxy.length > 0 || pxState.photos.length > 0) {
+        openConfirmModal(`要改成幫「${f.name}」登記嗎？\n\n剛才填的斤數和照片會清空。`, apply);
+      } else apply();
+    }
+
+    function proxyContentKey() {
+      return JSON.stringify([pxState.farmer.userId, pxState.date, flowCart.proxy.map(it => [it.category, it.variety, it.spec, flowQty(it), (findProduct(it.category, it.variety) || {}).unitPrice])]);
+    }
+
+    function goProxyStep(step) {
+      if (step > 1 && step < 5 && !pxState.farmer) { showToast('⚠️ 請先選農友'); step = 1; }
+      if (step > 2 && step < 5) {
+        const problem = checkFlowItems('proxy');
+        if (problem) { showToast('⚠️ ' + problem); step = 2; }
+      }
+      if (step === 4 && photoJobs > 0) { showToast('⏳ 照片還在處理中，請稍候'); step = 3; }
+      if (step === 4 && pxState.photos.length === 0) { showToast('⚠️ 請至少加 1 張甜度計照片'); step = 3; }
+      pxState.step = step;
+      [1, 2, 3, 4, 5].forEach(i => { document.getElementById('pxStep' + i).style.display = i === step ? 'block' : 'none'; });
+      document.getElementById('pxHeadTitle').innerText = ['', '代農友交貨', '填品種和斤數', '甜度計照片', '農友怎麼確認？', '登記完成'][step];
+      document.getElementById('pxSteps').style.display = step === 5 ? 'none' : 'flex';
+      document.getElementById('pxSteps').innerHTML = ['農友', '斤數', '照片', '確認'].map((t, i) =>
+        `<span class="${i + 1 === step ? 'now' : (i + 1 < step ? 'done' : '')}"><em>${i + 1 < step ? '✓' : i + 1}</em>${t}</span>`).join('<i></i>');
+      if (pxState.farmer) {
+        document.querySelectorAll('.pxWhoText').forEach(el => { el.innerHTML = `正在幫 <b style="font-size:18px;">${escapeHtml(pxState.farmer.name)}${pxState.farmer.region ? `（${escapeHtml(pxState.farmer.region)}）` : ''}</b> 登記`; });
+      }
+      if (step === 1) renderProxyFarmers();
+      if (step === 2) { renderProxyDates(); renderProxyItems(); }
+      if (step === 3) renderProxyPhotos();
+      if (step === 4) renderProxyReview();
+      updateProxyFoot();
+      document.getElementById('pxBody').scrollTop = 0;
+    }
+
+    function updateProxyFoot() {
+      if (!pxState) return;
+      const st = pxState;
+      const btn = document.getElementById('btnPxNext');
+      document.getElementById('pxFootSum').style.display = st.step === 2 ? 'flex' : 'none';
+      document.getElementById('pxDoneBtns').style.display = st.step === 5 ? 'block' : 'none';
+      btn.style.display = st.step === 5 ? 'none' : 'block';
+      if (st.busy) return;
+      const off = (st.step === 1 && !st.farmer) || (st.step === 3 && st.photos.length === 0);
+      btn.classList.toggle('off', off);
+      btn.disabled = st.step === 4 && st.mode === 'here' && !st.signed;
+      btn.innerText = st.step === 1 ? (st.farmer ? `下一步：填${st.farmer.name}的斤數` : '請先選農友')
+        : st.step === 2 ? '下一步：照片'
+        : st.step === 3 ? (photoJobs > 0 ? '照片處理中...' : (off ? '請先加 1 張照片' : '下一步：確認'))
+        : (st.mode === 'away' ? '送出並通知農友' : (st.signed ? '送出交貨單' : '農友簽名後就能送出'));
+    }
+
+    function proxyNext() {
+      if (!pxState || pxState.busy) return;
+      if (pxState.step < 4) goProxyStep(pxState.step + 1);
+      else submitProxy(false);
+    }
+
+    function renderProxyDates() {
+      const today = getTaiwanToday();
+      document.getElementById('pxDateTitle').innerText = `${pxState.date === today ? '今天 ' : ''}${formatShortDate(pxState.date)}交貨`;
+      document.getElementById('pxDatePick').innerHTML = getProxyDates().map(d => `<button type="button" class="pick-btn${d === pxState.date ? ' on' : ''}" aria-pressed="${d === pxState.date}" onclick="pickProxyDate('${escapeHtml(d)}')">${d === today ? '今天 ' : ''}${escapeHtml(formatShortDate(d))}</button>`).join('');
+      const n = new Set(proxyDeliveriesOfDay().map(r => r.receiptId)).size;
+      const warn = document.getElementById('pxDupWarn');
+      warn.style.display = n > 0 ? 'block' : 'none';
+      warn.innerHTML = `<b>他這天已經有 ${n} 張交貨單</b><br>請先確認不是同一批貨，避免重複登記。`;
+    }
+
+    function pickProxyDate(d) {
+      pxState.date = d;
+      document.getElementById('pxDatePick').style.display = 'none';
+      renderProxyDates();
+      renderProxyItems();
+    }
+
+    function renderProxyItems() {
+      const pending = (directorData.forecasts || []).filter(r => r.lineUserId === pxState.farmer.userId && r.status === '待交貨');
+      const rows = new Set(pending.map(r => r.rowIndex));
+      flowCart.proxy = flowCart.proxy.filter(it => !it.forecastRowIndex || rows.has(it.forecastRowIndex));
+      document.getElementById('pxItemList').innerHTML = flowCart.proxy.map(it => buildFlowItemHtml('proxy', it)).join('');
+      document.getElementById('btnPxAdd').innerText = flowCart.proxy.length > 0 ? '＋ 還有別的品種' : '＋ 選擇品種';
+      const used = new Set(flowCart.proxy.map(it => it.forecastRowIndex).filter(Boolean));
+      const rest = pending.filter(r => !used.has(r.rowIndex))
+        .sort((a, b) => (b.forecastDate === pxState.date) - (a.forecastDate === pxState.date) || String(b.forecastDate).localeCompare(String(a.forecastDate))).slice(0, 5);
+      document.getElementById('pxForecastWrap').innerHTML = rest.length === 0 ? '' : `<div class="flow-h" style="margin-top:22px;">或從他的預報帶入</div>` + rest.map(r => `
+        <div class="flow-fc">
+          <div><b style="font-size:17px;">${escapeHtml(r.category)}－${escapeHtml(r.variety)}${r.spec ? `（${escapeHtml(r.spec)}）` : ''}</b><div class="flow-hint">${escapeHtml(formatShortDate(r.forecastDate))}・${r.catties} 斤</div></div>
+          <button type="button" class="flow-mini" onclick="addProxyForecast(${r.rowIndex})">帶入</button>
+        </div>`).join('');
+      updateFlowTotals('proxy');
+    }
+
+    function addProxyForecast(rowIndex) {
+      const fc = (directorData.forecasts || []).find(r => r.rowIndex === rowIndex);
+      if (!fc) return;
+      if (!findProduct(fc.category, fc.variety)) { showToast('⚠️ 這個品種目前沒有收購價'); return; }
+      flowCart.proxy.push({ id: flowSeq++, category: fc.category, variety: fc.variety, spec: fc.spec || '', qty: String(fc.catties), forecastRowIndex: fc.rowIndex, forecastDate: fc.forecastDate });
+      renderProxyItems();
+      showToast('已帶入預報，請改成實際斤數');
+    }
+
+    function renderProxyPhotos() {
+      const list = pxState.photos;
+      document.getElementById('pxPhotoCount').innerText = list.length === 0 ? '還沒有照片' : `已有 ${list.length} 張照片`;
+      document.getElementById('pxPhotoWrap').innerHTML = list.map((src, i) => `
+        <div><img src="${src}" alt="照片 ${i + 1}" onclick="openLocalPhotoPreview(${i}, 'proxy')">
+          <button type="button" class="flow-mini red" style="width:100%; margin-top:6px;" onclick="pxState.photos.splice(${i}, 1); renderProxyPhotos();">刪掉這張</button></div>`).join('');
+      updateProxyFoot();
+    }
+
+    function proxyItems() {
+      return flowCart.proxy.map(it => {
+        const p = findProduct(it.category, it.variety);
+        const qty = flowQty(it);
+        return { category: it.category, variety: it.variety, spec: it.spec, unitPrice: p.unitPrice, updatedAt: p.updatedAt, qty: qty, unit: '斤', catties: qty };
+      });
+    }
+
+    function renderProxyReview() {
+      const t = updateFlowTotals('proxy');
+      const f = pxState.farmer;
+      document.getElementById('pxReview').innerHTML = `
+        <div class="flow-sum">
+          <div style="padding:10px 0; border-bottom:1px solid #e2e8f0; font-size:16px; color:#475569;">${escapeHtml(formatShortDate(pxState.date))}・<b style="color:#1e293b;">${escapeHtml(f.name)}${f.region ? `（${escapeHtml(f.region)}）` : ''}</b>・照片 ${pxState.photos.length} 張</div>
+          ${proxyItems().map(it => `<div class="flow-sum-row"><b>${escapeHtml(it.category)}－${escapeHtml(it.variety)}${it.spec ? `（${escapeHtml(it.spec)}）` : ''}</b><span style="white-space:nowrap;"><b>${it.qty} 斤</b>　$${Math.round(it.qty * it.unitPrice).toLocaleString()}</span></div>`).join('')}
+          <div class="flow-sum-row" style="border-top:2px solid #1e293b;"><b>共 ${t.kg} 斤</b><b style="font-size:23px; color:#9a3412;">$${t.amount.toLocaleString()}</b></div>
+        </div>`;
+      if (pxState.signedKey !== proxyContentKey()) pxState.signed = false; // 內容改過就要重簽
+      setProxyMode(pxState.mode);
+    }
+
+    function setProxyMode(mode) {
+      if (pxState.busy) return;
+      pxState.mode = mode;
+      document.getElementById('pxModePick').innerHTML = [['here', '農友在現場', '本人簽名'], ['away', '農友不在', '用 LINE 確認']].map(o =>
+        `<button type="button" class="pick-btn${mode === o[0] ? ' on' : ''}" aria-pressed="${mode === o[0]}" style="min-height:66px;" onclick="setProxyMode('${o[0]}')">${o[1]}<br><span style="font-size:14px; font-weight:normal;">${o[2]}</span></button>`).join('');
+      document.getElementById('pxHereWrap').style.display = mode === 'here' ? 'block' : 'none';
+      document.getElementById('pxAwayWrap').style.display = mode === 'away' ? 'block' : 'none';
+      document.getElementById('pxAwayText').innerText = `送出後，系統會用 LINE 把明細傳給${pxState.farmer.name}，請他按「確認無誤」。確認前會標示「待農友確認」。`;
+      if (mode === 'here' && !pxState.signed) resetProxySignature();
+      updateProxyFoot();
+    }
+
+    function initProxySignature() {
+      const cv = document.getElementById('pxSigCanvas');
+      const c = cv.getContext('2d');
+      pxSig = { cv: cv, c: c, on: false };
+      const pos = e => {
+        const r = cv.getBoundingClientRect();
+        const t = e.touches ? e.touches[0] : e;
+        return [t.clientX - r.left, t.clientY - r.top];
+      };
+      const start = e => { if (pxState.busy) return; pxSig.on = true; c.beginPath(); c.moveTo(...pos(e)); e.preventDefault(); };
+      const move = e => {
+        if (!pxSig.on) return;
+        c.lineTo(...pos(e));
+        c.stroke();
+        e.preventDefault();
+        if (!pxState.signed) { pxState.signed = true; pxState.signedKey = proxyContentKey(); updateProxyFoot(); }
+      };
+      const end = () => { pxSig.on = false; };
+      cv.addEventListener('mousedown', start);
+      cv.addEventListener('mousemove', move);
+      window.addEventListener('mouseup', end);
+      cv.addEventListener('touchstart', start, { passive: false });
+      cv.addEventListener('touchmove', move, { passive: false });
+      cv.addEventListener('touchend', end);
+    }
+
+    function resetProxySignature() {
+      if (!pxSig || pxState.busy) return;
+      const ratio = Math.max(window.devicePixelRatio || 1, 1);
+      const r = pxSig.cv.getBoundingClientRect();
+      if (r.width > 0) {
+        pxSig.cv.width = r.width * ratio;
+        pxSig.cv.height = r.height * ratio;
+        pxSig.c.scale(ratio, ratio);
+        Object.assign(pxSig.c, { lineWidth: 4, lineCap: 'round', lineJoin: 'round', strokeStyle: '#111111' });
+      }
+      pxState.signed = false;
+      updateProxyFoot();
+    }
+
+    function submitProxy(confirmDuplicate) {
+      const st = pxState;
+      if (st.busy) return;
+      const problem = checkFlowItems('proxy');
+      if (problem) { showToast('⚠️ ' + problem); goProxyStep(2); return; }
+      if (st.photos.length === 0) { goProxyStep(3); return; }
+      const isHere = st.mode === 'here';
+      if (isHere && (!st.signed || st.signedKey !== proxyContentKey())) { renderProxyReview(); showToast('⚠️ 請農友本人簽名後再送出'); return; }
+      const items = proxyItems();
+      if (!confirmDuplicate) {
+        const dup = items.find(it => proxyDeliveriesOfDay().some(d => d.category === it.category && d.variety === it.variety && (d.spec || '') === (it.spec || '') && Math.abs((parseFloat(d.catties) || 0) - it.catties) < 0.01));
+        if (dup) {
+          openConfirmModal(`⚠️ 可能重複登記\n${st.farmer.name} 在 ${formatShortDate(st.date)} 已有「${dup.variety} ${dup.catties} 斤」的交貨單。\n\n確定這是另一批貨，仍要送出嗎？`, () => submitProxy(true));
+          return;
+        }
+      }
+      const idToken = getValidIdToken();
+      if (!idToken) return;
+      const btn = document.getElementById('btnPxNext');
+      st.busy = true;
+      btn.disabled = true;
+      btn.innerText = '⏳ 送出中...';
+      const reset = () => { st.busy = false; updateProxyFoot(); };
+
+      postSubmitOnce({
+        action: 'addProxyDelivery',
+        idToken: idToken,
+        submitToken: st.token,
+        confirmDuplicate: confirmDuplicate === true,
+        farmerUserId: st.farmer.userId,
+        confirmMode: st.mode,
+        reason: document.getElementById('pxReason').value,
+        deliveryDate: st.date,
+        items: items,
+        forecastRowIndices: flowCart.proxy.map(it => it.forecastRowIndex).filter(Boolean),
+        signatureBase64: isHere ? buildCompositeReceiptDataUrl(st.date, items, pxSig.cv, st.farmer.name, `（由管理員 ${currentUserName} 代為登記）`) : '',
+        photosBase64: st.photos
+      }, () => { btn.innerText = '⏳ 確認送出結果中，請勿關閉...'; })
+      .then(data => {
+        if (handleAuthError(data)) { reset(); return; }
+        if (data.status === 'duplicate_suspect') {
+          reset();
+          openConfirmModal(`⚠️ 您在 10 分鐘內已幫${st.farmer.name}送出一張內容相同的單。\n\n確定這是另一批貨，仍要送出嗎？`, () => submitProxy(true));
+          return;
+        }
+        if (data.status === 'already_submitted') {
+          st.token = generateSubmitToken();
+          reset();
+          alert('ℹ️ ' + data.message);
+          loadDirectorData();
+          return;
+        }
+        if (data.status !== 'success' || !data.receiptId) throw new Error(data.message || '登記失敗');
+
+        st.busy = false;
+        st.result = { receiptId: '#' + String(data.receiptId).replace('#', '') };
+        const kg = Math.round(items.reduce((t, it) => t + it.qty, 0) * 10) / 10;
+        document.getElementById('pxDoneTitle').innerText = `已幫${st.farmer.name}登記`;
+        document.getElementById('pxDoneRows').innerHTML = [['回執編號', st.result.receiptId], ['總斤數', kg + ' 斤'], ['預估貨款', '$' + Number(data.grandTotal || 0).toLocaleString()], ['代辦人', currentUserName], ['農友確認', isHere ? '本人已簽名' : '等他按確認']]
+          .map(r => `<div class="flow-sum-row"><span>${escapeHtml(r[0])}</span><b>${escapeHtml(r[1])}</b></div>`).join('');
+        const text = document.getElementById('pxDoneText');
+        text.style.color = data.pushed === false ? '#9a3412' : '#334155';
+        text.innerText = data.pushed === false
+          ? `資料已經登記成功，不用再送一次。\n但 LINE 沒有傳到，請打電話告訴${st.farmer.name}。\n（${data.pushMessage || '原因不明'}）`
+          : `明細已用 LINE 傳給${st.farmer.name}。`;
+        text.style.whiteSpace = 'pre-line';
+        flowCart.proxy = [];
+        st.photos = [];
+        goProxyStep(5);
+        loadDirectorData();
+      })
+      .catch(err => {
+        reset();
+        showToast('⚠️ 送出失敗：' + err.message);
+      });
+    }
+
+    function proxyGoVerify() {
+      pxJumpReceipt = pxState.result ? pxState.result.receiptId : '';
+      setPxOpen('proxyPage', false);
+      openVerifyWith('WAIT');
+      jumpToProxyReceipt();
+    }
+
+    // 資料同步完成後，自動捲到剛登記的那張單
+    function jumpToProxyReceipt() {
+      if (!pxJumpReceipt || currentAdminSubPage !== 2) return;
+      const rec = (directorData.deliveries || []).find(r => r.receiptId === pxJumpReceipt);
+      const card = rec && document.getElementById('verifyCard_' + rec.rowIndex);
+      if (!card) return;
+      pxJumpReceipt = '';
+      card.style.outline = '3px solid #7e57c2';
+      setTimeout(() => card.scrollIntoView({ block: 'center' }), 60);
+    }
+
+    // =========================================================
+    // 🤝 農友端：確認管理員代為登記的交貨單
+    // =========================================================
+    let pcReceipt = '';
+    let pcAnswer = '';
+    let pcAutoOpened = false;
+
+    function proxyReceiptsToAnswer() {
+      return [...new Set((allMyDeliveries || []).filter(isProxyWaiting).map(r => r.receiptId))];
+    }
+
+    function renderProxyNotice() {
+      const ids = proxyReceiptsToAnswer();
+      const box = document.getElementById('proxyNotice');
+      const show = ids.length > 0 && currentRoleMode === 'farmer';
+      box.style.display = show ? 'block' : 'none';
+      box.innerHTML = show ? `<button type="button" onclick="openProxyConfirm(proxyReceiptsToAnswer()[0])"><b style="font-size:17px;">有 ${ids.length} 張交貨單等您確認</b><br>管理員幫您登記的，請點這裡核對斤數</button>` : '';
+      // 從 LINE 通知點進來，直接打開要確認的單
+      if (show && !pcAutoOpened && requestedTabParam === 'records') {
+        pcAutoOpened = true;
+        openProxyConfirm(ids[0]);
+      }
+    }
+
+    function openProxyConfirm(receiptId) {
+      if (!receiptId) return;
+      pcReceipt = receiptId;
+      pcAnswer = '';
+      setPxOpen('proxyConfirmPage', true);
+      renderProxyConfirm();
+      document.getElementById('pcBody').scrollTop = 0;
+    }
+
+    function closeProxyConfirm() {
+      pcReceipt = '';
+      setPxOpen('proxyConfirmPage', false);
+    }
+
+    function refreshProxyConfirm() {
+      if (pcReceipt && !pcAnswer) renderProxyConfirm();
+    }
+
+    function proxyConfirmRows() {
+      return (allMyDeliveries || []).filter(r => r.receiptId === pcReceipt && canAnswerProxy(r));
+    }
+
+    function renderProxyConfirm() {
+      const body = document.getElementById('pcBody');
+      const foot = document.getElementById('pcFoot');
+      if (pcAnswer) {
+        const isOk = pcAnswer === 'ok';
+        body.innerHTML = `<div style="text-align:center; padding:36px 10px;"><div style="font-size:26px; font-weight:bold; color:${isOk ? '#166534' : '#9a3412'};">${isOk ? '已確認，謝謝您！' : '已通知管理員'}</div><div style="font-size:18px; line-height:1.7; color:#334155; margin-top:14px;">${isOk ? '合作社驗收後，可以在「我的看板」查看。' : '他會跟您核對斤數，改好後再請您確認。'}</div></div>`;
+        const next = proxyReceiptsToAnswer()[0];
+        foot.innerHTML = next ? `<button type="button" class="flow-next green" onclick="openProxyConfirm(proxyReceiptsToAnswer()[0])">看下一張要確認的單</button>` : `<button type="button" class="flow-next green" onclick="closeProxyConfirm(); switchTab('records');">看我的看板</button>`;
+        return;
+      }
+      const rows = proxyConfirmRows();
+      if (rows.length === 0) { closeProxyConfirm(); showToast('這張單已經處理完了'); return; }
+      const first = rows[0];
+      const kg = Math.round(rows.reduce((t, r) => t + r.catties, 0) * 10) / 10;
+      const total = Math.round(rows.reduce((t, r) => t + r.totalPrice, 0));
+      const isDispute = rows.some(isProxyDispute);
+      body.innerHTML = `
+        <div style="font-size:18px; line-height:1.6; color:#1e293b; margin-bottom:12px;">${escapeHtml(currentUserName)}您好，<br>合作社管理員 <b>${escapeHtml(first.proxyBy)}</b> 在 ${escapeHtml(String(first.timestamp || '').slice(5))} 代您登記了這筆交貨：</div>
+        ${isDispute ? '<div class="px-warn">您已經回報斤數不對，管理員會聯絡您。談好後，請看斤數對了再按「確認無誤」。</div>' : ''}
+        <div class="flow-sum">
+          <div style="padding:10px 0; border-bottom:1px solid #e2e8f0; font-size:16px; color:#475569;">${escapeHtml(formatShortDate(first.deliveryDate))}交貨・回執 ${escapeHtml(first.receiptId)}</div>
+          ${rows.map(r => `<div class="flow-sum-row"><b>${escapeHtml(r.category)}－${escapeHtml(r.variety)}${r.spec ? `（${escapeHtml(r.spec)}）` : ''}</b><span style="white-space:nowrap;"><b>${r.catties} 斤</b>　$${Math.round(r.totalPrice).toLocaleString()}</span></div>`).join('')}
+          <div class="flow-sum-row" style="border-top:2px solid #1e293b;"><b>共 ${kg} 斤</b><b style="font-size:25px; color:#9a3412;">$${total.toLocaleString()}</b></div>
+        </div>
+        <div class="proof-links" style="margin-top:10px;">${buildPhotoLinksHtml(first.photoUrl)}</div>
+        <div class="flow-hint" style="margin-top:10px;">這是預估貨款，實際以合作社驗收為準。</div>`;
+      foot.innerHTML = `<button type="button" class="flow-next" style="background:#166534;" onclick="answerProxy('ok')">確認無誤</button>
+        <button type="button" class="flow-mini red" style="width:100%; min-height:54px; margin-top:8px; font-size:18px;" onclick="answerProxy('wrong')">斤數不對，請聯絡我</button>`;
+    }
+
+    function answerProxy(answer) {
+      const rows = proxyConfirmRows();
+      const idToken = getValidIdToken();
+      if (!idToken || rows.length === 0) return;
+      const btns = document.querySelectorAll('#pcFoot button');
+      btns.forEach(b => { b.disabled = true; });
+      postAdmin({
+        action: 'confirmProxyDelivery', idToken: idToken, receiptId: pcReceipt, answer: answer,
+        catties: rows.reduce((t, r) => t + r.catties, 0), total: rows.reduce((t, r) => t + r.totalPrice, 0)
+      }).then(data => {
+        if (handleAuthError(data)) return;
+        if (data.status === 'success') {
+          rows.forEach(r => { r.farmerConfirm = answer === 'ok' ? '農友已確認' : '農友有疑問'; });
+          pcAnswer = answer;
+          renderProxyConfirm();
+          renderProxyNotice();
+          renderFarmerDashboard();
+        } else {
+          btns.forEach(b => { b.disabled = false; });
+          showToast('⚠️ ' + (data.message || '處理失敗'));
+          if (data.reload) loadInitData();
+        }
+      }).catch(() => {
+        btns.forEach(b => { b.disabled = false; });
+        showToast('⚠️ 網路不穩，請再按一次');
+      });
     }
 
     // =========================================================
@@ -6511,7 +7226,7 @@
       updateDeliveryButtons();
     }
 
-    function buildCompositeReceiptDataUrl(deliveryDate, items, signatureCanvas) {
+    function buildCompositeReceiptDataUrl(deliveryDate, items, signatureCanvas, farmerName, proxyNote) {
       const totalCatties = items.reduce((sum, it) => sum + (parseFloat(it.catties) || 0), 0);
       const grandTotal = items.reduce((sum, it) => sum + Math.round((parseFloat(it.catties) || 0) * (parseFloat(it.unitPrice) || 0)), 0);
       const nowText = new Date().toLocaleString('zh-TW', { hour12: false });
@@ -6541,7 +7256,7 @@
 
       c.fillStyle = '#212121';
       c.font = 'bold 22px sans-serif';
-      c.fillText(`農友：${currentUserName || '未綁定農友'}`, 32, 126);
+      c.fillText(`農友：${farmerName || currentUserName || '未綁定農友'}`, 32, 126);
       c.fillText(`交貨日期：${deliveryDate}`, 380, 126);
 
       c.fillStyle = '#546e7a';
@@ -6620,7 +7335,7 @@
       y += 72;
       c.fillStyle = '#e65100';
       c.font = 'bold 19px sans-serif';
-      c.fillText('農友手寫簽名：', 32, y + 22);
+      c.fillText(`農友手寫簽名：${proxyNote || ''}`, 32, y + 22);
 
       const sigAreaY = y + 32;
       c.fillStyle = '#fffdf9';
