@@ -528,7 +528,7 @@
     <div class="modal-box" style="max-width:340px; text-align:center;">
       <h3 style="margin-top:0; color:#2e7d32;">🌾 首次使用身分綁定</h3>
       <p style="font-size:14px; color:#555; margin-bottom:6px;">請輸入您的<b>真實姓名</b>（僅需設定一次）：</p>
-      <input type="text" id="inputBindName" placeholder="例如：蔡勝豪" style="margin-bottom:12px;">
+      <input type="text" id="inputBindName" placeholder="例如：王小明" style="margin-bottom:12px;">
       <p style="font-size:14px; color:#555; margin:4px 0 8px 0;">請點選您的<b>所屬地區</b>（必選）：</p>
       <input type="hidden" id="inputBindRegion" value="">
       <div class="region-pick-row">
@@ -1296,7 +1296,7 @@
     let openForecastDates = [];
     let allMyDeliveries = [];
     let allMyForecasts = [];
-    let directorData = { deliveries: [], forecasts: [], prices: [], channels: [], openDates: [], farmers: [], deletedLogs: [] };
+    let directorData = { deliveries: [], forecasts: [], prices: [], channels: [], openDates: [], farmers: [], deletedLogs: [], loadedFrom: '', olderCount: 0, olderForecast: { count: 0, catties: 0 }, forecastDates: [] };
     let selectedAdminPriceCat = 'ALL';
     let expandedPriceRows = new Set();
     let activeSplitRowIndex = null;
@@ -1336,7 +1336,29 @@
     let canvas, ctx, isDrawing = false, hasSigned = false;
 
     function generateSubmitToken() {
-      return 'DLV_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10);
+      // 🔒 [資安] 使用瀏覽器的安全亂數
+      const bytes = crypto.getRandomValues(new Uint8Array(12));
+      return 'DLV_' + Date.now() + '_' + Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    // 台灣時間的今天（yyyy-MM-dd），不受手機時區影響，早上 8 點前也不會變成昨天
+    function getTaiwanToday() {
+      return new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10);
+    }
+
+    // 🔒 [資安] 查詢改用 POST 傳送，ID Token 不出現在網址上
+    function fetchFromGas(action, idToken, extra) {
+      return fetch(GAS_API_URL, {
+        method: 'POST',
+        body: JSON.stringify(Object.assign({}, extra || {}, { action: action, idToken: idToken }))
+      });
+    }
+
+    // 🔒 [資安] 備援 CSV 匯出時防止儲存格被 Excel 當成公式執行
+    function csvCell(v) {
+      let t = String(v);
+      if (typeof v === 'string' && t.length > 1 && /^[=+\-@\t\r]/.test(t)) t = "'" + t;
+      return `"${t.replace(/"/g, '""')}"`;
     }
 
     function escapeHtml(str) {
@@ -1613,7 +1635,7 @@
       }
       const selDel = document.getElementById('deliveryDate');
       if (selDel) {
-        const todayStr = new Date().toISOString().split('T')[0];
+        const todayStr = getTaiwanToday();
         const prevDelVal = selDel.value || ((openForecastDates || []).includes(todayStr) ? todayStr : '');
         selDel.innerHTML = buildForecastDateSelectOptionsHtml(prevDelVal);
       }
@@ -1651,9 +1673,8 @@
 
       currentDeliverySubmitToken = generateSubmitToken();
 
-      const today = new Date();
-      const todayStr = today.toISOString().split('T')[0];
-      const firstDay = new Date(today.getFullYear(), today.getMonth(), 1).toISOString().split('T')[0];
+      const todayStr = getTaiwanToday();
+      const firstDay = todayStr.slice(0, 7) + '-01'; // 本月 1 日
       document.getElementById('dirStartDate').value = firstDay;
       document.getElementById('dirEndDate').value = todayStr;
       document.getElementById('dirRegionDate').value = todayStr;
@@ -1699,7 +1720,7 @@
       const idToken = getValidIdToken();
       if (!idToken) return;
 
-      fetch(`${GAS_API_URL}?action=getDeliveryInitData&idToken=${encodeURIComponent(idToken)}`)
+      fetchFromGas('getDeliveryInitData', idToken)
         .then(res => res.json())
         .then(data => {
           if (handleAuthError(data)) return;
@@ -1881,9 +1902,10 @@
       if (todayEl) todayEl.innerText = `📦 今日實收 ${Math.round(todayCatties * 10) / 10} 斤`;
 
       const activeFore = forecasts.filter(r => !isForecastCancelled(r));
-      const foreCatties = activeFore.reduce((s, r) => s + (parseFloat(r.catties) || 0), 0);
+      const olderFore = directorData.olderForecast || { count: 0, catties: 0 };
+      const foreCatties = activeFore.reduce((s, r) => s + (parseFloat(r.catties) || 0), 0) + (olderFore.catties || 0);
       const foreEl = document.getElementById('homeBadgeForecast');
-      if (foreEl) foreEl.innerText = `📋 ${activeFore.length} 筆・${Math.round(foreCatties * 10) / 10} 斤`;
+      if (foreEl) foreEl.innerText = `📋 ${activeFore.length + (olderFore.count || 0)} 筆・${Math.round(foreCatties * 10) / 10} 斤`;
 
       const priceChanEl = document.getElementById('homeBadgePriceChan');
       if (priceChanEl) priceChanEl.innerText = `🏪 ${channels.length} 通路・${prices.length} 品項`;
@@ -1912,7 +1934,7 @@
       const diffBadge = document.getElementById('homeBadgeForecastDiff');
       if (diffBadge) {
         if (diffData.totalFore === 0 && diffData.totalAct === 0) {
-          const todayStr = new Date().toISOString().split('T')[0];
+          const todayStr = getTaiwanToday();
           const isToday = (diffData.start === todayStr && diffData.end === todayStr);
           diffBadge.className = 'admin-stat-pill neutral';
           diffBadge.innerText = isToday ? '📭 今日無預報與交貨' : '📭 此區間無預報與交貨';
@@ -2188,15 +2210,78 @@
     // =========================================================
     // 👑 管理員後台資料載入與子分頁切換
     // =========================================================
+    // ⚡ 預設只載入近 3 個月 ＋ 全部未結算／未驗收單據；查詢更早日期時才補載入
+    let directorScope = 'recent';      // 'recent'、'yyyy-MM-dd'（該日起）或 ''（全部）
+    let directorRequestSeq = 0;
+    let directorPending = null;        // 進行中的補載入 { from, callbacks }
+
+    function isDirectorRangeLoaded(from) {
+      if (!directorData.loadedFrom || !directorData.olderCount) return true;
+      return !!from && from >= directorData.loadedFrom;
+    }
+
+    // 範圍已載入回傳 true；否則開始補載入並回傳 false，完成後執行 onReady
+    function ensureDirectorRange(from, onReady) {
+      if (isDirectorRangeLoaded(from)) return true;
+      const target = from || '';
+      const covers = directorPending && (directorPending.from === '' || (target && directorPending.from <= target));
+      if (covers) {
+        if (onReady) directorPending.callbacks.push(onReady);
+        return false;
+      }
+      const callbacks = directorPending ? directorPending.callbacks : [];
+      if (onReady) callbacks.push(onReady);
+      directorPending = { from: target, callbacks: callbacks };
+      directorScope = target;
+      showToast('⏳ 正在載入較早的資料...');
+      loadDirectorData();
+      return false;
+    }
+
+    function loadOlderDirectorData(btn) {
+      if (btn) { btn.disabled = true; btn.innerText = '⏳ 載入中...'; }
+      ensureDirectorRange('', () => showToast('✅ 已載入全部歷史資料'));
+    }
+
+    function buildOlderDataNoticeHtml() {
+      if (isDirectorRangeLoaded('')) return '';
+      return `<div style="background:#eff6ff; border:1.5px solid #93c5fd; border-radius:8px; padding:9px 11px; margin-bottom:10px; font-size:12.5px; color:#1e3a8a; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <span>📦 目前顯示 ${escapeHtml(directorData.loadedFrom)} 起的資料（未結算單據已全部包含）</span>
+        <button type="button" onclick="loadOlderDirectorData(this)" style="background:#1d4ed8; color:#fff; border:none; border-radius:6px; padding:7px 10px; font-weight:bold; font-size:12.5px; cursor:pointer; white-space:nowrap;">載入更早資料</button>
+      </div>`;
+    }
+
+    function renderAllDirectorViews() {
+      renderFarmerForecastDateDropdown();
+      renderDirectorViews();
+      renderDirectorVerifyList();
+      renderDeletedLogList();
+      renderDirectorForecastDateFilter();
+      renderDirectorForecasts();
+      renderChannelManager();
+      renderDirectorPriceEditor();
+      renderDirectorOpenDateGrid();
+      renderRegionChannelFilter();
+      renderDirectorRegionSummary();
+      renderDirectorForecastDiffFilters();
+      renderDirectorForecastDiff();
+      renderAdminHomeBadges();
+    }
+
     function loadDirectorData(showSyncToast) {
       const idToken = getValidIdToken();
       if (!idToken) return;
+      const seq = ++directorRequestSeq;
 
-      fetch(`${GAS_API_URL}?action=getDirectorDashboardData&idToken=${encodeURIComponent(idToken)}`)
+      fetchFromGas('getDirectorDashboardData', idToken, { since: directorScope })
         .then(res => res.json())
         .then(data => {
+          if (seq !== directorRequestSeq) return; // 已有更新的請求，忽略較舊的回應
           if (handleAuthError(data)) return;
-          if (!data || !data.authorized) return;
+          if (!data || !data.authorized) {
+            if (data && data.status === 'error') throw new Error(data.message || '讀取失敗');
+            return;
+          }
 
           directorData = {
             deliveries: data.deliveries || [],
@@ -2205,32 +2290,31 @@
             channels: data.channels || [],
             openDates: data.openDates || [],
             farmers: data.farmers || [],
-            deletedLogs: data.deletedLogs || []
+            deletedLogs: data.deletedLogs || [],
+            loadedFrom: data.loadedFrom || '',
+            olderCount: data.olderCount || 0,
+            olderForecast: data.olderForecast || { count: 0, catties: 0 },
+            forecastDates: data.forecastDates || []
           };
           if (directorData.prices.length > 0) productPrices = directorData.prices;
           openForecastDates = directorData.openDates || [];
 
-          renderFarmerForecastDateDropdown();
-          renderDirectorViews();
-          renderDirectorVerifyList();
-          renderDeletedLogList();
-          renderDirectorForecastDateFilter();
-          renderDirectorForecasts();
-          renderChannelManager();
-          renderDirectorPriceEditor();
-          renderDirectorOpenDateGrid();
-          renderRegionChannelFilter();
-          renderDirectorRegionSummary();
-          renderDirectorForecastDiffFilters();
-          renderDirectorForecastDiff();
-          renderAdminHomeBadges();
+          const callbacks = directorPending ? directorPending.callbacks : [];
+          directorPending = null;
+          renderAllDirectorViews();
           if (showSyncToast) showToast('🔄 已同步最新資料與待辦統計數字');
+          callbacks.forEach(cb => cb());
         })
         .catch(err => {
+          if (seq !== directorRequestSeq) return;
+          directorPending = null;
           console.error('loadDirectorData error:', err);
           showToast('⚠️ 管理員資料同步失敗：' + (err && err.message ? err.message : '請稍後再試'));
+          document.querySelectorAll('.older-loading').forEach(el => { el.innerText = '⚠️ 較早的資料載入失敗，請回管理選單按「🔄 同步資料」再試'; });
         });
     }
+
+    const OLDER_LOADING_HTML = '<p class="older-loading" style="text-align:center; color:#1d4ed8; padding:16px 0; font-weight:bold;">⏳ 正在載入較早的資料，完成後自動顯示...</p>';
 
     function switchDirSubTab(num) {
       if (num === 0) openAdminHome();
@@ -2243,6 +2327,13 @@
     function renderDirectorViews() {
       const start = document.getElementById('dirStartDate')?.value || '';
       const end = document.getElementById('dirEndDate')?.value || '';
+
+      // 範圍尚未載入完整時不顯示部分金額，避免誤判
+      if (!ensureDirectorRange(start)) {
+        ['dirKpiForecast', 'dirKpiActual', 'dirKpiTotalPay', 'dirKpiUnpaid'].forEach(id => { document.getElementById(id).innerText = '⏳'; });
+        document.getElementById('dirFarmerSummaryList').innerHTML = OLDER_LOADING_HTML;
+        return;
+      }
 
       const filteredDel = (directorData.deliveries || []).filter(r => (!start || r.deliveryDate >= start) && (!end || r.deliveryDate <= end));
       const filteredFore = (directorData.forecasts || []).filter(r => !isForecastCancelled(r) && (!start || r.forecastDate >= start) && (!end || r.forecastDate <= end));
@@ -2474,6 +2565,7 @@
           action: 'settlePayments',
           idToken: idToken,
           rowIndices: rowIndices,
+          expectTotal: totalAmt,
           farmerName: farmerName,
           dateRange: dateRange,
           remittanceNote: remittanceNote,
@@ -2943,17 +3035,18 @@
 
       const container = document.getElementById('dirVerifyList');
       if (!container) return;
+      const olderNotice = (filter === 'ALL' || filter === 'OK') ? buildOlderDataNoticeHtml() : '';
       if (list.length === 0) {
-        container.innerHTML = '<p style="text-align:center; color:#777; padding:16px 0;">目前沒有符合條件的交貨單</p>';
+        container.innerHTML = olderNotice + '<p style="text-align:center; color:#777; padding:16px 0;">目前沒有符合條件的交貨單</p>';
         return;
       }
 
-      container.innerHTML = list.map(r => {
+      container.innerHTML = olderNotice + list.map(r => {
         const isDup = dupSet.has(r.rowIndex);
         const isSettled = String(r.payStatus || '').includes('已結算') || String(r.payStatus || '').includes('已撥款');
         const deleteBtn = isSettled
           ? `<button type="button" class="btn-dir-lock" disabled title="已結算不可刪除">🔒 已結算</button>`
-          : `<button type="button" class="btn-dir-del" data-row="${r.rowIndex}" data-receipt="${escapeHtml(r.receiptId)}" data-farmer="${escapeHtml(r.farmerName)}" data-cat="${escapeHtml(r.category)}" data-var="${escapeHtml(r.variety)}" data-spec="${escapeHtml(r.spec || '')}" data-date="${escapeHtml(r.deliveryDate)}" data-catties="${r.catties}" data-total="${r.totalPrice}" onclick="deleteDeliveryRecord(this)">🗑️ 刪除</button>`;
+          : `<button type="button" class="btn-dir-del" data-row="${r.rowIndex}" data-receipt="${escapeHtml(r.receiptId)}" data-farmer="${escapeHtml(r.farmerName)}" data-cat="${escapeHtml(r.category)}" data-var="${escapeHtml(r.variety)}" data-spec="${escapeHtml(r.spec || '')}" data-date="${escapeHtml(r.deliveryDate)}" data-catties="${r.catties}" data-chan="${escapeHtml(r.channel || '')}" data-total="${r.totalPrice}" onclick="deleteDeliveryRecord(this)">🗑️ 刪除</button>`;
         const splitBtn = isSettled
           ? ''
           : `<button type="button" class="btn-dir-split" onclick="openSplitModal(${r.rowIndex})">✂️ 拆單</button>`;
@@ -3047,6 +3140,8 @@
       const idToken = getValidIdToken();
       if (!idToken) return;
 
+      const rec = (directorData.deliveries || []).find(r => r.rowIndex === rowIndex) || {};
+
       if (btn) {
         btn.disabled = true;
         btn.innerText = '驗收中...';
@@ -3058,6 +3153,10 @@
           action: 'verifyDelivery',
           idToken: idToken,
           rowIndex: rowIndex,
+          receiptId: rec.receiptId,
+          farmerName: rec.farmerName,
+          variety: rec.variety,
+          expect: { catties: rec.catties, channel: rec.channel || '' },
           newCatties: newCat,
           channel: selChan,
           customUnitPrice: rawPrice
@@ -3073,8 +3172,21 @@
         if (data.status === 'success') {
           const chanText = data.channel ? `【${data.channel} $${data.unitPrice}/斤】` : `【$${data.unitPrice}/斤】`;
           showToast(`✅ 驗收完成${chanText}！貨款 $${Number(data.newTotal || 0).toLocaleString()} 元`);
-          loadDirectorData();
-          loadInitData();
+          // ⚡ 只更新這一筆，不重新下載全部資料
+          const current = (directorData.deliveries || []).find(r => r.rowIndex === rowIndex && r.receiptId === rec.receiptId);
+          if (current) {
+            Object.assign(current, {
+              catties: newCat,
+              unitPrice: data.unitPrice,
+              totalPrice: data.newTotal,
+              channel: data.channel || '',
+              verifyStatus: '已驗收'
+            });
+            renderAllDirectorViews();
+          } else {
+            loadDirectorData();
+          }
+          if (rec.farmerName === currentUserName) loadInitData(); // 管理員本人的交貨，同步個人看板
         } else {
           showToast('驗收失敗：' + (data.message || '未知錯誤'));
         }
@@ -3281,6 +3393,7 @@
           receiptId: orig.receiptId,
           farmerName: orig.farmerName,
           variety: orig.variety,
+          expect: { catties: orig.catties, channel: orig.channel || '' },
           splits: splits
         })
       })
@@ -3427,7 +3540,7 @@
         catTabs.innerHTML = cats.map(c => {
           const active = selectedAdminPriceCat === c;
           const style = active ? 'background:#4a148c; color:#fff; border-color:#4a148c;' : 'background:#fff; color:#475569; border-color:#cbd5e1;';
-          return `<button type="button" onclick="selectAdminPriceCategory('${escapeHtml(c)}')" style="${style} border:1.5px solid; border-radius:16px; padding:5px 12px; font-size:12.5px; font-weight:bold; white-space:nowrap; cursor:pointer;">${c === 'ALL' ? '📋 全部' : escapeHtml(c)}</button>`;
+          return `<button type="button" data-cat="${escapeHtml(c)}" onclick="selectAdminPriceCategory(this.getAttribute('data-cat'))" style="${style} border:1.5px solid; border-radius:16px; padding:5px 12px; font-size:12.5px; font-weight:bold; white-space:nowrap; cursor:pointer;">${c === 'ALL' ? '📋 全部' : escapeHtml(c)}</button>`;
         }).join('');
       }
 
@@ -3497,7 +3610,7 @@
                 <span style="font-size:13px; color:#64748b;">$</span>
                 <input type="number" id="pPrice_${p.rowIndex}" value="${p.unitPrice}" style="width:64px; margin-top:0; padding:6px; font-size:15px; font-weight:bold; text-align:right;">
                 <button type="button" onclick="updateExistingPrice(${p.rowIndex}, this)" style="background:#1565c0; color:#fff; border:none; border-radius:6px; padding:8px 10px; font-weight:bold; font-size:13px; cursor:pointer;">儲存</button>
-                <button type="button" onclick="deleteExistingPrice(${p.rowIndex}, '${escapeHtml(p.category)}', '${escapeHtml(p.variety)}')" style="background:#ffebee; color:#c62828; border:1px solid #ef9a9a; border-radius:6px; padding:7px 8px; font-weight:bold; font-size:13px; cursor:pointer;">刪</button>
+                <button type="button" data-cat="${escapeHtml(p.category)}" data-var="${escapeHtml(p.variety)}" onclick="deleteExistingPrice(${p.rowIndex}, this.getAttribute('data-cat'), this.getAttribute('data-var'))" style="background:#ffebee; color:#c62828; border:1px solid #ef9a9a; border-radius:6px; padding:7px 8px; font-weight:bold; font-size:13px; cursor:pointer;">刪</button>
               </div>
             </div>
             ${tomatoCtrl}
@@ -3530,6 +3643,8 @@
         action: 'saveProductPrice',
         idToken: idToken,
         rowIndex: rowIndex,
+        category: p.category,
+        variety: p.variety,
         unitPrice: unitPrice
       };
 
@@ -3584,7 +3699,9 @@
           body: JSON.stringify({
             action: 'deleteProductPrice',
             idToken: idToken,
-            rowIndex: rowIndex
+            rowIndex: rowIndex,
+            category: category,
+            variety: variety
           })
         })
         .then(res => res.json())
@@ -3664,6 +3781,16 @@
       const chanSelEl = document.getElementById('dirRegionChannel');
       if (chanSelEl) chanSelEl.style.display = (mode === 'FORECAST') ? 'none' : 'block';
       const chanFilter = (mode === 'FORECAST') ? 'ALL' : (chanSelEl?.value || 'ALL');
+
+      if (!ensureDirectorRange(targetDate)) {
+        ['dirRegAlianCatties', 'dirRegMeinongCatties', 'dirRegGrandTotal'].forEach(id => { document.getElementById(id).innerText = '⏳'; });
+        ['dirRegAlianCount', 'dirRegMeinongCount'].forEach(id => { document.getElementById(id).innerText = ''; });
+        ['dirRegionTomatoBox', 'dirRegAlianTomatoBar', 'dirRegMeinongTomatoBar', 'dirRegChannelBreakdownWrap', 'dirRegUnassignedAlert', 'dirRegOtherWrap'].forEach(id => { document.getElementById(id).style.display = 'none'; });
+        document.getElementById('dirRegAlianList').innerHTML = OLDER_LOADING_HTML;
+        document.getElementById('dirRegMeinongList').innerHTML = '';
+        lastRegionSummaryText = '';
+        return;
+      }
 
       const sourceList = (mode === 'FORECAST')
         ? (directorData.forecasts || []).filter(r => !isForecastCancelled(r) && (!targetDate || r.forecastDate === targetDate))
@@ -3879,7 +4006,7 @@
     // ⚖️ 管理員子分頁 7：預報 vs 實交差異對照（方案 A ＋ 口徑 ① 全部實際交貨單）
     // =========================================================
     function setDiffDateToday() {
-      const todayStr = new Date().toISOString().split('T')[0];
+      const todayStr = getTaiwanToday();
       document.getElementById('dirDiffStartDate').value = todayStr;
       document.getElementById('dirDiffEndDate').value = todayStr;
       renderDirectorForecastDiff();
@@ -4052,6 +4179,13 @@
     }
 
     function renderDirectorForecastDiff() {
+      if (document.getElementById('dirDiffFarmerList') && !ensureDirectorRange(document.getElementById('dirDiffStartDate')?.value || '')) {
+        ['dirDiffKpiFore', 'dirDiffKpiAct', 'dirDiffKpiRate', 'dirDiffKpiAnomaly'].forEach(id => { document.getElementById(id).innerText = '⏳'; });
+        document.getElementById('dirDiffKpiDelta').innerText = '';
+        document.getElementById('dirDiffFarmerList').innerHTML = OLDER_LOADING_HTML;
+        lastForecastDiffText = '';
+        return;
+      }
       const ds = buildForecastDiffDataset();
       const kFore = document.getElementById('dirDiffKpiFore');
       if (!kFore) return;
@@ -4176,6 +4310,7 @@
 
     function exportForecastDiffExcel(btn) {
       if (isExportingExcel) return;
+      if (!ensureDirectorRange(document.getElementById('dirDiffStartDate')?.value || '', () => exportForecastDiffExcel(btn))) return;
       const ds = buildForecastDiffDataset();
       if (ds.farmers.length === 0) {
         showToast('⚠️ 目前無差異資料可匯出');
@@ -4235,7 +4370,7 @@
         } else {
           fileName = fileName.replace(/\.xlsx$/, '.csv');
           latestExcelPayload.fileName = fileName;
-          const csv = '\uFEFF' + sheet1Rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+          const csv = '\uFEFF' + sheet1Rows.map(r => r.map(csvCell).join(',')).join('\n');
           fileBase64 = btoa(unescape(encodeURIComponent(csv)));
         }
       } catch (err) {
@@ -4407,7 +4542,8 @@
     // =========================================================
     function exportPaymentStatementExcel(mode, btn) {
       if (isExportingExcel) return;
-      const isAllUnpaid = (mode === 'ALL_UNPAID');
+      const isAllUnpaid = (mode === 'ALL_UNPAID'); // 未結算單據一律已載入，不需補載
+      if (!isAllUnpaid && !ensureDirectorRange(document.getElementById('dirStartDate')?.value || '', () => exportPaymentStatementExcel(mode, btn))) return;
       const start = isAllUnpaid ? '' : (document.getElementById('dirStartDate')?.value || '');
       const end = isAllUnpaid ? '' : (document.getElementById('dirEndDate')?.value || '');
       const statusFilter = isAllUnpaid ? 'UNPAID' : (document.getElementById('dirPayExportStatus')?.value || 'ALL');
@@ -4533,7 +4669,7 @@
         } else {
           fileName = fileName.replace(/\.xlsx$/, '.csv');
           latestExcelPayload.fileName = fileName;
-          const csv = '\uFEFF' + sheet2Rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+          const csv = '\uFEFF' + sheet2Rows.map(r => r.map(csvCell).join(',')).join('\n');
           fileBase64 = btoa(unescape(encodeURIComponent(csv)));
         }
       } catch (err) {
@@ -4617,7 +4753,7 @@
     function downloadPrivateFinanceFile(fileId, fileName) {
       const idToken = getValidIdToken();
       if (!idToken || !fileId) return;
-      fetch(`${GAS_API_URL}?action=getProtectedImage&idToken=${encodeURIComponent(idToken)}&fileId=${encodeURIComponent(fileId)}`)
+      fetchFromGas('getProtectedImage', idToken, { fileId: fileId })
         .then(res => res.json())
         .then(data => {
           if (handleAuthError(data)) return;
@@ -4695,6 +4831,8 @@
 
     function exportChannelExcel(mode, dateFilter, btn, channelFilter) {
       if (isExportingExcel) return;
+      const rangeFrom = (!dateFilter || dateFilter === 'ALL') ? '' : dateFilter;
+      if (!ensureDirectorRange(rangeFrom, () => exportChannelExcel(mode, dateFilter, btn, channelFilter))) return;
       const isForecast = (mode === 'FORECAST');
       const effChan = isForecast ? 'ALL' : (channelFilter || 'ALL');
       const source = isForecast
@@ -4831,7 +4969,7 @@
         } else {
           fileName = fileName.replace(/\.xlsx$/, '.csv');
           latestExcelPayload.fileName = fileName;
-          const csv = '\uFEFF' + sheet1Rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+          const csv = '\uFEFF' + sheet1Rows.map(r => r.map(csvCell).join(',')).join('\n');
           fileBase64 = btoa(unescape(encodeURIComponent(csv)));
         }
       } catch (err) {
@@ -4949,7 +5087,7 @@
           XLSX.writeFile(wb, latestExcelPayload.fileName);
           showToast(`✅ 已開始下載 ${latestExcelPayload.fileName}`);
         } else {
-          const csv = '\uFEFF' + latestExcelPayload.sheet1Rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+          const csv = '\uFEFF' + latestExcelPayload.sheet1Rows.map(r => r.map(csvCell).join(',')).join('\n');
           const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
           const a = document.createElement('a');
           a.href = URL.createObjectURL(blob);
@@ -5092,6 +5230,7 @@
       const spec = btn.getAttribute('data-spec') || '';
       const deliveryDate = btn.getAttribute('data-date') || '';
       const catties = btn.getAttribute('data-catties') || '0';
+      const channel = btn.getAttribute('data-chan') || '';
       const totalPrice = Number(btn.getAttribute('data-total')) || 0;
 
       const specTxt = spec ? `(${spec})` : '';
@@ -5112,7 +5251,8 @@
               rowIndex: rowIndex,
               receiptId: receiptId,
               farmerName: farmerName,
-              variety: variety
+              variety: variety,
+              expect: { catties: catties, channel: channel }
             })
           })
           .then(res => res.json())
@@ -5164,7 +5304,7 @@
       const prev = sel.value || 'ALL';
       const openList = directorData.openDates || openForecastDates || [];
       const openSet = new Set(openList);
-      const past = [...new Set((directorData.forecasts || []).map(r => r.forecastDate).filter(d => d && !openSet.has(d)))].sort().reverse();
+      const past = [...new Set((directorData.forecastDates && directorData.forecastDates.length > 0 ? directorData.forecastDates : (directorData.forecasts || []).map(r => r.forecastDate)).filter(d => d && !openSet.has(d)))].sort().reverse();
 
       let html = '<option value="ALL">📅 全部日期</option>';
       if (openList.length > 0) {
@@ -5189,6 +5329,13 @@
 
     function renderDirectorForecasts() {
       const selDate = document.getElementById('dirForecastDateFilter')?.value || 'ALL';
+      if (selDate !== 'ALL' && !ensureDirectorRange(selDate)) {
+        document.getElementById('dirForecastTomatoBox').style.display = 'none';
+        document.getElementById('dirForecastSummary').innerHTML = OLDER_LOADING_HTML;
+        document.getElementById('dirForecastDetailList').innerHTML = '';
+        return;
+      }
+      const olderNotice = (selDate === 'ALL') ? buildOlderDataNoticeHtml() : '';
       const active = (directorData.forecasts || []).filter(r => !isForecastCancelled(r) && (selDate === 'ALL' || r.forecastDate === selDate));
 
       const tStats = computeTomatoStats(active);
@@ -5211,9 +5358,9 @@
         if (isTomatoCategory(r.category)) sumMap[k].pieces += calcSingleTomatoPieces(qty);
       });
       const keys = Object.keys(sumMap);
-      document.getElementById('dirForecastSummary').innerHTML = keys.length === 0
+      document.getElementById('dirForecastSummary').innerHTML = olderNotice + (keys.length === 0
         ? '<p style="color:#777; font-size:14px;">此日期尚無有效預報</p>'
-        : keys.map(k => `<div class="compare-banner" style="margin-bottom:6px;"><b>${escapeHtml(k)}</b><span>累計：<b>${formatAggregatedCatties(sumMap[k].catties, sumMap[k].pieces, sumMap[k].category)}</b></span></div>`).join('');
+        : keys.map(k => `<div class="compare-banner" style="margin-bottom:6px;"><b>${escapeHtml(k)}</b><span>累計：<b>${formatAggregatedCatties(sumMap[k].catties, sumMap[k].pieces, sumMap[k].category)}</b></span></div>`).join(''));
 
       document.getElementById('dirForecastDetailList').innerHTML = active.length === 0
         ? '<p style="text-align:center; color:#777; padding:12px 0;">此日期無農友預報明細</p>'
@@ -5311,7 +5458,7 @@
       });
 
       const monthSelect = document.getElementById('dashFilterMonth');
-      const currentMonth = new Date().toISOString().slice(0, 7);
+      const currentMonth = getTaiwanToday().slice(0, 7);
       const sortedMonths = Array.from(monthSet).sort().reverse();
 
       monthSelect.innerHTML = '<option value="ALL">📅 全部月份</option>';
@@ -5807,7 +5954,7 @@
       document.getElementById('imgPreviewHint').style.display = 'none';
       document.getElementById('imagePreviewModal').style.display = 'flex';
 
-      fetch(`${GAS_API_URL}?action=getProtectedImage&idToken=${encodeURIComponent(idToken)}&fileUrl=${encodeURIComponent(fileUrl)}`)
+      fetchFromGas('getProtectedImage', idToken, { fileUrl: fileUrl })
         .then(res => res.json())
         .then(data => {
           if (handleAuthError(data)) {
