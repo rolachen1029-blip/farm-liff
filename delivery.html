@@ -594,6 +594,48 @@
     #dirView6 .dash-filter-bar select { flex: 1 1 42%; height: 44px; }
     #dirDiffSelects select { flex: 1 1 42%; height: 44px; }
     #dirDiffSelects #dirDiffStatusFilter { flex: 1 1 100%; }
+
+    /* 🌾 農友交貨／預報：大按鈕流程 */
+    body.flow-on .toast-bar { top: 130px; bottom: auto; }
+    body.flow-on { padding-bottom: 0; }
+    body.flow-sub .top-sticky-header { display: none; }
+    .flow-page { margin: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: #f4f6f8 !important; padding: 0 !important; display: flex; flex-direction: column; min-height: calc(100vh - 54px); min-height: calc(100dvh - 54px); }
+    body.flow-sub .flow-page { min-height: 100vh; min-height: 100dvh; }
+    .flow-page[style*="none"] { display: none !important; }
+    .flow-body { flex: 1; padding: 14px; }
+    .flow-head { position: sticky; top: 0; z-index: 40; height: 60px; box-sizing: border-box; display: flex; align-items: center; gap: 4px; padding: 6px 12px 6px 2px; background: #b93c0b; color: #fff; font-size: 19px; font-weight: bold; flex-shrink: 0; }
+    .flow-foot { position: sticky; bottom: 0; z-index: 40; background: #fff; border-top: 1px solid #dbe1e8; padding: 10px 14px 14px; }
+    .flow-next { width: 100%; min-height: 58px; border: none; border-radius: 12px; background: #b93c0b; color: #fff; font-size: 20px; font-weight: bold; cursor: pointer; }
+    .flow-next.green { background: #00695c; }
+    .flow-next:disabled, .flow-next.off { background: #64748b; }
+    .flow-steps { display: flex; align-items: center; gap: 8px; padding: 12px 16px; background: #fff; border-bottom: 1px solid #dbe1e8; font-size: 16px; color: #475569; }
+    .flow-steps i { flex: 1; height: 2px; background: #cbd5e1; }
+    .flow-steps span { display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+    .flow-steps em { width: 28px; height: 28px; border-radius: 50%; background: #e2e8f0; color: #475569; display: flex; align-items: center; justify-content: center; font-style: normal; font-weight: bold; font-size: 15px; }
+    .flow-steps .now { color: #1e293b; font-weight: bold; } .flow-steps .now em { background: #b93c0b; color: #fff; }
+    .flow-steps .done em { background: #166534; color: #fff; }
+    .flow-h { font-size: 18px; font-weight: bold; color: #1e293b; margin: 16px 0 8px; }
+    .flow-title { font-size: 22px; font-weight: bold; color: #1e293b; }
+    .flow-hint { font-size: 14px; color: #475569; line-height: 1.5; }
+    .flow-add { width: 100%; min-height: 60px; border-radius: 12px; border: 2px dashed #b93c0b; background: #fff7ed; color: #9a3412; font-size: 19px; font-weight: bold; cursor: pointer; }
+    .flow-add.green { border-color: #00695c; background: #e6f4f2; color: #00594f; }
+    .flow-item { background: #fff; border: 2px solid #b93c0b; border-radius: 14px; padding: 12px; margin-bottom: 10px; }
+    .flow-item.green { border-color: #00897b; }
+    .flow-item .nm { font-size: 19px; font-weight: bold; color: #1e293b; }
+    .flow-qty-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+    .flow-qty { width: 128px !important; height: 58px; margin: 0 !important; padding: 0 12px !important; border-radius: 10px !important; border: 2px solid #94a3b8 !important; font-size: 27px !important; font-weight: bold; text-align: right; color: #1e293b; }
+    .flow-mini { min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1.5px solid #94a3b8; background: #fff; color: #1e293b; font-size: 16px; font-weight: bold; cursor: pointer; white-space: nowrap; }
+    .flow-mini.red { border-color: #fca5a5; color: #b91c1c; }
+    .flow-fc { background: #fff; border: 1px solid #dbe1e8; border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .pick-grid { display: grid; gap: 8px; }
+    .pick-btn { min-height: 54px; padding: 6px; border-radius: 12px; border: 2px solid #cbd5e1; background: #fff; color: #1e293b; font-size: 18px; font-weight: bold; cursor: pointer; }
+    .pick-btn.on { background: #b93c0b; border-color: #b93c0b; color: #fff; }
+    .green-pick .pick-btn.on { background: #00695c; border-color: #00695c; }
+    .flow-sum { background: #fff; border: 1px solid #dbe1e8; border-radius: 12px; padding: 4px 14px; }
+    .flow-sum-row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 9px 0; font-size: 18px; color: #1e293b; }
+    #sigCanvas { height: 210px; height: clamp(150px, 27vh, 210px); background: #fff; border-radius: 12px; }
+    .flow-photo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .flow-photo-grid img { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 12px; border: 1px solid #cbd5e1; display: block; cursor: pointer; }
   </style>
 </head>
 <body>
@@ -855,70 +897,118 @@
   </div>
 
   <!-- 分頁 1：每週交貨預報 -->
-  <div id="tabForecast" class="card">
-    <div class="user-badge user-name-display">⏳ 驗證 LINE 身分中...</div>
-    <h3 style="margin: 4px 0 10px 0; color: #00695c;">📅 每週預報下週交貨量（單位：斤）</h3>
+  <div id="tabForecast" class="card flow-page">
+    <div class="flow-body">
+      <div class="user-badge user-name-display">⏳ 驗證 LINE 身分中...</div>
+      <div class="flow-title">預報下週交貨量</div>
 
-    <label>1. 🗓️ 預計交貨日期（請從合作社開放日期挑選）：</label>
-    <select id="forecastDate">
-      <option value="">⏳ 載入開放日期中...</option>
-    </select>
+      <div class="flow-h">哪一天交？</div>
+      <select id="forecastDate" style="display:none;"><option value=""></option></select>
+      <div id="forecastDatePick" class="pick-grid green-pick" style="grid-template-columns:1fr 1fr;"></div>
 
-    <div id="forecastItemList"></div>
-    <button type="button" class="btn-add" onclick="addForecastItem()">➕ 增加其他品項 / 品種</button>
+      <div class="flow-h">預計交什麼？</div>
+      <div id="forecastItemList"></div>
+      <button type="button" id="btnAddForecastItem" class="flow-add green" onclick="openItemPicker('forecast')">＋ 選擇品種</button>
 
-    <label>📌 預報備註（選填）：</label>
-    <input type="text" id="forecastNote" placeholder="例如：預計分週二、週五兩次送達">
+      <div class="flow-h">備註（可不填）</div>
+      <input type="text" id="forecastNote" placeholder="例如：分兩次送達" style="margin-top:0; height:54px;">
 
-    <button id="btnSubmitForecast" type="button" class="btn-submit-green" onclick="submitForecast(false)">📤 送出下週交貨預報</button>
-
-    <div id="pendingForecastSection" style="margin-top:24px; padding-top:16px; border-top:2px dashed #cfd8dc; display:none;">
-      <h4 style="margin:0 0 10px 0; color:#00695c;">📋 我的待交貨預報單（可修改、取消或直接轉交貨）</h4>
-      <div id="forecastTabPendingList"></div>
+      <div id="pendingForecastSection" style="margin-top:24px; padding-top:4px; border-top:2px dashed #cfd8dc; display:none;">
+        <div class="flow-h">已送出的預報（還沒交貨）</div>
+        <div id="forecastTabPendingList"></div>
+      </div>
+    </div>
+    <div class="flow-foot">
+      <div id="forecastFootSum" style="font-size:18px; font-weight:bold; color:#1e293b; margin-bottom:8px;"></div>
+      <button id="btnSubmitForecast" type="button" class="flow-next green" onclick="submitForecast(false)">送出預報</button>
     </div>
   </div>
 
-  <!-- 分頁 2：當天實際交貨 ＋ 電子簽收 -->
-  <div id="tabDelivery" class="card" style="display:none;">
-    <div class="user-badge user-name-display">⏳ 驗證 LINE 身分中...</div>
-    <h3 style="margin: 4px 0 10px 0; color: #e65100;">🚚 當天實際交貨電子簽收（單位：斤）</h3>
+  <!-- 分頁 2：實際交貨（斤數 → 照片 → 簽名） -->
+  <div id="tabDelivery" class="card flow-page" style="display:none;">
+    <div id="dlvHead" class="flow-head" style="display:none;">
+      <button type="button" class="admin-back-btn" aria-label="回上一步" onclick="goDeliveryStep(dlvStep - 1)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+      <span id="dlvHeadTitle"></span>
+    </div>
+    <div id="dlvSteps" class="flow-steps"></div>
 
-    <div id="deliveryForecastQuickWrap" class="forecast-quick-box" style="display:none;">
-      <div style="font-weight:bold; color:#00695c; font-size:14px; margin-bottom:6px;">📦 依照預報單交貨（點選自動帶入，可再調整斤數）：</div>
-      <div id="deliveryForecastQuickList"></div>
+    <div id="dlvStep1" class="flow-body">
+      <div class="user-badge user-name-display">⏳ 驗證 LINE 身分中...</div>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <div id="dlvDateTitle" class="flow-title"></div>
+        <button type="button" id="btnDlvDate" class="flow-mini" onclick="toggleAdminPanel('dlvDatePick')">改日期</button>
+      </div>
+      <select id="deliveryDate" style="display:none;"><option value=""></option></select>
+      <div id="dlvDatePick" style="display:none; margin-top:10px;"></div>
+
+      <div class="flow-h">今天交什麼？</div>
+      <div id="deliveryItemList"></div>
+      <button type="button" id="btnAddDeliveryItem" class="flow-add" onclick="openItemPicker('delivery')">＋ 選擇品種</button>
+      <div id="dlvForecastWrap" style="display:none;"></div>
     </div>
 
-    <label style="color:#e65100;">1. 📅 實際交貨日期（請從合作社開放日期挑選）：</label>
-    <select id="deliveryDate">
-      <option value="">⏳ 載入開放日期中...</option>
-    </select>
-
-    <div id="deliveryItemList"></div>
-    <button type="button" class="btn-add" style="border-color:#e65100; color:#e65100; background:#fff3e0;" onclick="addDeliveryItem()">➕ 增加其他品項 / 品種</button>
-
-    <div class="grand-total-box">
-      <div style="font-size:14px; color:#666;">本次交貨總斤數：<b id="totalCattiesDisplay">0</b> 斤</div>
-      <div id="deliveryTomatoPiecesSummary" style="display:none; font-size:13px; color:#9a3412; font-weight:bold; margin-top:4px;"></div>
-      <div style="margin-top:4px;">基準預估總貨款：<span class="amt" id="grandTotalDisplay">$0 元</span></div>
+    <div id="dlvStep2" class="flow-body" style="display:none;">
+      <label style="margin:0; min-height:132px; border-radius:16px; background:#b93c0b; color:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; font-size:21px; cursor:pointer;">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3z"></path><circle cx="12" cy="13" r="3.6"></circle></svg>
+        打開相機拍照
+        <input type="file" id="photoCamera" accept="image/*" capture="environment" onchange="handlePhotoSelect(this)" style="position:absolute; width:1px; height:1px; opacity:0; padding:0; margin:0;">
+      </label>
+      <label style="margin:10px 0 0; min-height:54px; border-radius:12px; border:2px solid #94a3b8; background:#fff; color:#1e293b; display:flex; align-items:center; justify-content:center; font-size:18px; cursor:pointer;">
+        從相簿選照片
+        <input type="file" id="photoInput" accept="image/*" multiple onchange="handlePhotoSelect(this)" style="position:absolute; width:1px; height:1px; opacity:0; padding:0; margin:0;">
+      </label>
+      <div style="display:flex; justify-content:space-between; align-items:baseline;"><div id="photoCountText" class="flow-h">還沒有照片</div><span class="flow-hint">至少要 1 張</span></div>
+      <div id="photoStatusBox" role="status" style="display:none; margin-top:10px; border:1.5px solid; border-radius:10px; padding:10px 12px; font-size:15px; line-height:1.6;"></div>
+      <div id="photoPreviewWrap" class="flow-photo-grid"></div>
+      <div class="flow-hint" style="margin-top:10px;">照片會自動加上合作社名稱、日期時間和您的姓名。</div>
     </div>
 
-    <label style="color:#c62828;">2. 🖼️ 甜度檢測照片（必填，自動壓印右下角浮水印）：</label>
-    <div style="font-size:13px; color:#c62828; background:#ffebee; border:1px solid #ef9a9a; border-radius:6px; padding:7px 10px; margin-top:4px; font-weight:bold;">
-      ⚠️ 請先拍好甜度計照片再上傳，系統會自動壓印「然婕軒合作社｜上傳日期時間｜農友姓名」浮水印
+    <div id="dlvStep3" class="flow-body" style="display:none;">
+      <div id="dlvReview"></div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin:14px 0 8px;">
+        <div class="flow-h" style="margin:0;">請在框內簽名</div>
+        <button type="button" class="flow-mini" onclick="clearSignature()">重簽</button>
+      </div>
+      <div style="border:2px dashed #b93c0b; border-radius:14px; background:#fff; overflow:hidden;"><canvas id="sigCanvas" aria-label="簽名區"></canvas></div>
     </div>
-    <input type="file" id="photoInput" accept="image/*" multiple onchange="handlePhotoSelect(this)" style="margin-top:8px; font-size:15px;">
-    <div id="photoPreviewWrap" style="margin-top:8px; display:none; flex-wrap:wrap; gap:8px;"></div>
 
-    <label style="color:#e65100;">3. ✍️ 農友電子簽收（請在框內手寫簽名）：</label>
-    <div class="sig-box">
-      <canvas id="sigCanvas"></canvas>
-      <div class="sig-toolbar">
-        <span>手寫簽名即完成電子交貨存證</span>
-        <button type="button" class="btn-clear-sig" onclick="clearSignature()">🔄 清除重簽</button>
+    <div class="flow-foot">
+      <div id="dlvFootSum" style="display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:8px; color:#1e293b;"></div>
+      <button type="button" id="btnDlvNext" class="flow-next" onclick="goDeliveryStep(dlvStep + 1)">下一步：拍照</button>
+      <button type="button" id="btnSubmitDelivery" class="flow-next" style="display:none;" onclick="submitDelivery()">送出交貨單</button>
+    </div>
+  </div>
+
+  <!-- 🌾 選擇品種（交貨與預報共用） -->
+  <div id="itemPickerModal" class="modal-backdrop" style="padding:0; align-items:stretch;">
+    <div id="itemPickerBox" class="modal-box" style="max-width:520px; max-height:none; height:100%; padding:0; border-radius:0; display:flex; flex-direction:column; overflow:hidden; background:#f4f6f8;">
+      <div id="itemPickerHead" class="flow-head"><button type="button" class="admin-back-btn" aria-label="取消並返回" onclick="closeItemPicker()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button><span id="itemPickerTitle"></span></div>
+      <div style="flex:1; min-height:0; overflow-y:auto; padding:0 14px 14px;">
+        <div class="flow-h">水果</div><div id="pickCats" class="pick-grid" style="grid-template-columns:repeat(3, 1fr);"></div>
+        <div class="flow-h">品種</div><div id="pickVars" class="pick-grid" style="grid-template-columns:1fr 1fr;"></div>
+        <div id="pickSpecWrap" style="display:none;"><div class="flow-h">有沒有蒂？</div><div id="pickSpecs" class="pick-grid" style="grid-template-columns:1fr 1fr;"></div></div>
+        <div class="flow-h" id="pickQtyLabel">交多少斤？</div>
+        <div class="flow-qty-row" style="margin-top:0;"><input type="number" inputmode="decimal" id="pickQty" class="flow-qty" aria-labelledby="pickQtyLabel" oninput="updatePickerState()" style="width:150px !important;"><b style="font-size:19px;">斤</b></div>
+        <div id="pickHint" class="flow-hint" style="margin-top:8px;"></div>
+      </div>
+      <div class="flow-foot" style="position:static;"><button type="button" id="btnPickOk" class="flow-next" onclick="confirmItemPicker()"></button></div>
+    </div>
+  </div>
+
+  <!-- ✅ 完成畫面（停留，由農友自己關閉） -->
+  <div id="flowDoneModal" class="modal-backdrop" style="padding:0; align-items:stretch; background:#f4f6f8;">
+    <div style="width:100%; max-width:520px; height:100%; display:flex; flex-direction:column; background:#f4f6f8;">
+      <div style="flex:1; min-height:0; overflow-y:auto; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:24px; text-align:center;">
+        <div style="width:92px; height:92px; border-radius:50%; background:#166534; color:#fff; display:flex; align-items:center; justify-content:center; flex-shrink:0;"><svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></div>
+        <div id="flowDoneTitle" style="font-size:28px; font-weight:bold; color:#1e293b;"></div>
+        <div id="flowDoneRows" class="flow-sum" style="width:100%; box-sizing:border-box;"></div>
+        <div id="flowDoneText" style="font-size:17px; color:#334155; line-height:1.6;"></div>
+      </div>
+      <div class="flow-foot" style="position:static;">
+        <button type="button" class="flow-next" style="background:#166534;" onclick="closeFlowDone('line')">關閉，回到 LINE</button>
+        <button type="button" onclick="closeFlowDone('records')" style="width:100%; min-height:50px; border:none; background:none; color:#334155; font-size:17px; font-weight:bold; cursor:pointer;">查看我的紀錄</button>
       </div>
     </div>
-
-    <button id="btnSubmitDelivery" type="button" class="btn-submit-orange" onclick="submitDelivery()">✅ 確認簽收並送出交貨單</button>
   </div>
 
   <!-- 分頁 3：📊 農友個人交貨與貨款看板 -->
@@ -1365,8 +1455,13 @@
       return `<button type="button" class="chip-btn${isOn ? ' on' : ''}" aria-pressed="${isOn}" onclick="${onclick}">${escapeHtml(label)}</button>`;
     }
 
-    let forecastCount = 0;
-    let deliveryCount = 0;
+    const flowCart = { delivery: [], forecast: [] }; // 這次要交貨／預報的品項
+    let flowSeq = 1;
+    let dlvStep = 1;
+    let pickerState = null;
+    let signedContentKey = '';      // 簽名當下的交貨內容；內容改過就必須重簽
+    let isSubmittingDelivery = false;
+    let showAllDeliveryForecasts = false;
     let compressedPhotosBase64 = [];
     let canvas, ctx, isDrawing = false, hasSigned = false;
 
@@ -1713,6 +1808,7 @@
         const prevDelVal = selDel.value || ((openForecastDates || []).includes(todayStr) ? todayStr : '');
         selDel.innerHTML = buildForecastDateSelectOptionsHtml(prevDelVal);
       }
+      renderFlowDates();
     }
 
     function getValidIdToken() {
@@ -1783,8 +1879,8 @@
       } else {
         productPrices = DEFAULT_PRODUCT_CATALOG;
         renderFarmerForecastDateDropdown();
-        if (document.getElementById('forecastItemList').children.length === 0) addForecastItem();
-        if (document.getElementById('deliveryItemList').children.length === 0) addDeliveryItem();
+        renderForecastFlow();
+        goDeliveryStep(1);
         document.querySelectorAll('.user-name-display').forEach(el => {
           el.innerHTML = "📋 正式版程式碼（請點上方 Code 複製上傳，實際使用請由 LINE 開啟）";
         });
@@ -1835,10 +1931,9 @@
           allMyForecasts = data.myForecasts || [];
 
           renderFarmerForecastDateDropdown();
-          if (document.getElementById('forecastItemList').children.length === 0) addForecastItem();
-          if (document.getElementById('deliveryItemList').children.length === 0) addDeliveryItem();
-
           renderPendingForecastPanels();
+          renderForecastFlow();
+          renderDeliveryFlow();
           setupDashboardFilters();
           renderFarmerDashboard();
         })
@@ -1903,6 +1998,7 @@
           if (el) el.style.display = 'none';
         });
         if (tabDirector) tabDirector.style.display = 'block';
+        document.body.classList.remove('flow-on', 'flow-sub');
         openAdminHome();
       } else {
         if (btnFarmer) btnFarmer.className = 'role-switch-btn active-farmer';
@@ -2037,6 +2133,9 @@
       }
 
       lastFarmerTab = tab;
+      document.body.classList.toggle('flow-on', tab === 'forecast' || tab === 'delivery');
+      document.body.classList.remove('flow-sub');
+      if (tab !== 'delivery' && dlvStep !== 1) goDeliveryStep(1);
       ['tabForecast', 'tabDelivery', 'tabRecords'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.style.display = 'none';
@@ -2049,14 +2148,14 @@
       if (tab === 'forecast') {
         const el = document.getElementById('tabForecast');
         const btn = document.getElementById('btnTabForecast');
-        if (el) el.style.display = 'block';
+        if (el) el.style.display = 'flex';
         if (btn) btn.classList.add('active');
       } else if (tab === 'delivery') {
         const el = document.getElementById('tabDelivery');
         const btn = document.getElementById('btnTabDelivery');
-        if (el) el.style.display = 'block';
+        if (el) el.style.display = 'flex';
         if (btn) btn.classList.add('active-orange');
-        setTimeout(resizeCanvas, 50);
+        goDeliveryStep(dlvStep);
       } else {
         const el = document.getElementById('tabRecords');
         const btn = document.getElementById('btnTabRecords');
@@ -2072,12 +2171,9 @@
       const pending = (allMyForecasts || []).filter(r => r.status === '待交貨');
       const fcSection = document.getElementById('pendingForecastSection');
       const fcList = document.getElementById('forecastTabPendingList');
-      const quickWrap = document.getElementById('deliveryForecastQuickWrap');
-      const quickList = document.getElementById('deliveryForecastQuickList');
 
       if (pending.length === 0) {
         fcSection.style.display = 'none';
-        quickWrap.style.display = 'none';
         return;
       }
 
@@ -2098,48 +2194,34 @@
         </div>
       `).join('');
 
-      quickWrap.style.display = 'block';
-      quickList.innerHTML = pending.map(r => `
-        <div style="display:flex; justify-content:space-between; align-items:center; background:#fff; padding:8px 10px; border-radius:8px; margin-top:6px; border:1px solid #b2dfdb; gap:6px;">
-          <div style="font-size:13px;"><b>${escapeHtml(r.forecastDate)}</b> ${escapeHtml(r.category)}－${escapeHtml(r.variety)}${renderSpecBadgeHtml(r.spec)}${formatSingleRecordCatties(r.catties, r.category)}</div>
-          <button type="button" onclick="convertForecastToDelivery(${r.rowIndex})" style="background:#00695c; color:#fff; border:none; border-radius:6px; padding:6px 10px; font-weight:bold; font-size:12px; cursor:pointer; white-space:nowrap;">＋ 帶入調整</button>
-        </div>
-      `).join('');
     }
 
     function convertForecastToDelivery(rowIndex) {
       const fc = (allMyForecasts || []).find(f => f.rowIndex === rowIndex);
       if (!fc) return;
-      switchTab('delivery');
+      dlvStep = 1;
+      if (lastFarmerTab !== 'delivery' || document.getElementById('tabDelivery').style.display === 'none') switchTab('delivery');
 
+      if (flowCart.delivery.some(it => it.forecastRowIndex === rowIndex)) {
+        showToast('這筆預報已經在交貨清單裡了');
+        return;
+      }
+      if (!findProduct(fc.category, fc.variety)) {
+        showToast('⚠️ 這個品種目前沒有收購價，請洽合作社');
+        return;
+      }
       const selDel = document.getElementById('deliveryDate');
       selDel.innerHTML = buildForecastDateSelectOptionsHtml(fc.forecastDate);
       selDel.value = fc.forecastDate;
 
-      const listEl = document.getElementById('deliveryItemList');
-      const existing = listEl.querySelector(`.item-card[data-forecast-row="${rowIndex}"]`);
-      if (existing) {
-        showToast('📦 此筆預報已在下方交貨清單中，可直接調整斤數');
-        return;
-      }
-
-      if (listEl.children.length === 1) {
-        const first = listEl.children[0];
-        const qty = parseFloat(first.querySelector('.d-qty')?.value) || 0;
-        if (qty === 0 && !first.getAttribute('data-forecast-row')) {
-          listEl.innerHTML = '';
-        }
-      }
-
-      addDeliveryItem({
-        category: fc.category,
-        variety: fc.variety,
-        spec: fc.spec || '',
-        catties: fc.catties,
-        forecastRowIndex: fc.rowIndex,
-        forecastDate: fc.forecastDate
+      flowCart.delivery.push({
+        id: flowSeq++, category: fc.category, variety: fc.variety, spec: fc.spec || '',
+        qty: String(fc.catties), forecastRowIndex: fc.rowIndex, forecastDate: fc.forecastDate
       });
-      showToast('📦 已帶入預報品項與斤數，可調整後簽名送出');
+      renderFlowDates();
+      renderDeliveryFlow();
+      window.scrollTo(0, 0);
+      showToast('已帶入預報，請確認斤數');
     }
 
     function openEditForecastModal(rowIndex) {
@@ -2613,26 +2695,19 @@
       document.getElementById('settleConfirmModal').style.display = 'none';
     }
 
-    function handleSettleRemitPhotoSelect(input) {
+    async function handleSettleRemitPhotoSelect(input) {
       const file = input.files && input.files[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        const img = new Image();
-        img.onload = function() {
-          const maxW = 1000;
-          const scale = img.width > maxW ? (maxW / img.width) : 1;
-          const tmpCanvas = document.createElement('canvas');
-          tmpCanvas.width = Math.round(img.width * scale);
-          tmpCanvas.height = Math.round(img.height * scale);
-          tmpCanvas.getContext('2d').drawImage(img, 0, 0, tmpCanvas.width, tmpCanvas.height);
-          settleRemitPhotoBase64 = tmpCanvas.toDataURL('image/jpeg', 0.78);
-          document.getElementById('settleRemitPhotoPreviewImg').src = settleRemitPhotoBase64;
-          document.getElementById('settleRemitPhotoPreviewWrap').style.display = 'block';
-        };
-        img.src = e.target.result;
-      };
-      reader.readAsDataURL(file);
+      try {
+        const canvas = await readPhotoToCanvas(file, 1000);
+        settleRemitPhotoBase64 = canvas.toDataURL('image/jpeg', 0.78);
+        document.getElementById('settleRemitPhotoPreviewImg').src = settleRemitPhotoBase64;
+        document.getElementById('settleRemitPhotoPreviewWrap').style.display = 'block';
+      } catch (err) {
+        console.error('匯款截圖處理失敗:', err);
+        clearSettleRemitPhoto();
+        alert(`⚠️ 這張圖片讀取失敗（${describePhotoFile(file)}），沒有加入。請改用截圖再試一次。`);
+      }
     }
 
     function clearSettleRemitPhoto() {
@@ -5815,244 +5890,329 @@
         .join('');
     }
 
-    function addForecastItem() {
-      const idx = forecastCount++;
-      const div = document.createElement('div');
-      div.className = 'item-card';
-      div.id = `fItem_${idx}`;
-      div.innerHTML = `
-        <div class="item-header">
-          <b style="color:#00695C;">🌾 預報品項</b>
-          <button type="button" class="btn-remove" onclick="removeCard('forecastItemList', 'fItem_${idx}', false)">✕ 移除</button>
-        </div>
-        <div class="row-2col">
-          <div>
-            <label style="margin-top:4px;">品項：</label>
-            <select class="f-cat" onchange="onForecastCatChange(${idx})">${getCategoryOptionsHtml()}</select>
-          </div>
-          <div>
-            <label style="margin-top:4px;">品種：</label>
-            <select class="f-variety" onchange="updateForecastCalc(${idx})"></select>
-          </div>
-        </div>
-        <div class="f-spec-wrap spec-pick-wrap" style="display:none;">
-          <div class="spec-pick-title">🍅 請選擇小番茄規格（必選，無預設）：</div>
-          <input type="hidden" class="f-spec" value="">
-          <div class="spec-pick-row">
-            <button type="button" class="spec-btn btn-f-stem" onclick="selectForecastSpec(${idx}, '有蒂')">🌿 有蒂</button>
-            <button type="button" class="spec-btn btn-f-nostem" onclick="selectForecastSpec(${idx}, '去蒂')">✂️ 去蒂</button>
-          </div>
-        </div>
-        <div class="f-price-info price-banner"></div>
-        <div class="row-2col">
-          <div>
-            <label>預估斤數：</label>
-            <input type="number" class="f-qty" placeholder="輸入斤數 (如: 100)" oninput="updateForecastCalc(${idx})">
-          </div>
-          <div>
-            <label>單位：</label>
-            <select class="f-unit">
-              <option value="斤" selected>斤 (台斤)</option>
-            </select>
-          </div>
-        </div>
-        <div class="f-piece-hint tomato-piece-hint" style="display:none;"></div>
-      `;
-
-      document.getElementById('forecastItemList').appendChild(div);
-      onForecastCatChange(idx);
+    function findProduct(category, variety) {
+      return productPrices.find(p => p.category === category && p.variety === variety);
     }
 
-    function onForecastCatChange(idx) {
-      const card = document.getElementById(`fItem_${idx}`);
-      if (!card) return;
-      const cat = card.querySelector('.f-cat').value;
-      card.querySelector('.f-variety').innerHTML = getVarietyOptionsByCat(cat);
-      card.querySelector('.f-unit').value = '斤';
-      card.querySelector('.f-spec-wrap').style.display = isTomatoCategory(cat) ? 'block' : 'none';
-      selectForecastSpec(idx, '');
-      updateForecastCalc(idx);
+    function flowQty(item) {
+      const n = parseFloat(item.qty);
+      return (!isNaN(n) && n > 0) ? n : 0;
     }
 
-    function selectForecastSpec(idx, spec) {
-      const card = document.getElementById(`fItem_${idx}`);
-      if (!card) return;
-      card.querySelector('.f-spec').value = spec;
-      card.querySelector('.btn-f-stem').className = 'spec-btn btn-f-stem' + (spec === '有蒂' ? ' selected-stem' : '');
-      card.querySelector('.btn-f-nostem').className = 'spec-btn btn-f-nostem' + (spec === '去蒂' ? ' selected-nostem' : '');
+    // 📅 開放日期改為大按鈕；實際值仍存在原本的下拉選單
+    function renderFlowDates() {
+      const today = getTaiwanToday();
+      const draw = (selectId, boxId, kind) => {
+        const sel = document.getElementById(selectId);
+        const opts = [...sel.options].filter(o => o.value);
+        document.getElementById(boxId).innerHTML = opts.length === 0
+          ? '<div class="flow-hint" style="grid-column:1 / -1; color:#9a3412; font-weight:bold; font-size:16px;">⚠️ 目前尚未開放日期，請洽管理員</div>'
+          : opts.map(o => `<button type="button" class="pick-btn${o.value === sel.value ? ' on' : ''}" aria-pressed="${o.value === sel.value}" data-kind="${kind}" data-date="${escapeHtml(o.value)}" onclick="pickFlowDate(this)">${o.value === today ? '今天 ' : ''}${escapeHtml(formatShortDate(o.value))}</button>`).join('');
+      };
+      document.getElementById('dlvDatePick').className = 'pick-grid';
+      document.getElementById('dlvDatePick').style.gridTemplateColumns = '1fr 1fr';
+      draw('forecastDate', 'forecastDatePick', 'forecast');
+      draw('deliveryDate', 'dlvDatePick', 'delivery');
+
+      const d = document.getElementById('deliveryDate').value;
+      document.getElementById('dlvDateTitle').innerText = !d ? '尚未開放交貨日期' : `${d === today ? '今天 ' : ''}${formatShortDate(d)}交貨`;
+      document.getElementById('btnDlvDate').style.display = d ? 'block' : 'none';
     }
 
-    function updateForecastCalc(idx) {
-      const card = document.getElementById(`fItem_${idx}`);
-      if (!card) return;
-      const p = productPrices[card.querySelector('.f-variety').value] || productPrices[0];
-      card.querySelector('.f-price-info').innerHTML =
-        `💰 目前參考單價：<strong>$${p.unitPrice} 元/斤</strong>${p.updatedAt ? `（${escapeHtml(p.updatedAt)}）` : ''}`;
-      const hintEl = card.querySelector('.f-piece-hint');
-      if (hintEl) {
-        if (isTomatoCategory(p.category)) {
-          const qty = parseFloat(card.querySelector('.f-qty').value) || 0;
-          hintEl.style.display = 'block';
-          hintEl.innerText = qty > 0
-            ? `🍅 換算件數（20斤=1件）：${formatSingleTomatoDetail(qty)}`
-            : '🍅 小番茄規格：20 斤 ＝ 1 件（未滿1件無條件進位計件）';
-        } else {
-          hintEl.style.display = 'none';
-        }
-      }
+    function pickFlowDate(btn) {
+      const isDelivery = btn.getAttribute('data-kind') === 'delivery';
+      document.getElementById(isDelivery ? 'deliveryDate' : 'forecastDate').value = btn.getAttribute('data-date');
+      if (isDelivery) document.getElementById('dlvDatePick').style.display = 'none';
+      renderFlowDates();
     }
 
-    function addDeliveryItem(preset) {
-      const idx = deliveryCount++;
-      const div = document.createElement('div');
-      div.className = 'item-card' + (preset && preset.forecastRowIndex ? ' from-forecast' : '');
-      div.id = `dItem_${idx}`;
-      if (preset && preset.forecastRowIndex) {
-        div.setAttribute('data-forecast-row', preset.forecastRowIndex);
-      }
-
-      const tagHtml = (preset && preset.forecastRowIndex)
-        ? `<span style="background:#00695c; color:#fff; font-size:11px; padding:2px 8px; border-radius:10px; margin-left:6px;">源自 ${escapeHtml(preset.forecastDate)} 預報</span>`
-        : '';
-
-      div.innerHTML = `
-        <div class="item-header">
-          <div><b style="color:#e65100;">🌾 交貨品項</b>${tagHtml}</div>
-          <button type="button" class="btn-remove" onclick="removeCard('deliveryItemList', 'dItem_${idx}', true)">✕ 移除</button>
-        </div>
-        <div class="row-2col">
-          <div>
-            <label style="margin-top:4px; color:#e65100;">品項：</label>
-            <select class="d-cat" onchange="onDeliveryCatChange(${idx})">${getCategoryOptionsHtml()}</select>
+    function buildFlowItemHtml(kind, it) {
+      const p = findProduct(it.category, it.variety);
+      const isTom = isTomatoCategory(it.category);
+      const spec = !isTom ? '' : `
+        <div class="pick-grid ${kind === 'forecast' ? 'green-pick' : ''}" style="grid-template-columns:1fr 1fr; margin-top:10px;">
+          ${['有蒂', '去蒂'].map(sp => `<button type="button" class="pick-btn${it.spec === sp ? ' on' : ''}" aria-pressed="${it.spec === sp}" style="min-height:46px; font-size:17px;" onclick="setFlowSpec('${kind}', ${it.id}, '${sp}')">${sp}</button>`).join('')}
+        </div>`;
+      return `
+        <div class="flow-item ${kind === 'forecast' ? 'green' : ''}">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+            <div>
+              <div class="nm">${escapeHtml(it.category)}－${escapeHtml(it.variety)}</div>
+              <div class="flow-hint">收購價 $${p ? p.unitPrice : '-'}/斤${it.forecastRowIndex ? `・來自 ${escapeHtml(formatShortDate(it.forecastDate))} 預報` : ''}</div>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="flow-mini" onclick="openItemPicker('${kind}', ${it.id})">改</button>
+              <button type="button" class="flow-mini red" onclick="removeFlowItem('${kind}', ${it.id})">刪除</button>
+            </div>
           </div>
-          <div>
-            <label style="margin-top:4px; color:#e65100;">品種：</label>
-            <select class="d-variety" onchange="updateDeliveryCalc(${idx})"></select>
+          ${spec}
+          <div class="flow-qty-row">
+            <input type="number" inputmode="decimal" class="flow-qty" aria-label="${escapeHtml(it.variety)} 斤數" value="${escapeHtml(it.qty)}" oninput="setFlowQty('${kind}', ${it.id}, this.value)">
+            <b style="font-size:19px;">斤</b>
+            <div style="flex:1; text-align:right;">
+              <div id="flowSub_${it.id}" style="font-size:19px; font-weight:bold; color:#9a3412;"></div>
+              <div id="flowPcs_${it.id}" class="flow-hint"></div>
+            </div>
           </div>
-        </div>
-        <div class="d-spec-wrap spec-pick-wrap" style="display:none;">
-          <div class="spec-pick-title">🍅 請選擇小番茄規格（必選，無預設）：</div>
-          <input type="hidden" class="d-spec" value="">
-          <div class="spec-pick-row">
-            <button type="button" class="spec-btn btn-d-stem" onclick="selectDeliverySpec(${idx}, '有蒂')">🌿 有蒂</button>
-            <button type="button" class="spec-btn btn-d-nostem" onclick="selectDeliverySpec(${idx}, '去蒂')">✂️ 去蒂</button>
-          </div>
-        </div>
-        <div class="d-price-info price-banner"></div>
-        <div class="row-2col">
-          <div>
-            <label style="color:#e65100;">交貨斤數：</label>
-            <input type="number" class="d-qty" placeholder="輸入斤數 (如: 100)" oninput="updateDeliveryCalc(${idx})">
-          </div>
-          <div>
-            <label style="color:#e65100;">單位：</label>
-            <select class="d-unit">
-              <option value="斤" selected>斤 (台斤)</option>
-            </select>
-          </div>
-        </div>
-        <div class="d-piece-hint tomato-piece-hint" style="display:none;"></div>
-        <div class="subtotal-bar">
-          <span>本項小計金額：</span>
-          <span class="d-subtotal">$0 元</span>
-        </div>
-      `;
-      document.getElementById('deliveryItemList').appendChild(div);
-
-      if (preset) {
-        div.querySelector('.d-cat').value = preset.category;
-        div.querySelector('.d-variety').innerHTML = getVarietyOptionsByCat(preset.category);
-        div.querySelector('.d-unit').value = '斤';
-        const matchedIdx = productPrices.findIndex(p => p.category === preset.category && p.variety === preset.variety);
-        if (matchedIdx >= 0) div.querySelector('.d-variety').value = String(matchedIdx);
-        div.querySelector('.d-spec-wrap').style.display = isTomatoCategory(preset.category) ? 'block' : 'none';
-        selectDeliverySpec(idx, preset.spec || '');
-        div.querySelector('.d-qty').value = preset.catties;
-        updateDeliveryCalc(idx);
-      } else {
-        onDeliveryCatChange(idx);
-      }
+        </div>`;
     }
 
-    function onDeliveryCatChange(idx) {
-      const card = document.getElementById(`dItem_${idx}`);
-      if (!card) return;
-      const cat = card.querySelector('.d-cat').value;
-      card.querySelector('.d-variety').innerHTML = getVarietyOptionsByCat(cat);
-      card.querySelector('.d-unit').value = '斤';
-      card.querySelector('.d-spec-wrap').style.display = isTomatoCategory(cat) ? 'block' : 'none';
-      selectDeliverySpec(idx, '');
-      updateDeliveryCalc(idx);
+    function setFlowQty(kind, id, value) {
+      const it = flowCart[kind].find(x => x.id === id);
+      if (!it) return;
+      it.qty = value;
+      updateFlowTotals(kind);
     }
 
-    function selectDeliverySpec(idx, spec) {
-      const card = document.getElementById(`dItem_${idx}`);
-      if (!card) return;
-      card.querySelector('.d-spec').value = spec;
-      card.querySelector('.btn-d-stem').className = 'spec-btn btn-d-stem' + (spec === '有蒂' ? ' selected-stem' : '');
-      card.querySelector('.btn-d-nostem').className = 'spec-btn btn-d-nostem' + (spec === '去蒂' ? ' selected-nostem' : '');
+    function setFlowSpec(kind, id, spec) {
+      const it = flowCart[kind].find(x => x.id === id);
+      if (!it) return;
+      it.spec = spec;
+      if (kind === 'delivery') renderDeliveryFlow(); else renderForecastFlow();
     }
 
-    function updateDeliveryCalc(idx) {
-      const card = document.getElementById(`dItem_${idx}`);
-      if (!card) return;
-      const p = productPrices[card.querySelector('.d-variety').value] || productPrices[0];
-      const catties = parseFloat(card.querySelector('.d-qty').value) || 0;
-
-      card.querySelector('.d-price-info').innerHTML =
-        `💰 最新收購單價：<strong>$${p.unitPrice} 元/斤</strong>${p.updatedAt ? `（${escapeHtml(p.updatedAt)}）` : ''}`;
-
-      const hintEl = card.querySelector('.d-piece-hint');
-      if (hintEl) {
-        if (isTomatoCategory(p.category)) {
-          hintEl.style.display = 'block';
-          hintEl.innerText = catties > 0
-            ? `🍅 換算件數（20斤=1件）：${formatSingleTomatoDetail(catties)}`
-            : '🍅 小番茄規格：20 斤 ＝ 1 件（未滿1件無條件進位計件）';
-        } else {
-          hintEl.style.display = 'none';
-        }
-      }
-
-      const subTotal = Math.round(catties * p.unitPrice);
-      card.querySelector('.d-subtotal').innerText = `$${subTotal.toLocaleString()} 元`;
-
-      recalcGrandTotal();
+    function removeFlowItem(kind, id) {
+      flowCart[kind] = flowCart[kind].filter(x => x.id !== id);
+      if (kind === 'delivery') renderDeliveryFlow(); else renderForecastFlow();
     }
 
-    function recalcGrandTotal() {
-      let totalCatties = 0;
-      let tomatoCatties = 0;
-      let tomatoPieces = 0;
-      let grandTotal = 0;
-      document.querySelectorAll('#deliveryItemList .item-card').forEach(card => {
-        const p = productPrices[card.querySelector('.d-variety').value] || productPrices[0];
-        const catties = parseFloat(card.querySelector('.d-qty').value) || 0;
-        totalCatties += catties;
-        if (isTomatoCategory(p.category) && catties > 0) {
-          tomatoCatties += catties;
-          tomatoPieces += calcSingleTomatoPieces(catties);
-        }
-        grandTotal += Math.round(catties * p.unitPrice);
+    // 只更新金額與合計，不重畫輸入框，打字時鍵盤不會跳掉
+    function updateFlowTotals(kind) {
+      let kg = 0, amount = 0, pieces = 0;
+      flowCart[kind].forEach(it => {
+        const p = findProduct(it.category, it.variety);
+        const qty = flowQty(it);
+        const sub = Math.round(qty * (p ? p.unitPrice : 0));
+        const pcs = (isTomatoCategory(it.category) && qty > 0) ? calcSingleTomatoPieces(qty) : 0;
+        kg += qty; amount += sub; pieces += pcs;
+        const subEl = document.getElementById(`flowSub_${it.id}`);
+        if (subEl) subEl.innerText = qty > 0 ? `$${sub.toLocaleString()}` : '';
+        const pcsEl = document.getElementById(`flowPcs_${it.id}`);
+        if (pcsEl) pcsEl.innerText = pcs > 0 ? formatSingleTomatoDetail(qty) : '';
       });
-      document.getElementById('totalCattiesDisplay').innerText = Math.round(totalCatties * 10) / 10;
-      const tomEl = document.getElementById('deliveryTomatoPiecesSummary');
-      if (tomEl) {
-        if (tomatoCatties > 0) {
-          tomEl.style.display = 'block';
-          tomEl.innerText = `🍅 內含小番茄：${formatAggregatedCatties(tomatoCatties, tomatoPieces, '小番茄')}`;
-        } else {
-          tomEl.style.display = 'none';
-        }
+      kg = Math.round(kg * 10) / 10;
+      const pcsText = pieces > 0 ? `<span class="flow-hint" style="font-weight:normal;">（小番茄 ${pieces} 件）</span>` : '';
+      if (kind === 'forecast') {
+        document.getElementById('forecastFootSum').innerHTML = kg > 0 ? `共 ${kg} 斤${pcsText}` : '<span class="flow-hint" style="font-size:16px;">還沒有選品種</span>';
+      } else {
+        document.getElementById('dlvFootSum').innerHTML = kg > 0
+          ? `<b style="font-size:18px;">共 ${kg} 斤${pcsText}</b><span style="font-size:16px; white-space:nowrap;">預估 <b style="font-size:21px; color:#9a3412;">$${amount.toLocaleString()}</b></span>`
+          : '<span class="flow-hint" style="font-size:16px;">還沒有選品種</span>';
       }
-      document.getElementById('grandTotalDisplay').innerText = `$${grandTotal.toLocaleString()} 元`;
+      return { kg: kg, amount: amount, pieces: pieces };
     }
 
-    function removeCard(listId, cardId, isDelivery) {
-      const list = document.getElementById(listId);
-      if (list.children.length <= 1) { showToast('⚠️ 至少需保留一項喔！'); return; }
-      document.getElementById(cardId).remove();
-      if (isDelivery) recalcGrandTotal();
+    function renderForecastFlow() {
+      const list = flowCart.forecast;
+      document.getElementById('forecastItemList').innerHTML = list.map(it => buildFlowItemHtml('forecast', it)).join('');
+      document.getElementById('btnAddForecastItem').innerText = list.length > 0 ? '＋ 還有別的品種' : '＋ 選擇品種';
+      updateFlowTotals('forecast');
+    }
+
+    function renderDeliveryFlow() {
+      // 預報若已取消或已轉交貨，從清單移除，避免重複帶入
+      const pending = (allMyForecasts || []).filter(r => r.status === '待交貨');
+      const pendingRows = new Set(pending.map(r => r.rowIndex));
+      flowCart.delivery = flowCart.delivery.filter(it => !it.forecastRowIndex || pendingRows.has(it.forecastRowIndex));
+
+      const list = flowCart.delivery;
+      document.getElementById('deliveryItemList').innerHTML = list.map(it => buildFlowItemHtml('delivery', it)).join('');
+      document.getElementById('btnAddDeliveryItem').innerText = list.length > 0 ? '＋ 還要交別的品種' : '＋ 選擇品種';
+
+      const used = new Set(list.map(it => it.forecastRowIndex).filter(Boolean));
+      const day = document.getElementById('deliveryDate').value;
+      const rest = pending.filter(r => !used.has(r.rowIndex))
+        .sort((a, b) => (b.forecastDate === day) - (a.forecastDate === day) || String(a.forecastDate).localeCompare(String(b.forecastDate)));
+      const wrap = document.getElementById('dlvForecastWrap');
+      wrap.style.display = rest.length > 0 ? 'block' : 'none';
+      const shown = showAllDeliveryForecasts ? rest : rest.slice(0, 3);
+      wrap.innerHTML = `
+        <div class="flow-h" style="margin-top:24px;">或從您的預報帶入</div>
+        <div class="flow-hint" style="margin:-4px 0 8px;">不想用預報，直接按上面的「選擇品種」就可以。</div>
+        ${shown.map(r => `
+          <div class="flow-fc">
+            <div><b style="font-size:17px;">${escapeHtml(r.category)}－${escapeHtml(r.variety)}${r.spec ? `（${escapeHtml(r.spec)}）` : ''}</b>
+              <div class="flow-hint">${escapeHtml(formatShortDate(r.forecastDate))}・${r.catties} 斤</div></div>
+            <button type="button" class="flow-mini" onclick="convertForecastToDelivery(${r.rowIndex})">帶入</button>
+          </div>`).join('')}
+        ${rest.length > shown.length ? `<button type="button" class="flow-mini" style="width:100%;" onclick="showAllDeliveryForecasts = true; renderDeliveryFlow();">顯示其他 ${rest.length - shown.length} 筆預報</button>` : ''}`;
+      updateFlowTotals('delivery');
+    }
+
+    // ---------- 選擇品種 ----------
+    function openItemPicker(kind, editId) {
+      if (productPrices.length === 0) { showToast('⚠️ 價目表讀取中，請稍候'); return; }
+      const it = editId ? flowCart[kind].find(x => x.id === editId) : null;
+      pickerState = {
+        kind: kind, editId: editId || null,
+        category: it ? it.category : productPrices[0].category,
+        variety: it ? it.variety : '', spec: it ? it.spec : ''
+      };
+      document.getElementById('pickQty').value = it ? it.qty : '';
+      document.getElementById('itemPickerTitle').innerText = it ? '修改品種' : '選擇品種';
+      document.getElementById('itemPickerHead').style.background = kind === 'forecast' ? '#00695c' : '#b93c0b';
+      document.getElementById('itemPickerBox').classList.toggle('green-pick', kind === 'forecast');
+      document.getElementById('btnPickOk').classList.toggle('green', kind === 'forecast');
+      document.getElementById('pickQtyLabel').innerText = kind === 'forecast' ? '大約多少斤？' : '交多少斤？';
+      renderItemPicker();
+      document.getElementById('itemPickerModal').style.display = 'flex';
+    }
+
+    function closeItemPicker() {
+      pickerState = null;
+      document.getElementById('itemPickerModal').style.display = 'none';
+    }
+
+    function setPicker(btn) {
+      if (!pickerState) return;
+      const field = btn.getAttribute('data-field');
+      const value = btn.getAttribute('data-value');
+      if (field === 'category' && value !== pickerState.category) {
+        pickerState.variety = '';
+        pickerState.spec = '';
+      }
+      pickerState[field] = value;
+      renderItemPicker();
+    }
+
+    function renderItemPicker() {
+      const st = pickerState;
+      const btns = (field, values) => values.map(v => `<button type="button" class="pick-btn${st[field] === v ? ' on' : ''}" aria-pressed="${st[field] === v}" data-field="${field}" data-value="${escapeHtml(v)}" onclick="setPicker(this)">${escapeHtml(v)}</button>`).join('');
+      document.getElementById('pickCats').innerHTML = btns('category', [...new Set(productPrices.map(p => p.category))]);
+      document.getElementById('pickVars').innerHTML = btns('variety', [...new Set(productPrices.filter(p => p.category === st.category).map(p => p.variety))]);
+      const isTom = isTomatoCategory(st.category);
+      document.getElementById('pickSpecWrap').style.display = isTom ? 'block' : 'none';
+      document.getElementById('pickSpecs').innerHTML = isTom ? btns('spec', ['有蒂', '去蒂']) : '';
+      updatePickerState();
+    }
+
+    function updatePickerState() {
+      const st = pickerState;
+      if (!st) return;
+      const qty = parseFloat(document.getElementById('pickQty').value) || 0;
+      const p = findProduct(st.category, st.variety);
+      const isTom = isTomatoCategory(st.category);
+      const missing = !st.variety ? '請先選品種' : ((isTom && !st.spec) ? '請選有蒂或去蒂' : (qty <= 0 ? '請填斤數' : ''));
+      const btn = document.getElementById('btnPickOk');
+      btn.disabled = !!missing;
+      btn.innerText = missing || (st.editId ? '確定修改' : (st.kind === 'forecast' ? '加入預報' : '加入交貨單'));
+      document.getElementById('pickHint').innerText = !p ? ''
+        : `收購價 $${p.unitPrice}/斤${p.updatedAt ? `（${p.updatedAt}）` : ''}${qty > 0 ? `・約 $${Math.round(qty * p.unitPrice).toLocaleString()}` : ''}${isTom && qty > 0 ? `・${formatSingleTomatoDetail(qty)}` : ''}`;
+    }
+
+    function confirmItemPicker() {
+      const st = pickerState;
+      if (!st || document.getElementById('btnPickOk').disabled) return;
+      const values = { category: st.category, variety: st.variety, spec: isTomatoCategory(st.category) ? st.spec : '', qty: document.getElementById('pickQty').value };
+      const existing = st.editId ? flowCart[st.kind].find(x => x.id === st.editId) : null;
+      if (existing) Object.assign(existing, values);
+      else flowCart[st.kind].push(Object.assign({ id: flowSeq++ }, values));
+      const kind = st.kind;
+      closeItemPicker();
+      if (kind === 'delivery') renderDeliveryFlow(); else renderForecastFlow();
+    }
+
+    // ---------- 交貨三步驟 ----------
+    function checkFlowItems(kind) {
+      if (flowCart[kind].length === 0) return '請先選擇品種';
+      const bad = flowCart[kind].find(it => flowQty(it) <= 0);
+      if (bad) return `請填「${bad.variety}」的斤數`;
+      const noSpec = flowCart[kind].find(it => isTomatoCategory(it.category) && !it.spec);
+      if (noSpec) return `「${noSpec.variety}」請選有蒂或去蒂`;
+      const noPrice = flowCart[kind].find(it => !findProduct(it.category, it.variety));
+      if (noPrice) return `「${noPrice.variety}」目前沒有收購價，請洽合作社`;
+      return '';
+    }
+
+    function getDeliveryContentKey() {
+      return JSON.stringify([document.getElementById('deliveryDate').value,
+        flowCart.delivery.map(it => [it.category, it.variety, it.spec, flowQty(it), (findProduct(it.category, it.variety) || {}).unitPrice])]);
+    }
+
+    function goDeliveryStep(step) {
+      if (isSubmittingDelivery) return;
+      if (step > 1) {
+        const problem = !document.getElementById('deliveryDate').value ? '目前尚未開放交貨日期，請洽管理員' : checkFlowItems('delivery');
+        if (problem) { showToast('⚠️ ' + problem); step = 1; }
+      }
+      if (step > 2 && photoJobs > 0) { showToast('⏳ 照片還在處理中，請稍候'); step = 2; }
+      if (step > 2 && compressedPhotosBase64.length === 0) { showToast('⚠️ 請至少拍 1 張甜度計照片'); step = 2; }
+      dlvStep = Math.min(3, Math.max(1, step));
+
+      const isShown = document.getElementById('tabDelivery').style.display !== 'none';
+      document.body.classList.toggle('flow-sub', isShown && dlvStep > 1);
+      [1, 2, 3].forEach(i => { document.getElementById(`dlvStep${i}`).style.display = (i === dlvStep) ? 'block' : 'none'; });
+      document.getElementById('dlvHead').style.display = dlvStep > 1 ? 'flex' : 'none';
+      document.getElementById('dlvHeadTitle').innerText = dlvStep === 2 ? '拍甜度計照片' : '核對並簽名';
+      document.getElementById('dlvSteps').innerHTML = ['斤數', '照片', '簽名'].map((t, i) =>
+        `<span class="${i + 1 === dlvStep ? 'now' : (i + 1 < dlvStep ? 'done' : '')}"><em>${i + 1 < dlvStep ? '✓' : i + 1}</em>${t}</span>`).join('<i></i>');
+      document.getElementById('btnDlvNext').style.display = dlvStep < 3 ? 'block' : 'none';
+      document.getElementById('btnSubmitDelivery').style.display = dlvStep === 3 ? 'block' : 'none';
+      document.getElementById('dlvFootSum').style.display = dlvStep === 1 ? 'flex' : 'none';
+
+      if (dlvStep === 1) renderDeliveryFlow();
+      if (dlvStep === 2) renderPhotoPreviews();
+      if (dlvStep === 3) {
+        renderDeliveryReview();
+        const key = getDeliveryContentKey();
+        if (key !== signedContentKey || !hasSigned) {
+          resizeCanvas(); // 內容有變動必須重新簽名
+          signedContentKey = key;
+        }
+      }
+      updateDeliveryButtons();
+      if (isShown) window.scrollTo(0, 0);
+    }
+
+    function updateDeliveryButtons() {
+      const next = document.getElementById('btnDlvNext');
+      const needPhoto = dlvStep === 2 && compressedPhotosBase64.length === 0;
+      next.innerText = dlvStep === 1 ? '下一步：拍照' : (photoJobs > 0 ? '照片處理中...' : needPhoto ? '請先拍 1 張照片' : '下一步：簽名');
+      next.classList.toggle('off', needPhoto);
+      if (!isSubmittingDelivery) {
+        const btn = document.getElementById('btnSubmitDelivery');
+        btn.disabled = !hasSigned;
+        btn.innerText = hasSigned ? '送出交貨單' : '簽名後就能送出';
+      }
+    }
+
+    function renderDeliveryReview() {
+      const rows = flowCart.delivery.map(it => {
+        const p = findProduct(it.category, it.variety);
+        const qty = flowQty(it);
+        return `<div class="flow-sum-row"><b>${escapeHtml(it.category)}－${escapeHtml(it.variety)}${it.spec ? `（${escapeHtml(it.spec)}）` : ''}</b><span style="white-space:nowrap;"><b>${qty} 斤</b>　$${Math.round(qty * p.unitPrice).toLocaleString()}</span></div>`;
+      }).join('');
+      const t = updateFlowTotals('delivery');
+      document.getElementById('dlvReview').innerHTML = `
+        <div class="flow-sum">
+          <div class="flow-sum-row" style="align-items:center; border-bottom:1px solid #e2e8f0; padding:4px 0;"><span style="font-size:16px; color:#475569;">${escapeHtml(formatShortDate(document.getElementById('deliveryDate').value))}・${escapeHtml(currentUserName)}</span><button type="button" onclick="goDeliveryStep(1)" style="min-height:44px; border:none; background:none; color:#1e40af; font-size:16px; font-weight:bold; padding:0 0 0 20px; cursor:pointer;">修改</button></div>
+          ${rows}
+          <div class="flow-sum-row" style="border-top:2px solid #1e293b;"><b>共 ${t.kg} 斤${t.pieces > 0 ? `<span class="flow-hint" style="font-weight:normal;">（小番茄 ${t.pieces} 件）</span>` : ''}</b><b style="font-size:25px; color:#9a3412;">$${t.amount.toLocaleString()}</b></div>
+        </div>
+        <div class="flow-hint" style="margin-top:8px;">這是預估貨款，實際以合作社驗收為準。照片 ${compressedPhotosBase64.length} 張。</div>`;
+    }
+
+    // ---------- 完成畫面 ----------
+    function showFlowDone(title, rows, receiptText, nextText) {
+      document.getElementById('toastEl').style.display = 'none';
+      document.getElementById('flowDoneTitle').innerText = title;
+      document.getElementById('flowDoneRows').innerHTML = rows.map(r => `<div class="flow-sum-row"><span>${escapeHtml(r[0])}</span><b>${escapeHtml(r[1])}</b></div>`).join('');
+      const textEl = document.getElementById('flowDoneText');
+      textEl.innerText = nextText;
+      document.getElementById('flowDoneModal').style.display = 'flex';
+      Promise.resolve()
+        .then(() => liff.sendMessages([{ type: 'text', text: receiptText }]))
+        .then(() => { textEl.innerText = '回執已傳到您的 LINE。\n' + nextText; })
+        .catch(() => { textEl.innerText = '資料已經登記成功，不用再送一次。\n（LINE 回執沒有傳出，可以在「我的看板」查看）'; });
+      textEl.style.whiteSpace = 'pre-line';
+    }
+
+    function closeFlowDone(target) {
+      document.getElementById('flowDoneModal').style.display = 'none';
+      switchTab('records');
+      if (target === 'line') {
+        try { liff.closeWindow(); } catch (e) {}
+      }
     }
 
     // =========================================================
@@ -6089,48 +6249,133 @@
       targetCtx.fillText(text, x + padX, y + boxH / 2);
     }
 
-    function handlePhotoSelect(input) {
+    // 📷 讀取照片：多種方式輪流嘗試，失敗一定明確告知（不再默默忽略）
+    let photoJobs = 0;
+
+    function loadImageFromUrl(url) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        const timer = setTimeout(() => reject(new Error('timeout')), 20000);
+        img.onload = () => { clearTimeout(timer); resolve(img); };
+        img.onerror = () => { clearTimeout(timer); reject(new Error('decode')); };
+        img.src = url;
+      });
+    }
+
+    function drawPhotoToCanvas(source, width, height, maxW) {
+      if (!width || !height) throw new Error('empty');
+      const scale = width > maxW ? (maxW / width) : 1;
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(width * scale);
+      canvas.height = Math.round(height * scale);
+      const c = canvas.getContext('2d');
+      if (!c) throw new Error('canvas');
+      c.drawImage(source, 0, 0, canvas.width, canvas.height);
+      // 手機記憶體不足時可能畫出空白圖，抽樣檢查
+      let hasPixel = false;
+      for (let i = 1; i <= 5 && !hasPixel; i++) {
+        for (let j = 1; j <= 5 && !hasPixel; j++) {
+          const x = Math.min(canvas.width - 1, Math.floor(canvas.width * i / 6));
+          const y = Math.min(canvas.height - 1, Math.floor(canvas.height * j / 6));
+          if (c.getImageData(x, y, 1, 1).data[3] > 0) hasPixel = true;
+        }
+      }
+      if (!hasPixel) throw new Error('blank');
+      return canvas;
+    }
+
+    async function readPhotoToCanvas(file, maxW) {
+      if (!file || file.size === 0) throw new Error('empty');
+      const url = URL.createObjectURL(file);
+      try {
+        const img = await loadImageFromUrl(url);
+        return drawPhotoToCanvas(img, img.naturalWidth, img.naturalHeight, maxW);
+      } catch (e) {
+        // 改用下一種方式
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+      try {
+        const dataUrl = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = () => reject(new Error('read'));
+          reader.readAsDataURL(file);
+        });
+        const img = await loadImageFromUrl(dataUrl);
+        return drawPhotoToCanvas(img, img.naturalWidth, img.naturalHeight, maxW);
+      } catch (e) {
+        // 改用下一種方式
+      }
+      if (!window.createImageBitmap) throw new Error('decode');
+      const bmp = await createImageBitmap(file);
+      try {
+        return drawPhotoToCanvas(bmp, bmp.width, bmp.height, maxW);
+      } finally {
+        if (bmp.close) bmp.close();
+      }
+    }
+
+    function describePhotoFile(file) {
+      const type = String(file.type || '').split('/').pop() || String(file.name || '').split('.').pop() || '不明格式';
+      return `${type.toUpperCase()}・${file.size >= 1048576 ? (file.size / 1048576).toFixed(1) + ' MB' : Math.round(file.size / 1024) + ' KB'}`;
+    }
+
+    function setPhotoStatus(html, isError) {
+      const box = document.getElementById('photoStatusBox');
+      if (!box) return;
+      box.style.display = html ? 'block' : 'none';
+      box.style.background = isError ? '#fee2e2' : '#e0f2fe';
+      box.style.borderColor = isError ? '#f87171' : '#7dd3fc';
+      box.style.color = isError ? '#7f1d1d' : '#0c4a6e';
+      box.innerHTML = html;
+    }
+
+    async function handlePhotoSelect(input) {
       const files = Array.from(input.files || []);
       if (files.length === 0) return;
-
-      files.forEach(file => {
-        const reader = new FileReader();
-        reader.onload = function(e) {
-          const img = new Image();
-          img.onload = function() {
-            const maxW = 900;
-            const scale = img.width > maxW ? (maxW / img.width) : 1;
-            const tmpCanvas = document.createElement('canvas');
-            tmpCanvas.width = Math.round(img.width * scale);
-            tmpCanvas.height = Math.round(img.height * scale);
-            const tmpCtx = tmpCanvas.getContext('2d');
-            tmpCtx.drawImage(img, 0, 0, tmpCanvas.width, tmpCanvas.height);
-            drawWatermarkOnCanvas(tmpCanvas, tmpCtx);
-            compressedPhotosBase64.push(tmpCanvas.toDataURL('image/jpeg', 0.75));
-            renderPhotoPreviews();
-          };
-          img.src = e.target.result;
-        };
-        reader.readAsDataURL(file);
-      });
-
-      input.value = "";
+      const failed = [];
+      photoJobs++;
+      try {
+        // 一張一張處理，避免多張大照片同時載入造成手機記憶體不足
+        for (let i = 0; i < files.length; i++) {
+          setPhotoStatus(`⏳ 照片處理中（${i + 1} / ${files.length}），請稍候...`, false);
+          renderPhotoPreviews();
+          try {
+            const canvas = await readPhotoToCanvas(files[i], 900);
+            const c = canvas.getContext('2d');
+            c.globalCompositeOperation = 'destination-over';
+            c.fillStyle = '#ffffff';
+            c.fillRect(0, 0, canvas.width, canvas.height);
+            c.globalCompositeOperation = 'source-over';
+            drawWatermarkOnCanvas(canvas, c);
+            const out = canvas.toDataURL('image/jpeg', 0.75);
+            if (!out.startsWith('data:image/')) throw new Error('encode');
+            compressedPhotosBase64.push(out);
+          } catch (err) {
+            console.error('照片處理失敗:', err, files[i].type, files[i].size);
+            failed.push(`第 ${i + 1} 張（${describePhotoFile(files[i])}）`);
+          }
+        }
+      } finally {
+        photoJobs--;
+        input.value = '';
+      }
+      setPhotoStatus(failed.length === 0 ? '' :
+        `<b>⚠️ ${escapeHtml(failed.join('、'))} 讀取失敗，沒有加入</b><br>請試試：<br>1. 直接用相機重拍一張<br>2. 或打開那張照片「截圖」，再選截圖上傳`, true);
+      renderPhotoPreviews();
     }
 
     function renderPhotoPreviews() {
-      const wrap = document.getElementById('photoPreviewWrap');
-      if (compressedPhotosBase64.length === 0) {
-        wrap.style.display = 'none';
-        wrap.innerHTML = '';
-        return;
-      }
-      wrap.style.display = 'flex';
-      wrap.innerHTML = compressedPhotosBase64.map((src, idx) => `
-        <div style="position:relative; width:88px; height:88px; border-radius:8px; overflow:hidden; border:1px solid #cbd5e1;">
-          <img src="${src}" onclick="openLocalPhotoPreview(${idx})" style="width:100%; height:100%; object-fit:cover; cursor:pointer;">
-          <button type="button" onclick="removePhoto(${idx})" style="position:absolute; top:2px; right:2px; background:rgba(198,40,40,0.9); color:#fff; border:none; border-radius:50%; width:22px; height:22px; font-size:12px; font-weight:bold; cursor:pointer; line-height:22px; padding:0;">✕</button>
+      const n = compressedPhotosBase64.length;
+      document.getElementById('photoCountText').innerText = n === 0 ? '還沒有照片' : `已有 ${n} 張照片`;
+      document.getElementById('photoPreviewWrap').innerHTML = compressedPhotosBase64.map((src, idx) => `
+        <div>
+          <img src="${src}" alt="照片 ${idx + 1}" onclick="openLocalPhotoPreview(${idx})">
+          <button type="button" class="flow-mini red" style="width:100%; margin-top:6px;" onclick="removePhoto(${idx})">刪掉這張</button>
         </div>
       `).join('');
+      updateDeliveryButtons();
     }
 
     function openLocalPhotoPreview(idx) {
@@ -6216,8 +6461,8 @@
       };
 
       const start = (e) => {
+        if (isSubmittingDelivery) return;
         isDrawing = true;
-        hasSigned = true;
         const pos = getPos(e);
         ctx.beginPath();
         ctx.moveTo(pos.x, pos.y);
@@ -6228,6 +6473,10 @@
         const pos = getPos(e);
         ctx.lineTo(pos.x, pos.y);
         ctx.stroke();
+        if (!hasSigned) {
+          hasSigned = true;
+          updateDeliveryButtons();
+        }
         e.preventDefault();
       };
       const end = () => { isDrawing = false; };
@@ -6248,15 +6497,18 @@
       canvas.width = rect.width * ratio;
       canvas.height = rect.height * ratio;
       ctx.scale(ratio, ratio);
-      ctx.lineWidth = 3;
+      hasSigned = false; // 重設尺寸會清空畫布，必須重新簽名
+      ctx.lineWidth = 4;
       ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
       ctx.strokeStyle = '#111111';
     }
 
     function clearSignature() {
-      if (!canvas) return;
+      if (!canvas || isSubmittingDelivery) return;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       hasSigned = false;
+      updateDeliveryButtons();
     }
 
     function buildCompositeReceiptDataUrl(deliveryDate, items, signatureCanvas) {
@@ -6267,7 +6519,7 @@
       const rowHeight = 52;
       const baseHeight = 250;
       const totalBoxHeight = 72;
-      const sigSectionHeight = 165;
+      const sigSectionHeight = 235;
       const totalHeight = baseHeight + items.length * rowHeight + totalBoxHeight + sigSectionHeight;
 
       const outCanvas = document.createElement('canvas');
@@ -6372,12 +6624,15 @@
 
       const sigAreaY = y + 32;
       c.fillStyle = '#fffdf9';
-      c.fillRect(32, sigAreaY, outCanvas.width - 64, 120);
+      c.fillRect(32, sigAreaY, outCanvas.width - 64, 190);
       c.strokeStyle = '#bdbdbd';
       c.lineWidth = 1.5;
-      c.strokeRect(32, sigAreaY, outCanvas.width - 64, 120);
+      c.strokeRect(32, sigAreaY, outCanvas.width - 64, 190);
 
-      c.drawImage(signatureCanvas, 44, sigAreaY + 6, outCanvas.width - 88, 108);
+      // 依原比例置中，簽名不會被壓扁
+      const sigScale = Math.min((outCanvas.width - 88) / signatureCanvas.width, 178 / signatureCanvas.height);
+      const sigW = signatureCanvas.width * sigScale, sigH = signatureCanvas.height * sigScale;
+      c.drawImage(signatureCanvas, (outCanvas.width - sigW) / 2, sigAreaY + (190 - sigH) / 2, sigW, sigH);
 
       return outCanvas.toDataURL('image/png');
     }
@@ -6389,27 +6644,9 @@
       if (document.getElementById('btnSubmitForecast').disabled) return;
       const forecastDate = document.getElementById('forecastDate').value;
       const note = document.getElementById('forecastNote').value.trim();
-      const items = [];
-      let missingSpec = false;
-
-      document.querySelectorAll('#forecastItemList .item-card').forEach(card => {
-        const p = productPrices[card.querySelector('.f-variety').value] || productPrices[0];
-        const catties = parseFloat(card.querySelector('.f-qty').value) || 0;
-        const spec = isTomatoCategory(p.category) ? (card.querySelector('.f-spec').value || '') : '';
-        if (catties > 0) {
-          if (isTomatoCategory(p.category) && !spec) missingSpec = true;
-          items.push({ category: p.category, variety: p.variety, spec: spec, qty: catties, unit: '斤', catties: catties });
-        }
-      });
-
-      if (!forecastDate || items.length === 0) {
-        showToast('⚠️ 請選擇預計交貨日期並輸入預估斤數！');
-        return;
-      }
-      if (missingSpec) {
-        showToast('⚠️ 小番茄請務必點選「有蒂」或「去蒂」！');
-        return;
-      }
+      const problem = !forecastDate ? '請選擇交貨日期' : checkFlowItems('forecast');
+      if (problem) { showToast('⚠️ ' + problem); return; }
+      const items = flowCart.forecast.map(it => ({ category: it.category, variety: it.variety, spec: it.spec, qty: flowQty(it), unit: '斤', catties: flowQty(it) }));
 
       const idToken = getValidIdToken();
       if (!idToken) return;
@@ -6420,7 +6657,7 @@
 
       const resetBtn = () => {
         btn.disabled = false;
-        btn.innerText = '📤 送出下週交貨預報';
+        btn.innerText = '送出預報';
       };
 
       postSubmitOnce({
@@ -6449,9 +6686,14 @@
         }
         if (data.status === 'success' && data.receiptId) {
           currentForecastSubmitToken = generateSubmitToken();
-          btn.innerText = '✅ 已成功送出';
-          liff.sendMessages([{ type: 'text', text: `📅 交貨預報回執 #${data.receiptId}` }])
-            .finally(() => liff.closeWindow());
+          resetBtn();
+          const totalKg = Math.round(items.reduce((s, it) => s + it.qty, 0) * 10) / 10;
+          flowCart.forecast = [];
+          document.getElementById('forecastNote').value = '';
+          renderForecastFlow();
+          loadInitData();
+          showFlowDone('預報完成', [['回執編號', `#${data.receiptId}`], ['預計交貨日', formatShortDate(forecastDate)], ['預估總量', `${totalKg} 斤`]],
+            `📅 交貨預報回執 #${data.receiptId}`, '數量有變動，可以在「下週預報」修改或取消。');
         } else {
           throw new Error(data.message || '預報失敗');
         }
@@ -6459,54 +6701,26 @@
       .catch(err => {
         showToast('送出失敗：' + err.message);
         btn.disabled = false;
-        btn.innerText = '📤 送出下週交貨預報';
+        btn.innerText = '送出預報';
       });
     }
 
     function submitDelivery() {
       const deliveryDate = document.getElementById('deliveryDate').value;
-      const items = [];
-      const forecastRowIndices = [];
-      let missingSpec = false;
-
-      document.querySelectorAll('#deliveryItemList .item-card').forEach(card => {
-        const p = productPrices[card.querySelector('.d-variety').value] || productPrices[0];
-        const catties = parseFloat(card.querySelector('.d-qty').value) || 0;
-        const spec = isTomatoCategory(p.category) ? (card.querySelector('.d-spec').value || '') : '';
-        const fcRow = card.getAttribute('data-forecast-row');
-
-        if (catties > 0) {
-          if (isTomatoCategory(p.category) && !spec) missingSpec = true;
-          items.push({
-            category: p.category,
-            variety: p.variety,
-            spec: spec,
-            unitPrice: p.unitPrice,
-            updatedAt: p.updatedAt,
-            qty: catties,
-            unit: '斤',
-            catties: catties
-          });
-          if (fcRow) forecastRowIndices.push(Number(fcRow));
-        }
+      const problem = !deliveryDate ? '目前尚未開放交貨日期，請洽管理員' : checkFlowItems('delivery');
+      if (problem) { showToast('⚠️ ' + problem); goDeliveryStep(1); return; }
+      if (compressedPhotosBase64.length === 0) { goDeliveryStep(2); return; }
+      if (!hasSigned || signedContentKey !== getDeliveryContentKey()) {
+        goDeliveryStep(3);
+        showToast('⚠️ 請在框內簽名後再送出');
+        return;
+      }
+      const items = flowCart.delivery.map(it => {
+        const p = findProduct(it.category, it.variety);
+        const qty = flowQty(it);
+        return { category: it.category, variety: it.variety, spec: it.spec, unitPrice: p.unitPrice, updatedAt: p.updatedAt, qty: qty, unit: '斤', catties: qty };
       });
-
-      if (!deliveryDate || items.length === 0) {
-        showToast('⚠️ 請選擇實際交貨日期並填寫交貨斤數！');
-        return;
-      }
-      if (missingSpec) {
-        showToast('⚠️ 小番茄請務必點選「有蒂」或「去蒂」！');
-        return;
-      }
-      if (compressedPhotosBase64.length === 0) {
-        showToast('⚠️ 請務必上傳甜度檢測照片後再送出！');
-        return;
-      }
-      if (!hasSigned) {
-        showToast('⚠️ 請先在下方簽名框手寫簽名，完成電子簽收！');
-        return;
-      }
+      const forecastRowIndices = flowCart.delivery.map(it => it.forecastRowIndex).filter(Boolean);
 
       // 🛡️ 源頭防重複提醒：比對當日個人既有交貨紀錄
       const dupMatch = items.find(it =>
@@ -6537,14 +6751,15 @@
       if (!idToken) return;
 
       const btn = document.getElementById('btnSubmitDelivery');
+      isSubmittingDelivery = true;
       btn.disabled = true;
       btn.innerText = '⏳ 簽收憑證存檔中...';
 
       const compositeSignatureBase64 = buildCompositeReceiptDataUrl(deliveryDate, items, canvas);
 
       const resetBtn = () => {
-        btn.disabled = false;
-        btn.innerText = '✅ 確認簽收並送出交貨單';
+        isSubmittingDelivery = false;
+        updateDeliveryButtons();
       };
 
       postSubmitOnce({
@@ -6576,17 +6791,25 @@
         }
         if (data.status === 'success' && data.receiptId) {
           currentDeliverySubmitToken = generateSubmitToken();
-          btn.innerText = '✅ 已成功送出';
-          liff.sendMessages([{ type: 'text', text: `🧾 交貨簽收回執 #${data.receiptId}` }])
-            .finally(() => liff.closeWindow());
+          isSubmittingDelivery = false;
+          const totalKg = Math.round(items.reduce((s, it) => s + it.qty, 0) * 10) / 10;
+          const grandTotal = data.grandTotal !== undefined ? Number(data.grandTotal) : items.reduce((s, it) => s + Math.round(it.qty * it.unitPrice), 0);
+          flowCart.delivery = [];
+          compressedPhotosBase64 = [];
+          hasSigned = false;
+          signedContentKey = '';
+          goDeliveryStep(1);
+          loadInitData();
+          showFlowDone('交貨完成', [['回執編號', `#${data.receiptId}`], ['總斤數', `${totalKg} 斤`], ['預估貨款', `$${grandTotal.toLocaleString()}`]],
+            `🧾 交貨簽收回執 #${data.receiptId}`, '合作社驗收後，可以在「我的看板」查看。');
         } else {
           throw new Error(data.message || '交貨登記失敗');
         }
       })
       .catch(err => {
         showToast('交貨送出失敗：' + err.message);
-        btn.disabled = false;
-        btn.innerText = '✅ 確認簽收並送出交貨單';
+        isSubmittingDelivery = false;
+        updateDeliveryButtons();
       });
     }
   </script>
