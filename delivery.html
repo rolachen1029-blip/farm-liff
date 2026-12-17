@@ -485,6 +485,40 @@
       background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 8px; padding: 9px 10px; margin: 10px 0;
       font-size: 13px; color: #166534; cursor: pointer;
     }
+     /* 💰 貨款匯出快捷列與逐筆勾選結清樣式 */
+    .pay-export-actions { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+    .btn-pay-export-range {
+      flex: 1; min-width: 145px; background: #1d6f42; color: #fff; border: none; border-radius: 8px;
+      padding: 10px 10px; font-weight: bold; font-size: 13px; cursor: pointer;
+    }
+    .btn-pay-export-unpaid {
+      flex: 1; min-width: 145px; background: #c2410c; color: #fff; border: none; border-radius: 8px;
+      padding: 10px 10px; font-weight: bold; font-size: 13px; cursor: pointer;
+    }
+    .farmer-settle-btn-row { display: flex; gap: 6px; margin-top: 8px; }
+    .farmer-settle-btn-row .btn-dir-settle { flex: 2; margin-top: 0; }
+    .btn-dir-select-settle {
+      flex: 1; background: #faf5ff; color: #5b21b6; border: 1.5px solid #c4b5fd; border-radius: 8px;
+      padding: 10px 8px; font-weight: bold; font-size: 13px; cursor: pointer; white-space: nowrap;
+    }
+    .partial-settle-box {
+      margin-top: 8px; padding: 10px; border-radius: 10px;
+      background: #faf5ff; border: 1.5px solid #c4b5fd;
+    }
+    .partial-settle-row {
+      display: flex; align-items: flex-start; gap: 8px; padding: 7px 8px; margin-top: 5px;
+      background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 12.5px; cursor: pointer;
+    }
+    .partial-settle-footer {
+      margin-top: 8px; padding-top: 8px; border-top: 1px dashed #c4b5fd;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+      font-size: 13px; font-weight: bold; color: #4c1d95;
+    }
+    .btn-partial-confirm {
+      background: #5b21b6; color: #fff; border: none; border-radius: 7px;
+      padding: 8px 12px; font-weight: bold; font-size: 13px; cursor: pointer;
+    }
+
   </style>
 </head>
 <body>
@@ -589,6 +623,7 @@
       <div style="display:flex; gap:6px; margin-bottom:12px; flex-wrap:wrap;">
         <button type="button" onclick="downloadLatestExcel()" style="flex:1; min-width:170px; padding:11px 8px; background:#1d6f42; color:#fff; border:none; border-radius:8px; font-weight:bold; font-size:13.5px; cursor:pointer;">⬇️ 再次下載完整版 .xlsx</button>
         <button type="button" id="btnPrintAllChannels" onclick="openChannelPrintPreview('ALL')" style="flex:1; min-width:170px; padding:11px 8px; background:#1e40af; color:#fff; border:none; border-radius:8px; font-weight:bold; font-size:13.5px; cursor:pointer;">🖨️ 全部通路一次列印（自動換頁）</button>
+        <button type="button" id="btnPrintPaymentSheet" onclick="openPaymentPrintPreview()" style="display:none; flex:1; min-width:170px; padding:11px 8px; background:#4a148c; color:#fff; border:none; border-radius:8px; font-weight:bold; font-size:13.5px; cursor:pointer;">🖨️ 列印出納請款總表（含簽領）</button>
       </div>
 
       <!-- 🏪 各通路獨立匯出／各別印出操作區 -->
@@ -965,6 +1000,18 @@
         <div style="flex:1;"><span style="font-size:12px; color:#666;">起始日</span><input type="date" id="dirStartDate" onchange="renderDirectorViews()"></div>
         <div style="flex:1;"><span style="font-size:12px; color:#666;">結束日</span><input type="date" id="dirEndDate" onchange="renderDirectorViews()"></div>
       </div>
+    <div class="dash-filter-bar" style="margin-bottom:8px;">
+        <select id="dirPayExportStatus" style="margin-top:0; padding:8px; font-size:13.5px; border-color:#86efac;">
+          <option value="ALL">💰 區間匯出：全部交貨單</option>
+          <option value="UNPAID">⏳ 區間匯出：僅未結算</option>
+          <option value="PAID">✅ 區間匯出：僅已結算</option>
+        </select>
+      </div>
+
+      <div class="pay-export-actions">
+        <button type="button" class="btn-pay-export-range" onclick="exportPaymentStatementExcel('RANGE', this)">📥 匯出區間貨款明細表</button>
+        <button type="button" class="btn-pay-export-unpaid" onclick="exportPaymentStatementExcel('ALL_UNPAID', this)">⏳ 匯出「全部未結算」總表</button>
+      </div>
 
       <div class="kpi-grid">
         <div class="kpi-card purple">
@@ -1251,6 +1298,8 @@
     let lastRegionSummaryText = "";
     let lastForecastDiffText = "";
     let latestExcelPayload = null;
+    let latestPaymentExportInfo = null;
+    let expandedPartialFarmers = new Set();
     let pendingSettlePayload = null;
     let activeStatementFarmerName = "";
     let lastStatementText = "";
@@ -2206,7 +2255,7 @@
       const farmerMap = {};
       filteredDel.forEach(r => {
         if (!farmerMap[r.farmerName]) {
-          farmerMap[r.farmerName] = { region: r.region || '未分類', catties: 0, totalPay: 0, unpaid: 0, count: 0, unpaidRows: [] };
+          farmerMap[r.farmerName] = { region: r.region || '未分類', catties: 0, totalPay: 0, unpaid: 0, count: 0, unpaidRows: [], unpaidItems: [] };
         }
         farmerMap[r.farmerName].catties += (parseFloat(r.catties) || 0);
         farmerMap[r.farmerName].totalPay += (parseFloat(r.totalPrice) || 0);
@@ -2214,6 +2263,7 @@
         if (!String(r.payStatus || '').includes('已結算') && !String(r.payStatus || '').includes('已撥款')) {
           farmerMap[r.farmerName].unpaid += (parseFloat(r.totalPrice) || 0);
           farmerMap[r.farmerName].unpaidRows.push(r.rowIndex);
+          farmerMap[r.farmerName].unpaidItems.push(r);
         }
       });
 
@@ -2224,11 +2274,39 @@
         return;
       }
 
-      container.innerHTML = names.map(name => {
+      container.innerHTML = names.map((name, fIdx) => {
         const info = farmerMap[name];
         const safeName = escapeHtml(name);
+        const isPartialOpen = expandedPartialFarmers.has(name);
+
+        const partialPanelHtml = (info.unpaid > 0 && isPartialOpen) ? `
+          <div id="partialSettleBox_${fIdx}" data-farmer="${safeName}" class="partial-settle-box">
+            <div style="font-size:12.5px; font-weight:bold; color:#4c1d95; margin-bottom:4px;">☑ 勾選要「本次結清」的單據（例如 5 筆只結 3 筆）：</div>
+            ${info.unpaidItems.map(it => {
+              const specTxt = it.spec ? `(${it.spec})` : '';
+              return `
+                <label class="partial-settle-row">
+                  <input type="checkbox" class="ps-chk" data-row="${it.rowIndex}" data-amt="${Math.round(it.totalPrice || 0)}" checked onchange="updatePartialSettleSummary(${fIdx})" style="width:16px; height:16px; margin-top:2px; flex-shrink:0;">
+                  <span style="flex:1;">
+                    <b>${escapeHtml((it.deliveryDate || '').slice(5))} ${escapeHtml(it.category)}－${escapeHtml(it.variety)}${escapeHtml(specTxt)}</b><br>
+                    <span style="color:#64748b;">${formatSingleRecordCatties(it.catties, it.category)} × $${it.unitPrice}（${escapeHtml(it.verifyStatus)}）</span>
+                  </span>
+                  <b style="color:#bf360c; white-space:nowrap;">$${Math.round(it.totalPrice || 0).toLocaleString()}</b>
+                </label>
+              `;
+            }).join('')}
+            <div class="partial-settle-footer">
+              <span id="psSummaryText_${fIdx}">已勾選 ${info.unpaidItems.length} 筆｜合計 $${Math.round(info.unpaid).toLocaleString()} 元</span>
+              <button type="button" class="btn-partial-confirm" onclick="openPartialSettleModal(${fIdx})">✅ 結清勾選項目</button>
+            </div>
+          </div>
+        ` : '';
+
         const btn = info.unpaid > 0
-          ? `<button type="button" class="btn-dir-settle" data-farmer="${safeName}" data-rows="${info.unpaidRows.join(',')}" data-amt="${Math.round(info.unpaid)}" onclick="settleFarmerPayments(this)">✅ 一鍵結清 ${safeName} 未撥款（$${Math.round(info.unpaid).toLocaleString()} 元）</button>`
+          ? `<div class="farmer-settle-btn-row">
+               <button type="button" class="btn-dir-settle" data-farmer="${safeName}" data-rows="${info.unpaidRows.join(',')}" data-amt="${Math.round(info.unpaid)}" onclick="settleFarmerPayments(this)">✅ 一鍵結清（$${Math.round(info.unpaid).toLocaleString()} 元）</button>
+               <button type="button" class="btn-dir-select-settle" data-farmer="${safeName}" onclick="togglePartialSettlePanel(this.getAttribute('data-farmer'))">☑ 勾選結清 (${info.unpaidItems.length}筆)</button>
+             </div>`
           : `<div style="margin-top:8px; text-align:center; color:#2e7d32; font-weight:bold; font-size:13px;">✅ 本區間貨款已全數結清</div>`;
         const stmtBtn = `<button type="button" class="btn-dir-statement" data-farmer="${safeName}" onclick="openStatementModal(this.getAttribute('data-farmer'))">🧾 檢視／發送對帳單（LINE推播・圖檔・複製）</button>`;
         return `
@@ -2240,11 +2318,57 @@
             <div style="font-size:14px; margin-top:5px;">實收：<b>${Math.round(info.catties * 10) / 10} 斤</b> ｜ 應付：<b>$${Math.round(info.totalPay).toLocaleString()} 元</b></div>
             <div style="font-size:14px; color:#e65100; margin-top:2px;">未結算餘額：<b>$${Math.round(info.unpaid).toLocaleString()} 元</b></div>
             ${btn}
+            ${partialPanelHtml}
             ${stmtBtn}
           </div>
         `;
       }).join('');
     }
+
+    function togglePartialSettlePanel(farmerName) {
+      if (expandedPartialFarmers.has(farmerName)) expandedPartialFarmers.delete(farmerName);
+      else expandedPartialFarmers.add(farmerName);
+      renderDirectorViews();
+    }
+
+    function updatePartialSettleSummary(fIdx) {
+      const box = document.getElementById(`partialSettleBox_${fIdx}`);
+      if (!box) return;
+      let cnt = 0, sum = 0;
+      box.querySelectorAll('.ps-chk:checked').forEach(chk => {
+        cnt += 1;
+        sum += Number(chk.getAttribute('data-amt')) || 0;
+      });
+      const txtEl = document.getElementById(`psSummaryText_${fIdx}`);
+      if (txtEl) txtEl.innerText = `已勾選 ${cnt} 筆｜合計 $${sum.toLocaleString()} 元`;
+    }
+
+    function openPartialSettleModal(fIdx) {
+      const box = document.getElementById(`partialSettleBox_${fIdx}`);
+      if (!box) return;
+      const farmerName = box.getAttribute('data-farmer') || '';
+      const checked = Array.from(box.querySelectorAll('.ps-chk:checked'));
+      if (checked.length === 0) {
+        showToast('⚠️ 請至少勾選 1 筆要結清的交貨單據');
+        return;
+      }
+      const rowIndices = checked.map(c => parseInt(c.getAttribute('data-row'), 10)).filter(n => !isNaN(n) && n >= 2);
+      const totalAmt = checked.reduce((s, c) => s + (Number(c.getAttribute('data-amt')) || 0), 0);
+      const dateRange = getSettlementDateRangeLabel();
+
+      pendingSettlePayload = { farmerName, rowIndices, totalAmt, dateRange };
+      document.getElementById('settleConfirmSummary').innerHTML = `
+        👨‍🌾 農友：<b>${escapeHtml(farmerName)}</b><br>
+        📅 對帳區間：<b>${escapeHtml(dateRange)}</b><br>
+        ☑ 本次局部結清筆數：<b>${rowIndices.length} 筆</b>（未勾選項目將保留為未結算）<br>
+        💰 結算撥款總額：<b style="color:#bf360c; font-size:17px;">$${totalAmt.toLocaleString()} 元</b>
+      `;
+      document.getElementById('settleRemitNoteInput').value = '';
+      document.getElementById('chkSettleSendLine').checked = true;
+      updateSettleConfirmBtnText();
+      document.getElementById('settleConfirmModal').style.display = 'flex';
+    }
+
 
     function getSettlementDateRangeLabel() {
       const start = document.getElementById('dirStartDate')?.value || '';
@@ -4089,6 +4213,8 @@
         document.getElementById('excelDriveStatusBox').innerHTML = statusHtml;
         document.getElementById('excelFileNameText').innerHTML = `檔案名稱：<b>${escapeHtml(latestExcelPayload.fileName)}</b><br>內含工作表：農民預報實交差異明細、各農友達成率彙總`;
         const btnPrintAll = document.getElementById('btnPrintAllChannels');
+        const btnPrintPay = document.getElementById('btnPrintPaymentSheet');
+        if (btnPrintPay) btnPrintPay.style.display = 'none';
         if (btnPrintAll) btnPrintAll.style.display = 'none';
         const perChanSec = document.getElementById('excelPerChannelSection');
         if (perChanSec) perChanSec.style.display = 'none';
@@ -4218,7 +4344,309 @@
         wsChan['!cols'] = [{ wch: 6 }, { wch: 12 }, { wch: 10 }, { wch: 8 }, { wch: 9 }, { wch: 12 }, { wch: 14 }, { wch: 8 }, { wch: 10 }, { wch: 22 }, { wch: 16 }];
         XLSX.utils.book_append_sheet(wb, wsChan, sName);
       });
+      // 💰 若為「貨款明細與總計報表」，額外為每位農友建立獨立對帳工作表（方案 A/B）
+      if (payload.isPaymentReport && Array.isArray(payload.farmerSheets)) {
+        payload.farmerSheets.forEach((fs, idx) => {
+          let fSheetName = sanitizeSheetName(`${fs.farmerName}_對帳`);
+          if (usedNames.has(fSheetName)) fSheetName = sanitizeSheetName(`${fs.farmerName}_${idx + 1}`);
+          usedNames.add(fSheetName);
+          const wsF = XLSX.utils.aoa_to_sheet(fs.rows);
+          wsF['!cols'] = [{ wch: 12 }, { wch: 14 }, { wch: 8 }, { wch: 10 }, { wch: 10 }, { wch: 18 }, { wch: 10 }, { wch: 11 }, { wch: 11 }, { wch: 10 }];
+          XLSX.utils.book_append_sheet(wb, wsF, fSheetName);
+        });
+      }
+
       return wb;
+    }
+// =========================================================
+    // 💰 貨款明細表與數量金額總計匯出（區間／全部未結算／每農友分頁／出納請款列印）
+    // =========================================================
+    function exportPaymentStatementExcel(mode, btn) {
+      if (isExportingExcel) return;
+      const isAllUnpaid = (mode === 'ALL_UNPAID');
+      const start = isAllUnpaid ? '' : (document.getElementById('dirStartDate')?.value || '');
+      const end = isAllUnpaid ? '' : (document.getElementById('dirEndDate')?.value || '');
+      const statusFilter = isAllUnpaid ? 'UNPAID' : (document.getElementById('dirPayExportStatus')?.value || 'ALL');
+      const isPaidRec = r => String(r.payStatus || '').includes('已結算') || String(r.payStatus || '').includes('已撥款');
+
+      const records = (directorData.deliveries || [])
+        .filter(r => {
+          if (start && r.deliveryDate < start) return false;
+          if (end && r.deliveryDate > end) return false;
+          if (statusFilter === 'UNPAID') return !isPaidRec(r);
+          if (statusFilter === 'PAID') return isPaidRec(r);
+          return true;
+        })
+        .slice()
+        .sort((a, b) => String(a.deliveryDate || '').localeCompare(String(b.deliveryDate || '')) || String(a.farmerName || '').localeCompare(String(b.farmerName || '')));
+
+      if (records.length === 0) {
+        showToast('⚠️ 目前沒有符合條件的交貨貨款紀錄');
+        return;
+      }
+
+      const round1 = n => Math.round(n * 10) / 10;
+      const farmerAgg = {};
+      let grandCatties = 0, grandPieces = 0, grandPay = 0, grandPaid = 0, grandUnpaid = 0;
+
+      records.forEach(r => {
+        const fname = r.farmerName || '未命名農友';
+        if (!farmerAgg[fname]) {
+          farmerAgg[fname] = {
+            farmerName: fname, region: r.region || '未分類',
+            count: 0, catties: 0, tomatoPieces: 0,
+            totalPay: 0, paidPay: 0, unpaidPay: 0, items: []
+          };
+        }
+        const qty = parseFloat(r.catties) || 0;
+        const pcs = isTomatoCategory(r.category) ? calcSingleTomatoPieces(qty) : 0;
+        const amt = Math.round(parseFloat(r.totalPrice) || (qty * (parseFloat(r.unitPrice) || 0)));
+        const paid = isPaidRec(r);
+
+        const g = farmerAgg[fname];
+        g.count += 1; g.catties += qty; g.tomatoPieces += pcs; g.totalPay += amt;
+        if (paid) g.paidPay += amt; else g.unpaidPay += amt;
+        g.items.push(r);
+
+        grandCatties += qty; grandPieces += pcs; grandPay += amt;
+        if (paid) grandPaid += amt; else grandUnpaid += amt;
+      });
+
+      const rangeLabel = isAllUnpaid
+        ? '歷年截至目前_全部未結算'
+        : ((start && end) ? (start === end ? start : `${start}_至_${end}`) : (start ? `${start}_起` : (end ? `至_${end}` : '全部日期')));
+      const statusLabel = isAllUnpaid ? '全部未結算' : (statusFilter === 'UNPAID' ? '未結算' : (statusFilter === 'PAID' ? '已結算' : '全部貨款'));
+
+      const sheet1Header = ['農友姓名', '地區', '交貨筆數', '總斤數(斤)', '小番茄計件數', '應付總金額(元)', '已結算金額(元)', '未結算金額(元)'];
+      const sheet1Rows = [
+        sheet1Header,
+        ...Object.values(farmerAgg).map(g => [
+          g.farmerName, g.region, g.count, round1(g.catties),
+          g.tomatoPieces > 0 ? g.tomatoPieces : '-',
+          Math.round(g.totalPay), Math.round(g.paidPay), Math.round(g.unpaidPay)
+        ]),
+        ['全社合計', '', records.length, round1(grandCatties), grandPieces > 0 ? grandPieces : '-', Math.round(grandPay), Math.round(grandPaid), Math.round(grandUnpaid)]
+      ];
+
+      const sheet2Header = ['交貨日期', '農友姓名', '地區', '品項', '品種', '規格', '通路', '交貨斤數(斤)', '小番茄計件數', '單價(元/斤)', '小計金額(元)', '驗收狀態', '貨款狀態', '回執編號'];
+      const sheet2Rows = [
+        sheet2Header,
+        ...records.map(r => {
+          const qty = round1(parseFloat(r.catties) || 0);
+          const pcs = isTomatoCategory(r.category) ? calcSingleTomatoPieces(qty) : 0;
+          const amt = Math.round(parseFloat(r.totalPrice) || (qty * (parseFloat(r.unitPrice) || 0)));
+          return [
+            r.deliveryDate, r.farmerName, r.region || '-', r.category, r.variety, r.spec || '-', r.channel || '-',
+            qty, pcs > 0 ? pcs : '-', parseFloat(r.unitPrice) || 0, amt,
+            r.verifyStatus || '待管理員驗收', r.payStatus || '未結算', r.receiptId || '-'
+          ];
+        }),
+        ['數量金額總計', `共 ${records.length} 筆`, '', '', '', '', '', round1(grandCatties), grandPieces > 0 ? grandPieces : '-', '', Math.round(grandPay), `已結 $${Math.round(grandPaid).toLocaleString()}`, `未結 $${Math.round(grandUnpaid).toLocaleString()}`, '']
+      ];
+
+      const farmerSheets = Object.values(farmerAgg).map(g => {
+        let fCat = 0, fAmt = 0;
+        const rows = [
+          [`然婕軒合作社｜${g.farmerName}（${g.region}）貨款明細表（${rangeLabel}）`],
+          ['交貨日期', '品項－品種', '規格', '通路', '斤數(斤)', '件數換算', '單價($/斤)', '小計(元)', '驗收狀態', '貨款狀態'],
+          ...g.items.map(it => {
+            const q = round1(parseFloat(it.catties) || 0);
+            const a = Math.round(parseFloat(it.totalPrice) || 0);
+            fCat += q; fAmt += a;
+            return [it.deliveryDate, `${it.category}－${it.variety}`, it.spec || '-', it.channel || '-', q, isTomatoCategory(it.category) ? formatSingleTomatoDetail(q) : '-', parseFloat(it.unitPrice) || 0, a, it.verifyStatus, it.payStatus];
+          }),
+          ['合計', `共 ${g.items.length} 筆`, '', '', round1(fCat), '', '', Math.round(fAmt), '', '']
+        ];
+        return { farmerName: g.farmerName, region: g.region, count: g.items.length, catties: round1(fCat), totalPay: Math.round(fAmt), rows };
+      });
+
+      let fileName = `然婕軒合作社_貨款明細表_${statusLabel}_${rangeLabel}.xlsx`;
+      latestExcelPayload = {
+        isForecast: false, isDiffReport: false, isPaymentReport: true,
+        sheet1Name: '各農友貨款彙總', sheet2Name: '貨款逐筆明細表',
+        dateLabel: rangeLabel, fileName: fileName,
+        sheet1Rows: sheet1Rows, sheet2Rows: sheet2Rows,
+        channelBundles: [], farmerSheets: farmerSheets,
+        downloadUrl: '', fileUrl: '', fileId: ''
+      };
+
+      latestPaymentExportInfo = {
+        rangeLabel: rangeLabel.replace(/_/g, ' '), statusLabel: statusLabel,
+        count: records.length, totalCatties: round1(grandCatties), totalPieces: grandPieces,
+        totalPay: Math.round(grandPay), paidPay: Math.round(grandPaid), unpaidPay: Math.round(grandUnpaid),
+        farmerSummaries: Object.values(farmerAgg).map(g => ({
+          farmerName: g.farmerName, region: g.region, count: g.count,
+          catties: round1(g.catties), tomatoPieces: g.tomatoPieces,
+          totalPay: Math.round(g.totalPay), paidPay: Math.round(g.paidPay), unpaidPay: Math.round(g.unpaidPay)
+        }))
+      };
+
+      let fileBase64 = '';
+      try {
+        if (typeof XLSX !== 'undefined') {
+          const wb = buildWorkbookFromPayload(latestExcelPayload);
+          fileBase64 = XLSX.write(wb, { bookType: 'xlsx', type: 'base64' });
+        } else {
+          fileName = fileName.replace(/\.xlsx$/, '.csv');
+          latestExcelPayload.fileName = fileName;
+          const csv = '\uFEFF' + sheet2Rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+          fileBase64 = btoa(unescape(encodeURIComponent(csv)));
+        }
+      } catch (err) {
+        showToast('⚠️ 產生貨款 Excel 失敗：' + err.message);
+        return;
+      }
+
+      const buildTableHtml = rows => {
+        const head = `<tr>${rows[0].map(c => `<th>${escapeHtml(c)}</th>`).join('')}</tr>`;
+        const body = rows.slice(1).map((r, i) => {
+          const isLast = (i === rows.length - 2);
+          return `<tr class="${isLast ? 'total-row' : ''}">${r.map(c => `<td>${escapeHtml(c)}</td>`).join('')}</tr>`;
+        }).join('');
+        return `<table class="excel-preview-table"><thead>${head}</thead><tbody>${body}</tbody></table>`;
+      };
+
+      const renderPayModal = (statusHtml) => {
+        document.getElementById('excelModalTitle').innerText = `💰 貨款明細與總計（${statusLabel}）`;
+        document.getElementById('excelDriveStatusBox').innerHTML = statusHtml;
+        document.getElementById('excelFileNameText').innerHTML =
+          `檔案名稱：<b>${escapeHtml(latestExcelPayload.fileName)}</b><br>` +
+          `總計：<b>${round1(grandCatties)} 斤</b>（共 ${records.length} 筆${grandPieces > 0 ? `・🍅 小番茄 ${grandPieces} 件` : ''}）｜ ` +
+          `應付 <b>$${Math.round(grandPay).toLocaleString()}</b>（已結 $${Math.round(grandPaid).toLocaleString()}／未結 $${Math.round(grandUnpaid).toLocaleString()}）<br>` +
+          `內含工作表：各農友貨款彙總、貨款逐筆明細表 ＋ <b>${farmerSheets.length} 位農友獨立對帳分頁</b>`;
+
+        const btnPrintAll = document.getElementById('btnPrintAllChannels');
+        if (btnPrintAll) btnPrintAll.style.display = 'none';
+        const btnPrintPay = document.getElementById('btnPrintPaymentSheet');
+        if (btnPrintPay) btnPrintPay.style.display = 'block';
+        const perChanSec = document.getElementById('excelPerChannelSection');
+        if (perChanSec) perChanSec.style.display = 'none';
+
+        const t1 = document.getElementById('excelSheet1Title');
+        const t2 = document.getElementById('excelSheet2Title');
+        if (t1) t1.innerText = '📊 工作表 1：各農友貨款彙總（出納匯款速查）';
+        if (t2) t2.innerText = '📄 工作表 2：貨款逐筆明細與數量金額總計';
+        document.getElementById('excelSheet1Preview').innerHTML = buildTableHtml(sheet1Rows);
+        document.getElementById('excelSheet2Preview').innerHTML = buildTableHtml(sheet2Rows);
+        document.getElementById('excelPreviewModal').style.display = 'flex';
+      };
+
+      const idToken = getValidIdToken();
+      if (!idToken) return;
+
+      isExportingExcel = true;
+      const origText = btn ? btn.innerText : '';
+      if (btn) { btn.disabled = true; btn.innerText = '⏳ 存入私人財務雲端...'; }
+
+      fetch(GAS_API_URL, {
+        method: 'POST',
+        body: JSON.stringify({
+          action: 'saveChannelExcel',
+          idToken: idToken,
+          reportType: 'FINANCE',
+          fileName: latestExcelPayload.fileName,
+          fileBase64: fileBase64
+        })
+      })
+      .then(res => res.json())
+      .then(data => {
+        isExportingExcel = false;
+        if (btn) { btn.disabled = false; btn.innerText = origText; }
+        if (handleAuthError(data)) return;
+
+        if (data.status === 'success' && data.fileId) {
+          latestExcelPayload.fileId = data.fileId;
+          latestExcelPayload.fileUrl = data.fileUrl || '';
+          renderPayModal(`🔒 財務報表已存入獨立私人資料夾「<b>${escapeHtml(data.folderName || '然婕軒合作社_財務貨款報表')}</b>」（<b>未設公開分享</b>，僅限管理員帳號驗證後下載/檢視）！`);
+          downloadPrivateFinanceFile(data.fileId, latestExcelPayload.fileName);
+        } else {
+          renderPayModal(`⚠️ 雲端存檔未完成（${escapeHtml(data.message || '改為本機下載')}），請點上方「⬇️ 再次下載完整版 .xlsx」。`);
+        }
+      })
+      .catch(() => {
+        isExportingExcel = false;
+        if (btn) { btn.disabled = false; btn.innerText = origText; }
+        renderPayModal('⚠️ 雲端連線異常，已改為本機預覽模式，您仍可直接下載或列印出納請款總表。');
+      });
+    }
+
+    function downloadPrivateFinanceFile(fileId, fileName) {
+      const idToken = getValidIdToken();
+      if (!idToken || !fileId) return;
+      fetch(`${GAS_API_URL}?action=getProtectedImage&idToken=${encodeURIComponent(idToken)}&fileId=${encodeURIComponent(fileId)}`)
+        .then(res => res.json())
+        .then(data => {
+          if (handleAuthError(data)) return;
+          if (data.status === 'success' && data.dataUrl) {
+            const a = document.createElement('a');
+            a.href = data.dataUrl;
+            a.download = fileName || '財務貨款報表.xlsx';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+          }
+        })
+        .catch(() => {});
+    }
+
+    function openPaymentPrintPreview() {
+      if (!latestPaymentExportInfo) return;
+      const info = latestPaymentExportInfo;
+      const rowsHtml = info.farmerSummaries.map(g => `
+        <tr>
+          <td><b>${escapeHtml(g.farmerName)}</b></td>
+          <td>${escapeHtml(g.region)}</td>
+          <td style="text-align:right;">${g.count}</td>
+          <td style="text-align:right;">${g.catties}</td>
+          <td style="text-align:right;">${g.tomatoPieces > 0 ? g.tomatoPieces : '-'}</td>
+          <td style="text-align:right;">$${g.unpaidPay.toLocaleString()}</td>
+          <td style="text-align:right;"><b>$${g.totalPay.toLocaleString()}</b></td>
+          <td style="min-width:95px;"></td>
+        </tr>
+      `).join('');
+
+      document.getElementById('printModalTitle').innerText = `🖨️ 出納貨款請款／簽領總表（${info.statusLabel}）`;
+      document.getElementById('printSheetContent').innerHTML = `
+        <div class="print-sheet-page">
+          <div class="print-sheet-header">
+            <div>
+              <div style="font-size:12px; color:#475569; font-weight:bold;">然婕軒合作社｜農友貨款結算與簽領表</div>
+              <div style="font-size:18.5px; font-weight:bold; color:#0f172a; margin-top:2px;">💰 ${escapeHtml(info.statusLabel)}明細總計</div>
+            </div>
+            <div style="text-align:right; font-size:12.5px; color:#334155;">
+              <div>期間／範圍：<b>${escapeHtml(info.rangeLabel)}</b></div>
+              <div>總斤數：<b>${info.totalCatties} 斤</b>（${info.count} 筆）｜ 總金額：<b>$${info.totalPay.toLocaleString()} 元</b></div>
+            </div>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="print-sheet-table">
+              <thead>
+                <tr>
+                  <th>農友</th><th>地區</th><th style="text-align:right;">筆數</th><th style="text-align:right;">斤數</th>
+                  <th style="text-align:right;">番茄件</th><th style="text-align:right;">未結算</th><th style="text-align:right;">應付總額</th><th>領款／匯款確認</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rowsHtml}
+                <tr class="print-total-row">
+                  <td colspan="2">全社總計</td>
+                  <td style="text-align:right;">${info.count}</td>
+                  <td style="text-align:right;">${info.totalCatties}</td>
+                  <td style="text-align:right;">${info.totalPieces > 0 ? info.totalPieces : '-'}</td>
+                  <td style="text-align:right;">$${info.unpaidPay.toLocaleString()}</td>
+                  <td style="text-align:right;">$${info.totalPay.toLocaleString()}</td>
+                  <td></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="print-sign-footer">
+            <span>出納製表：________________</span>
+            <span>理事長／會計核准：________________</span>
+          </div>
+        </div>
+      `;
+      document.getElementById('printSheetModal').style.display = 'flex';
     }
 
     function exportChannelExcel(mode, dateFilter, btn, channelFilter) {
@@ -4386,6 +4814,8 @@
           (channelBundles.length > 0 ? `<br>內含工作表：各通路彙總總表、小番茄分類彙總 ＋ <b>${escapeHtml(channelBundles.map(b => b.chName).join('、'))}</b> 獨立分頁` : '');
 
         const btnPrintAll = document.getElementById('btnPrintAllChannels');
+        const btnPrintPay = document.getElementById('btnPrintPaymentSheet');
+        if (btnPrintPay) btnPrintPay.style.display = 'none';
         if (btnPrintAll) btnPrintAll.style.display = (!isForecast && channelBundles.length > 0) ? 'block' : 'none';
 
         const perChanSec = document.getElementById('excelPerChannelSection');
@@ -4460,6 +4890,11 @@
 
     function downloadLatestExcel() {
       if (!latestExcelPayload) return;
+      if (latestExcelPayload.isPaymentReport && latestExcelPayload.fileId) {
+        downloadPrivateFinanceFile(latestExcelPayload.fileId, latestExcelPayload.fileName);
+        showToast(`🔒 正在下載私人財務報表 ${latestExcelPayload.fileName}`);
+        return;
+      }
       if (latestExcelPayload.downloadUrl) {
         triggerExternalDownload(latestExcelPayload.downloadUrl);
         return;
