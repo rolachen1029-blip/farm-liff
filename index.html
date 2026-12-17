@@ -85,7 +85,7 @@
     <div style="background: #fff; padding: 20px; border-radius: 12px; width: 85%; max-width: 300px; text-align: center;">
       <h3 style="margin-top: 0; color: #2e7d32;">🌾 首次使用綁定</h3>
       <p style="font-size: 14px; color: #666;">請輸入您的<b>真實姓名</b>（僅需輸入一次）：</p>
-      <input type="text" id="inputBindName" placeholder="例如：蔡勝豪" style="width: 100%; padding: 10px; font-size: 16px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; margin-bottom: 15px;">
+      <input type="text" id="inputBindName" placeholder="例如：王小明" style="width: 100%; padding: 10px; font-size: 16px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; margin-bottom: 15px;">
       <button onclick="submitBinding()" style="width: 100%; padding: 12px; background: #2e7d32; color: #fff; border: none; border-radius: 6px; font-size: 16px; font-weight: bold;">確認送出</button>
     </div>
   </div>
@@ -246,12 +246,23 @@
         .replace(/'/g, '&#39;');
     }
 
-    function getAuthQuery() {
+    // 台灣時間的今天（yyyy-MM-dd），不受手機時區影響，早上 8 點前也不會變成昨天
+    function getTaiwanToday() {
+      return new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10);
+    }
+
+    // 🔒 [資安] 一律使用 LINE ID Token，且改用 POST 傳送（不出現在網址上）
+    function requireIdToken() {
       const idToken = liff.getIDToken();
-      if (idToken) {
-        return `idToken=${encodeURIComponent(idToken)}`;
-      }
-      return `userId=${encodeURIComponent(currentUserId)}`;
+      if (!idToken) alert('無法取得 LINE 身分憑證，請關閉此頁面後重新由 LINE 開啟。');
+      return idToken || '';
+    }
+
+    function fetchFromGas(action, idToken, extra) {
+      return fetch(GAS_API_URL, {
+        method: 'POST',
+        body: JSON.stringify(Object.assign({}, extra || {}, { action: action, idToken: idToken }))
+      });
     }
 
     function handleAuthError(resObj) {
@@ -268,7 +279,7 @@
     }
 
     window.onload = function() {
-      const today = new Date().toISOString().split('T')[0];
+      const today = getTaiwanToday();
       document.getElementById('workDateSelect').value = today;
 
       liff.init({ liffId: MY_LIFF_ID }).then(() => {
@@ -286,7 +297,9 @@
     };
 
     function loadAllData(userId) {
-      fetch(`${GAS_API_URL}?action=getAllInitData&${getAuthQuery()}`)
+      const idToken = requireIdToken();
+      if (!idToken) return;
+      fetchFromGas('getAllInitData', idToken)
         .then(res => res.json())
         .then(data => {
           if (handleAuthError(data)) return;
@@ -398,18 +411,21 @@
         return;
       }
 
+      const idToken = requireIdToken();
+      if (!idToken) return;
+
       fetch(GAS_API_URL, {
         method: "POST",
         body: JSON.stringify({
           action: "bindFarmer",
-          idToken: liff.getIDToken() || "",
-          lineUserId: currentUserId,
+          idToken: idToken,
           userName: nameInput
         })
       })
       .then(res => res.json())
       .then(data => {
         if (handleAuthError(data)) return;
+        if (data.status === 'error') throw new Error(data.message || '綁定失敗');
         alert("綁定成功！歡迎 " + nameInput + " 農友");
         document.getElementById("bindModal").style.display = "none";
         loadAllData(currentUserId);
@@ -644,8 +660,10 @@
 
     function loadMyHistory() {
       const listDiv = document.getElementById('historyList');
+      const idToken = requireIdToken();
+      if (!idToken) return;
       listDiv.innerHTML = '⏳ 讀取中...';
-      fetch(`${GAS_API_URL}?action=getMyHistory&${getAuthQuery()}`)
+      fetchFromGas('getMyHistory', idToken)
         .then(res => res.json())
         .then(records => {
           if (handleAuthError(records)) return;
@@ -676,7 +694,7 @@
 
       switchTab('input');
       window.scrollTo({ top: 0, behavior: 'smooth' });
-      const today = new Date().toISOString().split('T')[0];
+      const today = getTaiwanToday();
       document.getElementById('workDateSelect').value = today;
 
       if (r.field) {
@@ -733,53 +751,59 @@
       alert(`✅ 已帶入「${r.field} - ${r.action}」的配方！\n日期已自動設為今天 (${today})，確認無誤即可送出。`);
     }
 
-    let rawCalendarRecords = [];
+    let calendarRangeCache = new Map(); // 依月份讀取，看過的月份不重複下載
 
     function loadMyCalendar() {
-      fetch(`${GAS_API_URL}?action=getMyHistory&${getAuthQuery()}`)
-        .then(res => res.json())
-        .then(records => {
-          if (handleAuthError(records)) return;
-          rawCalendarRecords = records || [];
-          setupCalendarFilterOptions(rawCalendarRecords);
-          renderCalendar(rawCalendarRecords);
-        });
+      calendarRangeCache = new Map();
+      renderCalendar();
+    }
+
+    // 取得日曆目前顯示範圍內的全部紀錄
+    function fetchCalendarRange(start, end) {
+      const key = start + '~' + end;
+      if (!calendarRangeCache.has(key)) {
+        const idToken = requireIdToken();
+        if (!idToken) return Promise.resolve([]);
+        const job = fetchFromGas('getMyHistory', idToken, { start: start, end: end })
+          .then(res => res.json())
+          .then(records => {
+            if (handleAuthError(records)) return [];
+            if (!Array.isArray(records)) throw new Error('讀取失敗');
+            return records;
+          });
+        job.catch(() => calendarRangeCache.delete(key));
+        calendarRangeCache.set(key, job);
+      }
+      return calendarRangeCache.get(key);
     }
 
     function setupCalendarFilterOptions(records) {
-      const fieldSelect = document.getElementById('calFilterField');
-      const actionSelect = document.getElementById('calFilterAction');
-
-      const fields = new Set();
-      const actions = new Set();
-
-      records.forEach(r => {
-        if (r.field) fields.add(r.field);
-        if (r.action) actions.add(r.action);
-      });
-
-      fieldSelect.innerHTML = '<option value="ALL">🌱 所有田區</option>';
-      fields.forEach(f => fieldSelect.innerHTML += `<option value="${escapeHtml(f)}">${escapeHtml(f)}</option>`);
-
-      actionSelect.innerHTML = '<option value="ALL">🛠️ 所有作業種類</option>';
-      actions.forEach(a => actionSelect.innerHTML += `<option value="${escapeHtml(a)}">${escapeHtml(a)}</option>`);
+      const fill = (selectId, allLabel, values) => {
+        const select = document.getElementById(selectId);
+        const prev = select.value || 'ALL';
+        const list = new Set(values.filter(Boolean));
+        if (prev !== 'ALL') list.add(prev); // 換月份時保留已選的篩選條件
+        select.innerHTML = `<option value="ALL">${allLabel}</option>` +
+          [...list].map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
+        select.value = prev;
+      };
+      fill('calFilterField', '🌱 所有田區', records.map(r => r.field));
+      fill('calFilterAction', '🛠️ 所有作業種類', records.map(r => r.action));
     }
 
     function filterCalendarEvents() {
+      if (calendarObj) calendarObj.refetchEvents();
+    }
+
+    function toCalendarEvents(records) {
       const selectedField = document.getElementById('calFilterField').value;
       const selectedAction = document.getElementById('calFilterAction').value;
 
-      const filtered = rawCalendarRecords.filter(r => {
+      return records.filter(r => {
         const matchField = (selectedField === 'ALL' || r.field === selectedField);
         const matchAction = (selectedAction === 'ALL' || r.action === selectedAction);
         return matchField && matchAction;
-      });
-
-      renderCalendar(filtered);
-    }
-
-    function renderCalendar(records) {
-      const events = records.map(r => {
+      }).map(r => {
         let bgColor = '#2e7d32';
         if (r.action.includes('病蟲害') || r.action.includes('噴藥')) bgColor = '#e53935';
         else if (r.action.includes('施肥')) bgColor = '#f57c00';
@@ -797,7 +821,9 @@
           }
         };
       });
+    }
 
+    function renderCalendar() {
       const calendarEl = document.getElementById('calendar');
       if (calendarObj) {
         calendarObj.destroy();
@@ -812,7 +838,19 @@
           right: 'today'
         },
         buttonText: { today: '今天' },
-        events: events,
+        events: function(info, onSuccess, onFailure) {
+          // endStr 是不含當日的結束日，往前一天
+          const lastDay = new Date(new Date(info.endStr.slice(0, 10) + 'T00:00:00Z').getTime() - 86400000).toISOString().slice(0, 10);
+          fetchCalendarRange(info.startStr.slice(0, 10), lastDay)
+            .then(records => {
+              setupCalendarFilterOptions(records);
+              onSuccess(toCalendarEvents(records));
+            })
+            .catch(err => {
+              alert('日曆紀錄讀取失敗，請稍後再試');
+              onFailure(err);
+            });
+        },
         eventClick: function(info) {
           const props = info.event.extendedProps;
           alert(`📅 日期：${info.event.startStr}\n🌱 田區：${props.field}\n🛠️ 作業：${props.action}\n📝 明細：${props.detail}\n📌 狀態：${props.status}`);
@@ -903,6 +941,9 @@
         messageLines.push(`${currentUserName} | ${workDate} | ${fieldStr} | ${actionCat} | ${detailString}`);
       }
 
+      const idToken = requireIdToken();
+      if (!idToken) return;
+
       const btnSubmit = document.getElementById('btnSubmit');
       btnSubmit.disabled = true;
       btnSubmit.innerHTML = '⏳ 資料寫入中...';
@@ -911,8 +952,7 @@
         method: 'POST',
         body: JSON.stringify({
           action: 'addTapRecord',
-          idToken: liff.getIDToken() || "",
-          lineUserId: currentUserId,
+          idToken: idToken,
           lines: messageLines
         })
       })
