@@ -702,6 +702,12 @@
 
       <label style="margin-top:10px; font-size:13.5px; color:#334155;">🏦 匯款備註（選填，將顯示在農友對帳單上）：</label>
       <input type="text" id="settleRemitNoteInput" placeholder="例如：已匯入農會帳戶末五碼 12345" style="margin-top:4px; padding:9px 10px; font-size:14.5px;">
+      <label style="margin-top:10px; font-size:13.5px; color:#334155;">📷 上傳匯款截圖／憑證（選填，免打字直接傳給農友）：</label>
+      <input type="file" id="settleRemitPhotoInput" accept="image/*" onchange="handleSettleRemitPhotoSelect(this)" style="margin-top:4px; font-size:14px;">
+      <div id="settleRemitPhotoPreviewWrap" style="display:none; margin-top:8px; position:relative; width:fit-content;">
+        <img id="settleRemitPhotoPreviewImg" src="" alt="匯款憑證預覽" style="max-width:100%; max-height:160px; border-radius:8px; border:1.5px solid #cbd5e1; display:block;">
+        <button type="button" onclick="clearSettleRemitPhoto()" style="position:absolute; top:4px; right:4px; background:rgba(220,38,38,0.92); color:#fff; border:none; border-radius:50%; width:24px; height:24px; font-size:13px; font-weight:bold; cursor:pointer; line-height:24px; padding:0;">✕</button>
+      </div>
 
       <label class="settle-checkbox-row">
         <input type="checkbox" id="chkSettleSendLine" checked onchange="updateSettleConfirmBtnText()" style="width:18px; height:18px; margin-top:2px; flex-shrink:0;">
@@ -1301,6 +1307,7 @@
     let latestPaymentExportInfo = null;
     let expandedPartialFarmers = new Set();
     let pendingSettlePayload = null;
+    let settleRemitPhotoBase64 = "";
     let activeStatementFarmerName = "";
     let lastStatementText = "";
     let isExportingExcel = false;
@@ -2364,6 +2371,7 @@
         💰 結算撥款總額：<b style="color:#bf360c; font-size:17px;">$${totalAmt.toLocaleString()} 元</b>
       `;
       document.getElementById('settleRemitNoteInput').value = '';
+      clearSettleRemitPhoto();
       document.getElementById('chkSettleSendLine').checked = true;
       updateSettleConfirmBtnText();
       document.getElementById('settleConfirmModal').style.display = 'flex';
@@ -2396,6 +2404,7 @@
         💰 結算撥款總額：<b style="color:#bf360c; font-size:17px;">$${totalAmt.toLocaleString()} 元</b>
       `;
       document.getElementById('settleRemitNoteInput').value = '';
+      clearSettleRemitPhoto();
       document.getElementById('chkSettleSendLine').checked = true;
       updateSettleConfirmBtnText();
       document.getElementById('settleConfirmModal').style.display = 'flex';
@@ -2409,7 +2418,40 @@
 
     function closeSettleConfirmModal() {
       pendingSettlePayload = null;
+      clearSettleRemitPhoto();
       document.getElementById('settleConfirmModal').style.display = 'none';
+    }
+
+    function handleSettleRemitPhotoSelect(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const maxW = 1000;
+          const scale = img.width > maxW ? (maxW / img.width) : 1;
+          const tmpCanvas = document.createElement('canvas');
+          tmpCanvas.width = Math.round(img.width * scale);
+          tmpCanvas.height = Math.round(img.height * scale);
+          tmpCanvas.getContext('2d').drawImage(img, 0, 0, tmpCanvas.width, tmpCanvas.height);
+          settleRemitPhotoBase64 = tmpCanvas.toDataURL('image/jpeg', 0.78);
+          document.getElementById('settleRemitPhotoPreviewImg').src = settleRemitPhotoBase64;
+          document.getElementById('settleRemitPhotoPreviewWrap').style.display = 'block';
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearSettleRemitPhoto() {
+      settleRemitPhotoBase64 = "";
+      const inp = document.getElementById('settleRemitPhotoInput');
+      if (inp) inp.value = "";
+      const wrap = document.getElementById('settleRemitPhotoPreviewWrap');
+      if (wrap) wrap.style.display = 'none';
+      const img = document.getElementById('settleRemitPhotoPreviewImg');
+      if (img) img.src = "";
     }
 
     function executeSettleFarmerPayments() {
@@ -2435,8 +2477,10 @@
           farmerName: farmerName,
           dateRange: dateRange,
           remittanceNote: remittanceNote,
+          remitPhotoBase64: settleRemitPhotoBase64,
           sendLinePush: sendLinePush
         })
+
       })
       .then(res => res.json())
       .then(data => {
