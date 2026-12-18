@@ -548,16 +548,28 @@
       return flowHead(2) + `<div class="body">${draft.isMaterial ? materialHtml() : taskHtml()}</div><div class="foot" id="whatFoot">${whatFootHtml()}</div>`;
     }
 
+    // 資材的安全採收期：依這次選的田區作物，取最長的天數；作物對不到時用不分作物的天數
+    function phiDays(name) {
+      const p = (materialData['採收期'] || {})[name];
+      if (!p) return null;
+      const cropMap = materialData['作物'] || {};
+      const crops = uniq(draft.fields.flatMap(f => { const head = String(f).split('/')[0]; return Object.keys(cropMap).filter(c => cropMap[c].some(w => head.includes(w))); }));
+      const known = crops.map(c => p[c]).filter(d => d !== undefined);
+      const days = known.length ? Math.max(...known) : p['*'];
+      return days === undefined ? null : days;
+    }
+    const phiSmall = name => { const d = phiDays(name); return d === null ? '' : `安全採收期 ${d} 日`; };
+
     function materialHtml() {
       common = commonMaterials().filter(m => !draft.items.some(i => i.name === m.name));
       return `<h2>用了什麼？</h2>
         ${draft.items.map((it, i) => `<div class="use">
-          <div class="row"><div style="min-width:0; overflow-wrap:anywhere;"><b style="font-size:19px;">${escapeHtml(it.name)}</b><div class="sub">${it.cat === '農藥' ? '農藥' : '肥料、營養劑'}</div></div><button type="button" class="btn red" style="flex-shrink:0;" onclick="draft.items.splice(${i}, 1); render(true)">刪除</button></div>
+          <div class="row"><div style="min-width:0; overflow-wrap:anywhere;"><b style="font-size:19px;">${escapeHtml(it.name)}</b><div class="sub">${it.cat === '農藥' ? '農藥' : '肥料、營養劑'}${phiSmall(it.name) ? `・<span style="color:#9a3412;">${phiSmall(it.name)}</span>` : ''}</div></div><button type="button" class="btn red" style="flex-shrink:0;" onclick="draft.items.splice(${i}, 1); render(true)">刪除</button></div>
           ${it.cat === '農藥' ? '' : `<div style="display:flex; align-items:center; gap:10px; margin-top:10px;"><span>用量</span><input type="number" inputmode="decimal" class="inp num" style="width:120px;" aria-label="${escapeHtml(it.name)} 用量" value="${escapeHtml(it.num)}" oninput="draft.items[${i}].num = this.value; drawWhatFoot()"><select class="inp" style="width:100px; height:56px;" aria-label="單位" onchange="draft.items[${i}].unit = this.value">${uniq(UNITS.concat(it.unit)).map(u => `<option ${u === it.unit ? 'selected' : ''}>${escapeHtml(u)}</option>`).join('')}</select></div>`}
         </div>`).join('')}
-        ${common.length ? `<div class="sub" style="font-size:15px; margin:4px 0 8px;">${draft.items.length ? '還有混別的？點一下加入' : '您常用的，點一下就加入'}</div><div class="wrap">${common.map((m, i) => `<button type="button" class="pick" onclick="addMaterial(common[${i}].cat, common[${i}].name)">${escapeHtml(m.name)}</button>`).join('')}</div>` : ''}
+        ${common.length ? `<div class="sub" style="font-size:15px; margin:4px 0 8px;">${draft.items.length ? '還有混別的？點一下加入' : '您常用的，點一下就加入'}</div><div class="wrap">${common.map((m, i) => `<button type="button" class="pick" onclick="addMaterial(common[${i}].cat, common[${i}].name)">${escapeHtml(m.name)}${phiSmall(m.name) ? `<br><span style="font-size:13px; font-weight:normal;">${phiSmall(m.name)}</span>` : ''}</button>`).join('')}</div>` : ''}
         <button type="button" class="add" onclick="openSearch()">找其他農藥或營養劑</button>
-        ${draft.isSpray ? `<h2 style="margin-top:24px;">總共用多少水？</h2>
+        ${draft.isSpray ? `<h2 style="margin-top:24px;">總共用多少水？<span style="color:#b91c1c; font-size:15px;">（必填）</span></h2>
           <div style="display:flex; align-items:center; gap:10px;"><input type="number" inputmode="decimal" id="waterInput" class="inp num" aria-label="總水量（公升）" value="${escapeHtml(draft.water)}" oninput="draft.water = this.value; drawWhatFoot()"><b style="font-size:19px;">公升</b></div>
           <div class="sub" style="margin-top:6px;">填這次全部田區加起來的水量</div>` : ''}`;
     }
@@ -576,7 +588,7 @@
       const ready = draft.isMaterial ? draft.items.length > 0 : (draft.tasks.length === 0 || !!draft.task);
       const label = draft.returnTo ? '改好了' : '下一步：核對';
       if (!ready) return `<button type="button" class="big" disabled>${draft.isMaterial ? '請先選用了什麼' : '請先選做了什麼'}</button>`;
-      if (draft.isMaterial && !waterOk()) return `<button type="button" class="big" disabled>請填水量</button><button type="button" class="btn full" onclick="nextFromWhat(true)">不知道水量，先跳過</button>`;
+      if (draft.isMaterial && !waterOk()) return `<button type="button" class="big" disabled>請填總水量（必填）</button>`;
       return `<button type="button" class="big" onclick="nextFromWhat(false)">${label}</button>`;
     }
     function drawWhatFoot() { $('whatFoot').innerHTML = whatFootHtml(); }
@@ -616,7 +628,7 @@
       const count = materialData['使用次數'] || {};
       searchView = (materialData[searchState.cat] || []).filter(n => !n.includes('---') && (!q || n.toLowerCase().includes(q.toLowerCase())));
       const shown = searchView.slice(0, 150);
-      return shown.map((n, i) => `<button type="button" class="card row" style="width:100%; min-height:58px; text-align:left; margin-bottom:8px;" onclick="addMaterial(searchState.cat, searchView[${i}])"><b style="font-size:17px;">${escapeHtml(n)}</b>${count[n] ? `<span class="sub" style="white-space:nowrap;">用過 ${count[n]} 次</span>` : ''}</button>`).join('')
+      return shown.map((n, i) => `<button type="button" class="card row" style="width:100%; min-height:58px; text-align:left; margin-bottom:8px;" onclick="addMaterial(searchState.cat, searchView[${i}])"><span style="min-width:0;"><b style="font-size:17px;">${escapeHtml(n)}</b>${phiSmall(n) ? `<br><span class="sub">${phiSmall(n)}</span>` : ''}</span>${count[n] ? `<span class="sub" style="white-space:nowrap;">用過 ${count[n]} 次</span>` : ''}</button>`).join('')
         + (searchView.length > shown.length ? `<div class="sub center">還有 ${searchView.length - shown.length} 項，請打字縮小範圍</div>` : '')
         + officialHtml(q)
         + (q && !searchView.includes(q) && !officialView.includes(q) ? `<button type="button" class="btn full" style="height:auto; padding:10px;" onclick="addMaterial(searchState.cat, searchState.q)">${searchView.length || officialView.length ? '都不是，' : '清單裡沒有，'}直接用「${escapeHtml(q)}」</button>${officialList().length ? '<div class="sub center" style="margin-top:6px;">官方核准清單也找不到，管理員會再跟您確認</div>' : ''}` : '')
@@ -695,11 +707,11 @@
       const notes = [];
       const rowsN = buildLines().length * d.fields.length;
       if (d.date > getTaiwanToday()) notes.push('<b>日期在今天之後</b><br>請確認沒有選錯。');
-      if (d.isMaterial && d.isSpray && !waterOk()) notes.push('<b>水量沒填</b><br>知道的話，請按「修改」補上。');
+      if (d.isMaterial && d.isSpray && !waterOk()) notes.push('<b>水量是必填</b><br>請按「水量」旁的「修改」補上，才能送出。');
       const noNum = d.isMaterial ? d.items.filter(i => i.cat !== '農藥' && !(parseFloat(i.num) > 0)) : [];
       if (noNum.length) notes.push(`<b>${escapeHtml(noNum.map(i => i.name).join('、'))} 沒填用量</b><br>${d.isSpray ? '混在藥水裡可以不填。' : '知道的話，請按「修改」補上。'}`);
       recentUseNotes().forEach(h => notes.push(`<b>${escapeHtml(draft.fields.filter(f => h.fields.has(f)).join('、'))} 在 ${h.d.slice(5).replace('-', '/')} 用過 ${escapeHtml(h.name)}</b><br>${h.gap === 0 ? '跟這次同一天，請確認沒有重複記。' : `距離這次 ${h.gap} 天，請確認沒有記錯。`}`));
-      const blocked = d.fields.length === 0 || (d.isMaterial ? d.items.length === 0 : (d.tasks.length > 0 && !d.task));
+      const blocked = d.fields.length === 0 || (d.isMaterial ? d.items.length === 0 || !waterOk() : (d.tasks.length > 0 && !d.task));
       return headHtml(d.edit ? '修改後再核對' : '核對後送出', 'flowBack(3)') + stepsHtml(3) + `<div class="body">
         <div class="card" style="padding:2px 14px;">
           ${line('日期', escapeHtml(showDate(d.date)), 'where')}
