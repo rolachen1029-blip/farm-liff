@@ -289,7 +289,20 @@
         screen = 'home';
         render();
         loadHistory();
+        loadOfficial();
       }).catch(() => { screen = 'failed'; render(); });
+    }
+
+    // 官方核准清單比較大，主畫面先開好，再在背景下載（搜尋時才用得到）
+    function loadOfficial() {
+      const idToken = requireIdToken();
+      if (!idToken) return;
+      fetchFromGas('getOfficialList', idToken).then(res => res.json()).then(data => {
+        if (!data || data.status !== 'success' || !Array.isArray(data.list)) return;
+        materialData['官方核准'] = data.list;
+        if (screen === 'search') drawSearch();
+        if (screen === 'admin' && admin.data) render(true);
+      }).catch(() => {});
     }
 
     function loadHistory() {
