@@ -752,6 +752,53 @@
     // =========================================================
     // 5. 完成（停留，可以接著記）
     // =========================================================
+    // ⏳ 安全採收期：依田區的作物，取這次用的藥裡最長的天數
+    function harvestInfo(detail, fields, workDate) {
+      const phi = materialData['採收期'] || {};
+      const cropMap = materialData['作物'] || {};
+      const date = isoDate(workDate);
+      if (!date || !/\[總水量:/.test(String(detail || ''))) return [];
+      const names = parseDetail(detail).items.map(i => i.name);
+      const byCrop = new Map();
+      uniq(fields).forEach(f => {
+        const head = String(f || '').split('/')[0];
+        const crops = Object.keys(cropMap).filter(c => cropMap[c].some(w => head.includes(w)));
+        (crops.length ? crops : ['']).forEach(c => byCrop.set(c, (byCrop.get(c) || []).concat(f)));
+      });
+      const out = [];
+      byCrop.forEach((fs, crop) => {
+        let days = -1, by = '';
+        names.forEach(n => {
+          const d = phi[n] ? (crop && phi[n][crop] !== undefined ? phi[n][crop] : phi[n]['*']) : undefined;
+          if (d !== undefined && d > days) { days = d; by = n; }
+        });
+        if (days < 0) return;
+        const until = addDays(date, days);
+        out.push({ crop: crop, fields: fs, days: days, by: by, until: until, waiting: until > getTaiwanToday() });
+      });
+      return out;
+    }
+
+    function harvestLabel(h) {
+      const where = h.crop ? `${h.crop}${h.fields.length > 1 ? `（${h.fields.length} 區）` : ''}` : fieldsText(h.fields);
+      return `${escapeHtml(where)}：<b>${escapeHtml(h.until.slice(5).replace('-', '/'))}</b> 之後才能採收`;
+    }
+
+    // 完成畫面用：大字提醒
+    function harvestBoxHtml(detail, fields, workDate) {
+      const list = harvestInfo(detail, fields, workDate);
+      if (list.length === 0) return '';
+      return `<div class="note" style="width:100%; text-align:left; margin:0; font-size:17px; line-height:1.7;"><div style="font-weight:bold;">安全採收期</div>${list.map(h => harvestLabel(h) + `<div class="sub" style="color:#7c2d12;">${escapeHtml(h.by)} 要 ${h.days} 天</div>`).join('')}</div>`;
+    }
+
+    // 紀錄卡片用：安全期內橘色、過了灰色
+    function harvestTagHtml(g) {
+      const list = harvestInfo(g.detail, g.fields, g.workDate);
+      return list.map(h => h.waiting
+        ? `<div style="margin-top:6px; padding:6px 10px; border-radius:8px; background:#fff3e0; color:#7c2d12; font-size:15px;">${harvestLabel(h)}</div>`
+        : `<div class="sub" style="margin-top:4px;">${escapeHtml(h.crop || '')} 已過安全採收期（${escapeHtml(h.until.slice(5).replace('-', '/'))}）</div>`).join('');
+    }
+
     function viewDone() {
       const i = doneInfo;
       return `<div class="body center" style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px;">
@@ -760,6 +807,7 @@
         <div class="card" style="width:100%; text-align:left; margin:0;"><div class="sub" style="font-size:15px;">${escapeHtml(showDate(i.date))}・${escapeHtml(fieldsText(i.fields))}</div>
           ${i.lines.map(l => `<div class="t" style="margin-top:6px;">${escapeHtml(l.action)}</div><div>${escapeHtml(showDetail(l.detail))}${isWaterMissing(l.detail) ? ' <span class="tag">水量沒填</span>' : ''}</div>`).join('')}
           ${i.isEdit ? '' : `<div class="sub" style="margin-top:6px;">回執 #${escapeHtml(i.receiptId)}</div>`}</div>
+        ${i.lines.map(l => harvestBoxHtml(l.detail, i.fields, i.date)).join('')}
         <div>${i.isEdit ? '' : (i.sent === true ? '回執已傳到您的 LINE。' : (i.sent === false ? '已經登記成功，不用再送一次。<br>（LINE 回執沒有傳出，可以在「看紀錄」查看）' : ''))}</div>
       </div>
       <div class="foot"><button type="button" class="big" onclick="go('home')">再記另一項工作</button>
@@ -777,6 +825,7 @@
       const tag = isRegistered(g) ? '<span class="tag ok">已登錄履歷</span>' : `<span class="tag">${isEditable(g) ? '待登錄' : escapeHtml(g.status)}</span>`;
       return `<div class="card"><div class="row"><span class="sub" style="font-size:15px;">${escapeHtml(showDate(g.workDate))}</span>${tag}</div>
         <div class="t">${escapeHtml(g.action)}</div><div>${escapeHtml(fieldsText(g.fields))}</div><div>${escapeHtml(showDetail(g.detail))}${isWaterMissing(g.detail) ? ' <span class="tag">水量沒填</span>' : ''}</div>
+        ${harvestTagHtml(g)}
         <div style="display:flex; gap:8px; margin-top:10px;">${isEditable(g) && g.rows[0] ? `<button type="button" class="btn" style="flex:1; padding:0;" onclick="editGroup(shownGroups[${i}])">修改</button><button type="button" class="btn red" style="flex:1; padding:0;" onclick="cancelGroup(${i})">取消</button>` : ''}<button type="button" class="btn grn" style="flex:1; padding:0;" onclick="repeatGroup(shownGroups[${i}])">再記一次</button></div></div>`;
     }
 
@@ -918,10 +967,12 @@
 
     // 水量 ÷ 稀釋倍數＝藥劑用量（依「資材選單設定」的稀釋倍數）
     // 田區寫法「作物/地段地號」，斜線前面就是作物（番石榴、芭樂、番茄、棗…）
-    function cropOfField(field) {
+    // 一塊田可能同時種好幾種作物，例如「番石榴、棗/地段地號」，就每種作物都算
+    function cropsOfField(field) {
       const head = String(field || '').split('/')[0];
       const crops = (admin.data && admin.data.crops) || {};
-      return Object.keys(crops).find(c => crops[c].some(w => head.includes(w))) || (String(field).includes('/') ? head.trim() : '');
+      const found = Object.keys(crops).filter(c => crops[c].some(w => head.includes(w)));
+      return found.length ? found : [String(field).includes('/') ? head.trim() : '未註明作物'];
     }
 
     // 依田區的作物，用那種作物的官方倍數（預設最大倍數）換算：水量(公升) × 1000 ÷ 倍數 ＝ cc（公克）
@@ -933,7 +984,7 @@
       const pests = p.items.filter(i => map[i.name] || (materialData['農藥'] || []).includes(i.name) || officialList().some(o => o.n === i.name));
       if (pests.length === 0) return { lines: [], bad: [] };
       const byCrop = new Map();
-      uniq(g.fields).forEach(f => { const c = cropOfField(f) || '未註明作物'; byCrop.set(c, (byCrop.get(c) || []).concat(f)); });
+      uniq(g.fields).forEach(f => cropsOfField(f).forEach(c => byCrop.set(c, (byCrop.get(c) || []).concat(f))));
       const fmt = v => (Math.round(v * 10) / 10).toLocaleString();
       const lines = [], bad = [];
       byCrop.forEach((fields, crop) => {
