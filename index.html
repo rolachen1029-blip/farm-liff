@@ -356,7 +356,7 @@
 
     function tabsHtml(on) {
       const t = (key, label, cls) => `<button type="button" class="${cls || ''}${on === key ? ' on' : ''}" onclick="openTab('${key}')">${label}</button>`;
-      return `<div class="tabs">${t('home', '記工作')}${t('records', '看紀錄')}${isAdmin ? t('admin', '待登錄', 'adm') : ''}</div>`;
+      return `<div class="tabs">${t('home', '記工作')}${t('records', '看紀錄')}${isAdmin ? t('admin', '管理員', 'adm') : ''}</div>`;
     }
 
     function openTab(key) {
