@@ -579,7 +579,8 @@
       const clean = String(name).replace(/[|;\[\]]/g, ' ').replace(/\s+/g, ' ').trim(); // 這些符號是明細的分隔符號
       if (!clean) return;
       if (draft.items.some(i => i.name === clean)) { showToast('這一項已經加入了'); return; }
-      draft.items.push({ cat: cat, name: (materialData[cat] || []).includes(name) ? name : clean, num: '', unit: '包' });
+      const known = (materialData[cat] || []).includes(name) || officialList().some(o => o.n === name);
+      draft.items.push({ cat: cat, name: known ? name : clean, num: '', unit: '包' });
       if (screen === 'search') go('what'); else render(true);
     }
 
@@ -604,8 +605,22 @@
       const shown = searchView.slice(0, 150);
       return shown.map((n, i) => `<button type="button" class="card row" style="width:100%; min-height:58px; text-align:left; margin-bottom:8px;" onclick="addMaterial(searchState.cat, searchView[${i}])"><b style="font-size:17px;">${escapeHtml(n)}</b>${count[n] ? `<span class="sub" style="white-space:nowrap;">用過 ${count[n]} 次</span>` : ''}</button>`).join('')
         + (searchView.length > shown.length ? `<div class="sub center">還有 ${searchView.length - shown.length} 項，請打字縮小範圍</div>` : '')
-        + (q && !searchView.includes(q) ? `<button type="button" class="btn full" style="height:auto; padding:10px;" onclick="addMaterial(searchState.cat, searchState.q)">${searchView.length ? '都不是，' : '清單裡沒有，'}直接用「${escapeHtml(q)}」</button>` : '')
+        + officialHtml(q)
+        + (q && !searchView.includes(q) && !officialView.includes(q) ? `<button type="button" class="btn full" style="height:auto; padding:10px;" onclick="addMaterial(searchState.cat, searchState.q)">${searchView.length || officialView.length ? '都不是，' : '清單裡沒有，'}直接用「${escapeHtml(q)}」</button>${officialList().length ? '<div class="sub center" style="margin-top:6px;">官方核准清單也找不到，管理員會再跟您確認</div>' : ''}` : '')
         + (!q && searchView.length === 0 ? '<div class="empty">清單是空的，請直接打字輸入名稱</div>' : '');
+    }
+    // 官方核准用在合作社作物、但選單還沒有的農藥（打字才列出）
+    let officialView = [];
+    const officialList = () => Array.isArray(materialData['官方核准']) ? materialData['官方核准'] : [];
+    function officialHtml(q) {
+      officialView = [];
+      if (searchState.cat !== '農藥' || !q) return '';
+      const hits = officialList().filter(o => o.n.toLowerCase().includes(q.toLowerCase()));
+      officialView = hits.slice(0, 40).map(o => o.n);
+      if (hits.length === 0) return '';
+      return `<h2 style="margin-top:18px;">官方核准、選單還沒有的</h2><div class="sub" style="margin-bottom:8px;">農業部核准用在${escapeHtml(uniq(hits.flatMap(o => o.c.split('、'))).join('、'))}的藥，點一下就加入</div>`
+        + hits.slice(0, 40).map((o, i) => `<button type="button" class="card" style="width:100%; min-height:58px; text-align:left; margin-bottom:8px; border-color:#a5cfa8;" onclick="addMaterial('農藥', officialView[${i}])"><b style="font-size:17px;">${escapeHtml(o.n)}</b><div class="sub">${escapeHtml(o.c)}${o.d ? `・${escapeHtml(o.d)}` : ''}${o.s ? `・採收前 ${escapeHtml(o.s)}` : ''}</div></button>`).join('')
+        + (hits.length > 40 ? `<div class="sub center">還有 ${hits.length - 40} 項，請打字縮小範圍</div>` : '');
     }
     function drawSearch() { $('searchList').innerHTML = searchHtml(); }
 
@@ -631,7 +646,7 @@
       const ferts = draft.items.filter(i => i.cat !== '農藥').map(i => parseFloat(i.num) > 0 ? `${i.name} [用量: ${String(i.num).trim()} ${i.unit}]` : i.name);
       const lines = [];
       if (pests.length) {
-        const name = isFert ? findActionNameByType(['病蟲害', '噴藥', '防治'], '病蟲害防治') : draft.action;
+        const name = isFert ? findActionNameByType(['用藥', '噴灑', '病蟲害', '噴藥', '防治'], '病蟲害防治') : draft.action;
         lines.push(`${head} | ${name} | ${pests.join(SEP)}${draft.isSpray ? ` [總水量: ${water}公升]` : ''}`);
       }
       if (ferts.length) {
@@ -810,7 +825,7 @@
     let cal = { month: '', day: '', field: 'ALL', action: 'ALL' };
 
     function typeOf(action) {
-      if (hasAny(action, ['病蟲害', '噴藥', '防治'])) return ['防治', '#b91c1c'];
+      if (hasAny(action, ['用藥', '噴灑', '病蟲害', '噴藥', '防治'])) return ['用藥', '#b91c1c'];
       if (isFertAction(action)) return ['施肥', '#c2410c'];
       if (action.includes('採收')) return ['採收', '#6b21a8'];
       return [action.slice(0, 2), '#166534'];
@@ -890,24 +905,53 @@
       if (actionData[g.action] === 'MATERIAL_MENU') {
         const known = new Set((materialData['農藥'] || []).concat(materialData['肥料'] || []));
         const items = parseDetail(g.detail).items;
-        if (items.some(i => !known.has(i.name))) out.push('資材不在清單裡');
+        const official = new Set(officialList().map(o => o.n));
+        items.filter(i => !known.has(i.name)).forEach(i => {
+          if (official.has(i.name)) out.push({ text: `官方核准，選單還沒有：${i.name}`, add: i.name });
+          else out.push(officialList().length ? `沒有核准紀錄，請確認：${i.name}` : '資材不在清單裡');
+        });
         if (isFertAction(g.action) && items.some(i => !i.num)) out.push('用量沒填');
       }
+      doseInfo(g).bad.forEach(t => out.push(t));
       return out;
     }
 
     // 水量 ÷ 稀釋倍數＝藥劑用量（依「資材選單設定」的稀釋倍數）
-    function doseText(g) {
+    // 田區寫法「作物/地段地號」，斜線前面就是作物（番石榴、芭樂、番茄、棗…）
+    function cropOfField(field) {
+      const head = String(field || '').split('/')[0];
+      const crops = (admin.data && admin.data.crops) || {};
+      return Object.keys(crops).find(c => crops[c].some(w => head.includes(w))) || (String(field).includes('/') ? head.trim() : '');
+    }
+
+    // 依田區的作物，用那種作物的官方倍數（預設最大倍數）換算：水量(公升) × 1000 ÷ 倍數 ＝ cc（公克）
+    function doseInfo(g) {
       const map = (admin.data && admin.data.dilution) || {};
+      const crops = (admin.data && admin.data.crops) || {};
       const p = parseDetail(g.detail);
       const water = parseFloat(p.water);
-      if (!(water > 0)) return '';
-      const n = v => { const x = water * 1000 / v; return x >= 100 ? Math.round(x).toLocaleString() : String(Math.round(x * 10) / 10); };
-      return p.items.filter(i => map[i.name]).map(i => {
-        const r = map[i.name];
-        const dose = r.length === 1 ? n(r[0]) : `${n(r[r.length - 1])}～${n(r[0])}`;
-        return `${i.name}：${r.map(v => v.toLocaleString()).join('、')} 倍，約 ${dose} 公克（毫升）`;
-      }).join('\n');
+      const pests = p.items.filter(i => map[i.name] || (materialData['農藥'] || []).includes(i.name) || officialList().some(o => o.n === i.name));
+      if (pests.length === 0) return { lines: [], bad: [] };
+      const byCrop = new Map();
+      uniq(g.fields).forEach(f => { const c = cropOfField(f) || '未註明作物'; byCrop.set(c, (byCrop.get(c) || []).concat(f)); });
+      const fmt = v => (Math.round(v * 10) / 10).toLocaleString();
+      const lines = [], bad = [];
+      byCrop.forEach((fields, crop) => {
+        const parts = pests.map(i => {
+          const d = map[i.name] || { max: 0, crop: {}, official: false };
+          const known = crop in crops;
+          let dil = known ? d.crop[crop] : 0;
+          let note = '';
+          if (!dil && known && d.official) { bad.push(`${i.name} 沒有核准用在${crop}`); return `<span style="color:#b91c1c;">${escapeHtml(i.name)}：沒有核准用在${escapeHtml(crop)}</span>`; }
+          if (!dil) { dil = d.max; note = d.max ? '（建議倍數）' : ''; }
+          if (!dil) return `${escapeHtml(i.name)}：沒有倍數資料`;
+          return `${escapeHtml(i.name)}：${dil.toLocaleString()} 倍${note}${water > 0 ? ` → <b>${fmt(water * 1000 / dil)} cc</b>` : ''}`;
+        });
+        lines.push(`<b>${escapeHtml(crop)}</b>（${escapeHtml(fields.length > 2 ? fields.length + ' 區' : fields.join('、'))}）<br>${parts.join('<br>')}`);
+      });
+      if (lines.length && !(water > 0)) lines.push('<span style="color:#9a3412;">水量沒填，無法換算用量</span>');
+      else if (lines.length) lines.push(`<span class="sub">以總水量 ${escapeHtml(p.water)} 公升計算</span>`);
+      return { lines: lines, bad: bad };
     }
 
     function adminListHtml() {
@@ -920,14 +964,30 @@
       const shown = list.slice(0, admin.shown);
       return (list.length === 0 ? `<div class="empty">${q ? '找不到這位農友的紀錄' : (admin.filter === 'DONE' ? '還沒有已登錄的紀錄' : (admin.filter === 'CHECK' ? '沒有需要核對的' : '全部登錄完了'))}</div>` : '')
         + shown.map((g, i) => {
-          const dose = doseText(g);
-          return `<div class="card row"><div style="min-width:0; flex:1;"><div><b style="font-size:17px;">${escapeHtml(g.farmerName)}</b>　<span class="sub">${escapeHtml(showDate(g.workDate))}</span></div><b>${escapeHtml(g.action)}</b>
+          const dose = doseInfo(g);
+          return `<div class="card"><div style="min-width:0;"><div><b style="font-size:17px;">${escapeHtml(g.farmerName)}</b>　<span class="sub">${escapeHtml(showDate(g.workDate))}</span></div><b>${escapeHtml(g.action)}</b>
             <div>${escapeHtml(uniq(g.fields).join('、'))}${uniq(g.fields).length > 1 ? `<span class="sub">（${uniq(g.fields).length} 區）</span>` : ''}</div><div>${escapeHtml(showDetail(g.detail))}</div>
-            ${dose ? `<div class="sub" style="white-space:pre-line; color:#14532d;">${escapeHtml(dose)}</div>` : ''}
-            ${isEditable(g) ? adminIssues(g).map(t => `<span class="tag" style="margin:4px 4px 0 0;">${t}</span>`).join('') : ''}</div>
-            <button type="button" class="${isEditable(g) ? 'big' : 'btn'}" style="width:84px; min-height:52px; font-size:16px; padding:0; flex-shrink:0;" onclick="markGroup(${i}, this)">${isEditable(g) ? '已登錄' : '改回'}</button></div>`;
+            ${dose.lines.length ? `<div style="margin-top:6px; padding:8px 10px; border-radius:10px; background:#f0f7f1; font-size:15px; line-height:1.6;">${dose.lines.join('<div style="height:6px;"></div>')}</div>` : ''}
+            ${isEditable(g) ? adminIssues(g).map(t => typeof t === 'string' ? `<span class="tag" style="margin:4px 4px 0 0;">${escapeHtml(t)}</span>`
+              : `<div style="margin-top:6px;"><span class="tag ok">${escapeHtml(t.text)}</span> <button type="button" class="btn grn" style="min-height:40px; margin-top:4px;" data-name="${escapeHtml(t.add)}" onclick="addOfficialMaterial(this)">加入資材選單</button></div>`).join('') : ''}</div>
+            <button type="button" class="${isEditable(g) ? 'big' : 'btn'}" style="width:100%; min-height:50px; font-size:17px; margin-top:10px;" onclick="markGroup(${i}, this)">${isEditable(g) ? '已登錄' : '改回'}</button></div>`;
         }).join('') + (list.length > shown.length ? `<button type="button" class="btn full" onclick="admin.shown += 80; drawAdmin()">再顯示 ${Math.min(80, list.length - shown.length)} 筆</button>` : '')
         + (admin.filter !== 'DONE' && admin.data.olderPending > 0 ? `<div class="sub center" style="margin-top:10px;">更早還有 ${admin.data.olderPending} 列待處理，處理掉上面的就會出現</div>` : '');
+    }
+    function addOfficialMaterial(btn) {
+      const name = btn.getAttribute('data-name');
+      const idToken = requireIdToken();
+      if (!name || !idToken) return;
+      btn.disabled = true;
+      btn.innerText = '加入中...';
+      post({ action: 'addOfficialMaterial', idToken: idToken, name: name }).then(data => {
+        if (handleAuthError(data)) return;
+        if (data.status !== 'success') throw new Error(data.message || '加入失敗');
+        if (!(materialData['農藥'] || []).includes(name)) materialData['農藥'] = (materialData['農藥'] || []).concat(name);
+        materialData['官方核准'] = officialList().filter(o => o.n !== name);
+        render(true);
+        showToast(data.added.length ? `已加入資材選單：${name}` : '這個藥原本就在選單裡');
+      }).catch(err => { btn.disabled = false; btn.innerText = '加入資材選單'; showToast(err.message); });
     }
     function drawAdmin() { $('adminList').innerHTML = adminListHtml(); }
 
