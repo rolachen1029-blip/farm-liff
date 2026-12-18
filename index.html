@@ -1,225 +1,77 @@
 <!DOCTYPE html>
-<html>
+<html lang="zh-Hant">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>產銷履歷栽培紀錄管理系統</title>
-  
-  <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.10/index.global.min.js"></script>
-
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f4f6f8; color: #212121; margin: 0; font-size: 16px; }
-    .nav-tabs { display: flex; background: #fff; border-bottom: 3px solid #2e7d32; }
-    .tab-btn { flex: 1; padding: 14px 8px; text-align: center; font-weight: bold; border: none; background: none; font-size: 15px; color: #666; cursor: pointer; }
-    .tab-btn.active { background: #2e7d32; color: #fff; }
-    
-    .card { background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); margin: 12px; }
-    .user-badge { background: #e8f5e9; color: #1b5e20; padding: 8px 16px; border-radius: 20px; font-weight: bold; font-size: 16px; display: inline-block; margin-bottom: 12px; border: 1px solid #c8e6c9; }
-    
-    label { font-weight: bold; margin-top: 16px; display: block; color: #1b5e20; font-size: 17px; }
-    select, input[type="date"], input[type="number"], input[type="text"] { width: 100%; padding: 12px; margin-top: 6px; border-radius: 8px; border: 2px solid #b0bec5; font-size: 17px; background: #fff; box-sizing: border-box; }
-    
-    .item-group { background: #f9fbe7; border: 2px dashed #9e9d24; padding: 12px; border-radius: 10px; margin-top: 10px; position: relative; }
-    .item-group.is-fert { background: #e0f2f1; border-color: #26a69a; }
-    .btn-add { background: #e8f5e9; color: #2e7d32; border: 1px solid #2e7d32; font-weight: bold; margin-top: 12px; padding: 12px; border-radius: 8px; cursor: pointer; width: 100%; font-size: 16px; }
-    .btn-submit { background: #2e7d32; color: #fff; border: none; font-weight: bold; margin-top: 24px; font-size: 18px; padding: 14px; border-radius: 10px; width: 100%; box-shadow: 0 4px 8px rgba(46,125,50,0.3); cursor: pointer; }
-    .water-box { background: #e0f2f1; border: 2px solid #26a69a; padding: 12px; border-radius: 10px; margin-bottom: 12px; }
-
-    /* 多選田區觸發框樣式 */
-    .field-trigger-box { width: 100%; padding: 12px; margin-top: 6px; border-radius: 8px; border: 2px solid #2e7d32; background: #f1f8e9; box-sizing: border-box; cursor: pointer; display: flex; justify-content: space-between; align-items: center; min-height: 48px; }
-    .field-tags-wrap { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; }
-    .field-tag { background: #2e7d32; color: #fff; padding: 4px 10px; border-radius: 16px; font-size: 14px; font-weight: bold; }
-    .field-placeholder { color: #666; font-size: 16px; }
-
-    /* 彈窗內田區方塊選項 */
-    .field-grid { display: grid; grid-template-columns: 1fr; gap: 8px; padding: 8px 0; }
-    .field-chip { padding: 14px 14px; border: 2px solid #cfd8dc; border-radius: 10px; text-align: left; font-weight: bold; font-size: 15px; cursor: pointer; background: #fff; color: #37474f; transition: all 0.15s; display: flex; align-items: center; word-break: break-word; line-height: 1.4; box-sizing: border-box; }
-    .field-chip.selected { background: #e8f5e9; border-color: #2e7d32; color: #1b5e20; box-shadow: 0 2px 6px rgba(46,125,50,0.2); }
-
-    /* 農藥/營養劑切換標籤 */
-    .type-toggle-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 6px; }
-    .type-pill-group { display: flex; gap: 6px; }
-    .type-pill { padding: 5px 12px; border-radius: 16px; border: 1.5px solid #b0bec5; background: #fff; font-size: 13px; font-weight: bold; color: #546e7a; cursor: pointer; }
-    .type-pill.active-pest { background: #ef6c00; border-color: #ef6c00; color: #fff; }
-    .type-pill.active-fert { background: #00897b; border-color: #00897b; color: #fff; }
-    .btn-remove-item { background: none; border: none; color: #c62828; font-size: 16px; font-weight: bold; cursor: pointer; padding: 2px 6px; }
-
-    /* 歷史紀錄再記一次按鈕 */
-    .btn-repeat { background: #e8f5e9; color: #1b5e20; border: 1.5px solid #2e7d32; border-radius: 8px; padding: 6px 12px; font-size: 13px; font-weight: bold; cursor: pointer; white-space: nowrap; }
-    .btn-repeat:active { background: #2e7d32; color: #fff; }
-    
-    /* 一鍵清空框與挑選按鈕組合樣式 */
-    .input-btn-group { display: flex; gap: 6px; align-items: center; margin-top: 6px; width: 100%; }
-    .clearable-container { position: relative; flex: 1; }
-    .clearable-input { width: 100%; padding: 12px; padding-right: 36px; border-radius: 8px; border: 2px solid #b0bec5; font-size: 17px; background: #fff; box-sizing: border-box; margin-top: 0 !important; }
-    .btn-clear { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 26px; height: 26px; background: rgba(0,0,0,0.15); color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: bold; cursor: pointer; border: none; visibility: hidden; opacity: 0; transition: all 0.15s ease; -webkit-tap-highlight-color: transparent; z-index: 5; }
-    .clearable-input:not(:placeholder-shown) + .btn-clear { visibility: visible; opacity: 1; }
-    
-    .btn-pick-list { background: #2e7d32; color: #fff; border: none; padding: 12px 14px; border-radius: 8px; font-weight: bold; font-size: 15px; cursor: pointer; white-space: nowrap; flex-shrink: 0; box-shadow: 0 2px 4px rgba(0,0,0,0.15); }
-    
-    /* 彈出清單視窗 (Modal) 樣式 */
-    .modal-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.5); z-index: 999; display: none; justify-content: center; align-items: flex-end; }
-    .modal-overlay.open { display: flex; }
-    .modal-content { background: #fff; width: 100%; max-width: 600px; height: 80vh; border-radius: 16px 16px 0 0; padding: 16px; box-sizing: border-box; display: flex; flex-direction: column; animation: slideUp 0.25s ease-out; }
-    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
-    
-    .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #eee; padding-bottom: 12px; }
-    .modal-title { font-size: 18px; font-weight: bold; color: #1b5e20; }
-    .btn-modal-close { background: #eceff1; border: none; font-size: 20px; font-weight: bold; border-radius: 50%; width: 36px; height: 36px; cursor: pointer; color: #546e7a; }
-    
-    .modal-search-box { margin: 12px 0; }
-    .modal-list-container { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; border-top: 1px solid #f0f0f0; }
-    .list-item { padding: 14px 12px; border-bottom: 1px solid #eee; font-size: 16px; cursor: pointer; }
-    .list-item:active { background-color: #e8f5e9; color: #2e7d32; font-weight: bold; }
-
-    /* 日曆客製化樣式 */
-    #calendar { min-height: 450px; font-size: 14px; }
-    .fc-event { cursor: pointer; border: none !important; border-radius: 4px; padding: 2px 4px; font-size: 12px; }
-    .fc-toolbar-title { font-size: 16px !important; color: #1b5e20; }
-    .fc-button-primary { background-color: #2e7d32 !important; border-color: #2e7d32 !important; }
+    * { box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", "Segoe UI", Roboto, sans-serif; background: #f4f6f8; color: #1e293b; margin: 0; font-size: 16px; line-height: 1.5; }
+    button, input, select { font-family: inherit; color: #1e293b; }
+    button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    #app { max-width: 600px; margin: 0 auto; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; background: #f4f6f8; }
+    .tabs { display: flex; background: #fff; border-bottom: 3px solid #2e7d32; position: sticky; top: 0; z-index: 30; }
+    .tabs button { flex: 1; min-height: 54px; border: none; background: #fff; color: #334155; font-size: 18px; font-weight: bold; padding: 0 4px; }
+    .tabs button.on { background: #2e7d32; color: #fff; }
+    .tabs button.adm.on { background: #4a148c; }
+    .head { position: sticky; top: 0; z-index: 30; min-height: 60px; display: flex; align-items: center; gap: 4px; padding: 6px 14px 6px 2px; background: #2e7d32; color: #fff; font-size: 19px; font-weight: bold; }
+    .head button { width: 48px; height: 48px; border: none; background: none; color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .steps { display: flex; align-items: center; gap: 8px; padding: 12px 16px; background: #fff; border-bottom: 1px solid #dbe1e8; color: #475569; }
+    .steps i { flex: 1; height: 2px; background: #cbd5e1; }
+    .steps span { display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+    .steps em { width: 28px; height: 28px; border-radius: 50%; background: #e2e8f0; display: flex; align-items: center; justify-content: center; font-style: normal; font-weight: bold; font-size: 15px; }
+    .steps .now, .steps .done { color: #1e293b; } .steps .now { font-weight: bold; }
+    .steps .now em, .steps .done em { background: #2e7d32; color: #fff; }
+    .body { flex: 1; padding: 14px; }
+    .foot { position: sticky; bottom: 0; z-index: 20; background: #fff; border-top: 1px solid #dbe1e8; padding: 10px 14px 14px; display: flex; flex-direction: column; gap: 8px; }
+    .big { width: 100%; min-height: 58px; border: none; border-radius: 12px; background: #2e7d32; color: #fff; font-size: 20px; font-weight: bold; }
+    .big:disabled { background: #64748b; }
+    .btn { min-height: 46px; padding: 0 14px; border-radius: 10px; border: 1.5px solid #94a3b8; background: #fff; font-size: 16px; font-weight: bold; }
+    .btn.red { border-color: #fca5a5; color: #b91c1c; } .btn.grn { border-color: #2e7d32; color: #1b5e20; } .btn.full { width: 100%; min-height: 52px; font-size: 18px; }
+    .btn:disabled { opacity: .55; }
+    h1 { font-size: 22px; margin: 0; } h2 { font-size: 18px; margin: 18px 0 8px; } h2:first-child { margin-top: 0; }
+    .sub { font-size: 14px; color: #475569; }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .grid { display: grid; gap: 8px; } .g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .pick { min-height: 54px; padding: 8px 10px; border-radius: 12px; border: 2px solid #cbd5e1; background: #fff; font-size: 18px; font-weight: bold; overflow-wrap: anywhere; line-height: 1.35; }
+    .pick.on { background: #2e7d32; border-color: #2e7d32; color: #fff; }
+    .job { min-height: 62px; border-color: #a5cfa8; color: #1b5e20; font-size: 19px; }
+    .wrap { display: flex; flex-wrap: wrap; gap: 8px; }
+    .add { width: 100%; min-height: 54px; border-radius: 12px; border: 2px dashed #2e7d32; background: #eaf5eb; color: #1b5e20; font-size: 18px; font-weight: bold; margin-top: 10px; }
+    .card { background: #fff; border: 1px solid #dbe1e8; border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; overflow-wrap: anywhere; }
+    .t { font-size: 18px; font-weight: bold; }
+    .tag { display: inline-block; font-size: 13px; font-weight: bold; border-radius: 6px; padding: 2px 8px; white-space: nowrap; background: #fff3e0; color: #9a3412; }
+    .tag.ok { background: #dcfce7; color: #166534; }
+    .note { border-radius: 12px; padding: 10px 12px; margin-top: 10px; background: #fff3e0; border: 1.5px solid #fdba74; color: #7c2d12; }
+    .note.ok { background: #eaf5eb; border-color: #eaf5eb; color: #14532d; }
+    .inp { width: 100%; height: 52px; border-radius: 10px; border: 2px solid #94a3b8; background: #fff; padding: 0 12px; font-size: 18px; }
+    .num { width: 140px; height: 56px; font-size: 26px; font-weight: bold; text-align: right; }
+    .use { background: #fff; border: 2px solid #2e7d32; border-radius: 14px; padding: 12px; margin-bottom: 10px; }
+    .line { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #e2e8f0; }
+    .line:last-child { border-bottom: none; } .line > span { width: 42px; flex-shrink: 0; color: #475569; } .line > b { flex: 1; font-size: 18px; overflow-wrap: anywhere; min-width: 0; }
+    .line button { border: none; background: none; min-width: 48px; height: 44px; padding: 0; text-align: right; color: #1e40af; font-size: 16px; font-weight: bold; flex-shrink: 0; }
+    .cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; padding: 8px; }
+    .cal span.w { text-align: center; font-size: 14px; color: #475569; }
+    .cal button { min-height: 56px; padding: 4px 0; border: 2px solid transparent; border-radius: 10px; background: #fff; font-size: 16px; display: flex; flex-direction: column; align-items: center; line-height: 1.25; }
+    .cal button.has { background: #f1f5f9; font-weight: bold; } .cal button.today { border-color: #a5cfa8; } .cal button.on { background: #2e7d32; color: #fff; }
+    .cal small { font-size: 12px; font-weight: bold; } .cal button.on small { color: #fff !important; }
+    .center { text-align: center; } .empty { text-align: center; color: #475569; padding: 24px 0; }
+    .mask { position: fixed; inset: 0; z-index: 100; background: rgba(0,0,0,.65); display: flex; align-items: center; justify-content: center; padding: 18px; }
+    .box { width: 100%; max-width: 360px; background: #fff; border-radius: 14px; padding: 18px; }
+    #toast { position: fixed; bottom: 104px; left: 50%; transform: translateX(-50%); z-index: 120; max-width: 92vw; width: max-content; padding: 11px 18px; border-radius: 22px; background: #0f172a; color: #fff; font-weight: bold; font-size: 15px; text-align: center; pointer-events: none; }
+    [hidden] { display: none !important; }
   </style>
 </head>
 <body>
-
-  <div id="bindModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 9999; justify-content: center; align-items: center;">
-    <div style="background: #fff; padding: 20px; border-radius: 12px; width: 85%; max-width: 300px; text-align: center;">
-      <h3 style="margin-top: 0; color: #2e7d32;">🌾 首次使用綁定</h3>
-      <p style="font-size: 14px; color: #666;">請輸入您的<b>真實姓名</b>（僅需輸入一次）：</p>
-      <input type="text" id="inputBindName" placeholder="例如：王小明" style="width: 100%; padding: 10px; font-size: 16px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; margin-bottom: 15px;">
-      <button onclick="submitBinding()" style="width: 100%; padding: 12px; background: #2e7d32; color: #fff; border: none; border-radius: 6px; font-size: 16px; font-weight: bold;">確認送出</button>
-    </div>
-  </div>
-    
-  <div class="nav-tabs">
-    <button id="btnTabInput" class="tab-btn active" onclick="switchTab('input')">✍️ 新增紀錄</button>
-    <button id="btnTabHistory" class="tab-btn" onclick="switchTab('history')">📖 歷史紀錄</button>
-    <button id="btnTabCalendar" class="tab-btn" onclick="switchTab('calendar')">📅 栽培日曆</button>
-  </div>
-
-  <div id="tabInput" class="card">
-    <div id="userInfo" class="user-badge">⏳ 辨識 LINE 身份中...</div>
-    
-    <label>1. 📅 請選擇作業日期：</label>
-    <input type="date" id="workDateSelect" />
-
-    <label style="margin-top:12px;">2. 🌱 請選擇田區（可複選）：</label>
-    <div id="fieldTriggerBox" class="field-trigger-box" onclick="openFieldModal()">
-      <div id="selectedFieldTags" class="field-tags-wrap">
-        <span class="field-placeholder">-- 讀取中 --</span>
-      </div>
-      <span style="color:#2e7d32; font-weight:bold; margin-left:8px; white-space:nowrap;">點此挑選 ▾</span>
-    </div>
-
-    <label style="margin-top:12px;">3. 🛠️ 請選擇作業種類：</label>
-    <select id="actionCategorySelect" onchange="onActionCategoryChange()">
-      <option value="">-- 讀取中 --</option>
-    </select>
-
-    <label style="margin-top:12px;">4. 📝 作業內容 / 資材明細：</label>
-
-    <div id="materialSection">
-      <div id="pesticideWaterBox" class="water-box" style="display:none;">
-        <label style="margin-top:0; color:#00695c;">🚰 本次噴藥總水量：</label>
-        <div style="display: flex; align-items: center; gap: 6px; margin-top: 6px;">
-          <div class="clearable-container">
-            <input type="number" id="commonWaterAmount" placeholder="輸入水量 (如: 300)" class="clearable-input" />
-            <button type="button" class="btn-clear" onclick="clearInput('commonWaterAmount')">✕</button>
-          </div>
-          <span style="font-weight:bold; color:#00695c;">公升</span>
-        </div>
-      </div>
-
-      <div id="itemList"></div>
-      <button type="button" class="btn-add" id="btnAddItemGroup" onclick="addItemGroup()">➕ 增加一種資材 / 混用營養劑</button>
-    </div>
-
-    <div id="generalTaskSection" style="display:none;">
-      <select id="generalTaskSelect"></select>
-      <div class="clearable-container" style="margin-top:6px;">
-        <input type="text" id="generalTaskAmount" placeholder="備註/採收數量 (例:120斤)" class="clearable-input" />
-        <button type="button" class="btn-clear" onclick="clearInput('generalTaskAmount')">✕</button>
-      </div>
-    </div>
-
-    <button id="btnSubmit" type="button" class="btn-submit" onclick="submitData(false)">🚀 點擊送出栽培紀錄</button>
-  </div>
-
-  <div id="tabHistory" class="card" style="display:none;">
-    <h4 style="margin-top:0; color:#2e7d32;">📋 您最近的栽培紀錄</h4>
-    <div id="historyList">⏳ 正在讀取歷史紀錄...</div>
-  </div>
-
-  <!-- 頁面 3：栽培行事曆 -->
-  <div id="tabCalendar" class="card" style="display:none;">
-    <h4 style="margin-top:0; color:#2e7d32; margin-bottom:8px;">📅 栽培行事曆紀錄</h4>
-    
-    <div style="display: flex; flex-wrap: wrap; gap: 10px; background: #f9f9f9; padding: 10px; border-radius: 8px; margin-bottom: 12px; font-size: 13px; font-weight: bold; border: 1px solid #e0e0e0;">
-      <div style="display: flex; align-items: center; gap: 4px;">
-        <span style="width: 12px; height: 12px; background-color: #e53935; border-radius: 50%; display: inline-block;"></span> 噴藥 / 防治
-      </div>
-      <div style="display: flex; align-items: center; gap: 4px;">
-        <span style="width: 12px; height: 12px; background-color: #f57c00; border-radius: 50%; display: inline-block;"></span> 施肥 / 土壤
-      </div>
-      <div style="display: flex; align-items: center; gap: 4px;">
-        <span style="width: 12px; height: 12px; background-color: #8e24aa; border-radius: 50%; display: inline-block;"></span> 採收作業
-      </div>
-      <div style="display: flex; align-items: center; gap: 4px;">
-        <span style="width: 12px; height: 12px; background-color: #2e7d32; border-radius: 50%; display: inline-block;"></span> 一般農事 / 其他
-      </div>
-    </div>
-
-    <div style="display: flex; gap: 8px; margin-bottom: 14px;">
-      <select id="calFilterField" onchange="filterCalendarEvents()" style="flex: 1; margin-top: 0; padding: 8px; font-size: 14px; font-weight: bold; border-color: #2e7d32;">
-        <option value="ALL">🌱 所有田區</option>
-      </select>
-      <select id="calFilterAction" onchange="filterCalendarEvents()" style="flex: 1; margin-top: 0; padding: 8px; font-size: 14px; font-weight: bold; border-color: #2e7d32;">
-        <option value="ALL">🛠️ 所有作業種類</option>
-      </select>
-    </div>
-
-    <div id="calendar"></div>
-  </div>
-    
-  <!-- 多選田區彈窗 -->
-  <div id="fieldModal" class="modal-overlay">
-    <div class="modal-content">
-      <div class="modal-header">
-        <div class="modal-title">🌱 挑選作業田區（可複選）</div>
-        <button type="button" class="btn-modal-close" onclick="closeFieldModal()">✕</button>
-      </div>
-      <div class="modal-search-box">
-        <div class="clearable-container">
-          <input type="text" id="fieldSearchInput" placeholder="🔍 搜尋田區名稱..." class="clearable-input" oninput="renderFieldChips(this.value)" />
-          <button type="button" class="btn-clear" onclick="clearFieldSearch()">✕</button>
-        </div>
-        <div style="display: flex; gap: 8px; margin-top: 8px;">
-          <button type="button" onclick="selectAllFields()" style="flex: 1; padding: 8px; background: #e8f5e9; color: #2e7d32; border: 1px solid #2e7d32; border-radius: 6px; font-weight: bold; cursor: pointer;">✅ 全選</button>
-          <button type="button" onclick="clearAllFields()" style="flex: 1; padding: 8px; background: #ffebee; color: #c62828; border: 1px solid #ef9a9a; border-radius: 6px; font-weight: bold; cursor: pointer;">🗑️ 清除重選</button>
-        </div>
-      </div>
-      <div class="modal-list-container">
-        <div id="fieldChipGrid" class="field-grid"></div>
-      </div>
-      <button type="button" onclick="closeFieldModal()" style="width: 100%; padding: 14px; background: #2e7d32; color: #fff; border: none; border-radius: 10px; font-size: 17px; font-weight: bold; margin-top: 10px; cursor: pointer;">
-        確定選擇 (<span id="modalSelectedCount">0</span> 區)
-      </button>
-    </div>
-  </div>
-
-  <!-- 資材挑選彈窗 -->
-  <div id="materialModal" class="modal-overlay">
-    <div class="modal-content">
-      <div class="modal-header">
-        <div id="modalTitle" class="modal-title">📋 請選擇資材</div>
-        <button type="button" class="btn-modal-close" onclick="closeMaterialModal()">✕</button>
-      </div>
-      <div class="modal-search-box">
-        <div class="clearable-container">
-          <input type="text" id="modalSearchInput" placeholder="🔍 打字搜尋 (如: 賽)..." class="clearable-input" oninput="filterModalList(this.value)" />
-          <button type="button" class="btn-clear" onclick="clearModalSearch()">✕</button>
-        </div>
-      </div>
-      <div id="modalListContainer" class="modal-list-container"></div>
+  <div id="app"></div>
+  <div id="toast" role="status" hidden></div>
+  <div id="confirmBox" class="mask" hidden><div class="box"><div id="confirmText" style="font-size:17px; white-space:pre-line;"></div><div class="grid g2" style="margin-top:16px;"><button type="button" class="btn" id="confirmNo">返回</button><button type="button" class="btn" id="confirmYes" style="background:#2e7d32; border-color:#2e7d32; color:#fff;">確定</button></div></div></div>
+  <div id="bindModal" class="mask" hidden>
+    <div class="box center">
+      <h1 style="color:#1b5e20;">首次使用綁定</h1>
+      <p>請輸入您的<b>真實姓名</b>（僅需輸入一次）</p>
+      <input type="text" id="inputBindName" class="inp" aria-label="真實姓名" placeholder="例如：王小明">
+      <button type="button" id="btnBind" class="big" style="margin-top:14px;" onclick="submitBinding()">確認送出</button>
     </div>
   </div>
 
@@ -227,14 +79,18 @@
   <script>
     const MY_LIFF_ID = "2010807836-ebDUVffs";
     const GAS_API_URL = "https://script.google.com/macros/s/AKfycbwq1GZ2BN6j1GlTeXzjtraD0-HKsBwPwZrdF5_tqeavGY8ekDl_vLy_QMdjS_go6pItqw/exec";
+    const BACK = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>', FWD = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>';
+    const UNITS = ['包', '公斤', '瓶', '罐', '公升', '毫升'];
+    const SEP = ' ; ';
 
-    let currentUserId = "", currentUserName = "", actionData = {}, materialData = {};
-    let farmerFieldsList = [];
-    let selectedFields = [];
-    let historyRecordsCache = [];
-    let itemGroupCount = 0;
-    let activeTargetInputId = "";
-    let calendarObj = null;
+    let currentUserId = '', currentUserName = '', isAdmin = false;
+    let actionData = {}, materialData = {}, farmerFieldsList = [];
+    let historyRows = null, historyLimit = 300, historyFailed = false;
+    let screen = 'loading';      // loading / home / where / what / search / check / done / records / calendar / admin
+    let draft = null;            // 正在填寫的紀錄
+    let doneInfo = null;
+    let isSending = false;
+    let toastTimer = null;
 
     function escapeHtml(str) {
       if (str === null || str === undefined) return '';
@@ -249,13 +105,6 @@
     // 台灣時間的今天（yyyy-MM-dd），不受手機時區影響，早上 8 點前也不會變成昨天
     function getTaiwanToday() {
       return new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10);
-    }
-
-    // 🔒 [資安] 一律使用 LINE ID Token，且改用 POST 傳送（不出現在網址上）
-    function requireIdToken() {
-      const idToken = liff.getIDToken();
-      if (!idToken) alert('無法取得 LINE 身分憑證，請關閉此頁面後重新由 LINE 開啟。');
-      return idToken || '';
     }
 
     function fetchFromGas(action, idToken, extra) {
@@ -296,733 +145,824 @@
       return 'TAP_' + Date.now() + '_' + Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
     }
 
-    let currentTapSubmitToken = generateSubmitToken();
+    // =========================================================
+    // 共用小工具
+    // =========================================================
+    const $ = id => document.getElementById(id);
+    const uniq = list => [...new Set(list)];
+
+    function requireIdToken() {
+      const idToken = liff.getIDToken();
+      if (!idToken) showToast('無法取得 LINE 身分憑證，請關閉此頁面後重新由 LINE 開啟');
+      return idToken || '';
+    }
 
     function handleAuthError(resObj) {
       if (resObj && resObj.status === 'auth_error') {
-        alert('登入憑證已過期，正在重新驗證 LINE 身分...');
+        showToast('登入已過期，正在重新驗證 LINE 身分...');
         liff.login();
         return true;
       }
       if (resObj && resObj.status === 'disabled') {
-        alert(resObj.message || '此帳號已停用');
+        showToast(resObj.message || '此帳號已停用');
         return true;
       }
       return false;
     }
 
-    window.onload = function() {
-      const today = getTaiwanToday();
-      document.getElementById('workDateSelect').value = today;
+    function showToast(text) {
+      const el = $('toast');
+      el.innerText = text;
+      el.hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.hidden = true; }, 3800);
+    }
 
-      liff.init({ liffId: MY_LIFF_ID }).then(() => {
-        if (!liff.isLoggedIn()) {
-          liff.login();
-        } else {
-          liff.getProfile().then(profile => {
-            currentUserId = profile.userId;
-            loadAllData(currentUserId);
-          });
-        }
-      }).catch(err => {
-        document.getElementById('userInfo').innerHTML = "⚠️ LIFF 初始化失敗";
+    function askConfirm(text, yesText, onYes) {
+      $('confirmText').innerText = text;
+      $('confirmYes').innerText = yesText;
+      $('confirmBox').hidden = false;
+      $('confirmNo').onclick = () => { $('confirmBox').hidden = true; };
+      $('confirmYes').onclick = () => { $('confirmBox').hidden = true; onYes(); };
+    }
+
+    function addDays(dateStr, n) {
+      const d = new Date(dateStr + 'T00:00:00Z');
+      d.setUTCDate(d.getUTCDate() + n);
+      return d.toISOString().slice(0, 10);
+    }
+
+    function isoDate(text) {
+      const m = String(text || '').match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/);
+      return m ? `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}` : '';
+    }
+
+    function showDate(text) {
+      const iso = isoDate(text);
+      if (!iso) return String(text || '');
+      const today = getTaiwanToday();
+      const w = '日一二三四五六'[new Date(iso + 'T00:00:00Z').getUTCDay()];
+      const year = iso.slice(0, 4) === today.slice(0, 4) ? '' : iso.slice(0, 4) + '/';
+      return `${iso === today ? '今天 ' : ''}${year}${iso.slice(5).replace('-', '/')}（${w}）`;
+    }
+
+    const hasAny = (text, words) => words.some(w => String(text || '').includes(w));
+    const isFertAction = a => hasAny(a, ['施肥', '肥料', '土壤']);
+
+    function fieldsText(fields) {
+      const list = uniq(fields);
+      if (list.length > 3 && list.length === farmerFieldsList.length && list.every(f => farmerFieldsList.includes(f))) return `全部 ${list.length} 區`;
+      return list.join('、');
+    }
+
+    // 明細拆成資材、用量、總水量（格式與試算表相同）
+    function parseDetail(detail) {
+      const text = String(detail || '');
+      const w = text.match(/\[總水量:\s*([\d.]+)\s*公升\]/);
+      const items = text.replace(/\[總水量:[^\]]*\]/g, '').split(SEP).map(p => p.trim()).filter(Boolean).map(p => {
+        const m = p.match(/\[用量:\s*([\d.]+)\s*([^\]]+)\]/);
+        return { name: p.replace(/\[用量:[^\]]*\]/g, '').trim(), num: m ? m[1] : '', unit: m ? m[2].trim() : '包' };
       });
+      return { water: w ? w[1] : null, items: items };
+    }
+
+    function showDetail(detail) {
+      const p = parseDetail(detail);
+      const parts = p.items.map(i => i.name.replace(/\s*\[([^\]]+)\]$/, '・$1') + (i.num ? ` ${i.num} ${i.unit}` : ''));
+      if (p.water !== null && parseFloat(p.water) > 0) parts.push(`${p.water} 公升`);
+      return parts.join('・');
+    }
+
+    const isWaterMissing = detail => { const w = parseDetail(detail).water; return w !== null && !(parseFloat(w) > 0); };
+
+    // 同一次登記、同一件工作的各田區，合成一張
+    function groupRecords(rows) {
+      const groups = [];
+      const open = new Map();
+      rows.forEach(r => {
+        const key = [r.uid || '', r.farmerName || '', r.stamp || r.time, r.workDate, r.action, r.detail, r.status].join('|||');
+        let g = open.get(key);
+        if (!g || g.fields.includes(r.field)) {
+          g = { workDate: r.workDate, action: r.action, detail: r.detail, status: r.status, farmerName: r.farmerName || '', stamp: r.stamp || '', rows: [], fields: [] };
+          open.set(key, g);
+          groups.push(g);
+        }
+        g.rows.unshift(r.rowIndex);
+        g.fields.unshift(r.field);
+      });
+      return groups;
+    }
+
+    const isRegistered = g => g.status === '已登錄履歷';
+    const isEditable = g => g.status === '待處理';
+
+    function post(payload) {
+      return fetch(GAS_API_URL, { method: 'POST', body: JSON.stringify(payload) }).then(res => res.json());
+    }
+
+    // =========================================================
+    // 載入資料
+    // =========================================================
+    window.onload = function() {
+      render();
+      liff.init({ liffId: MY_LIFF_ID }).then(() => {
+        if (!liff.isLoggedIn()) { liff.login(); return; }
+        return liff.getProfile().then(profile => {
+          currentUserId = profile.userId;
+          loadAllData();
+        });
+      }).catch(() => { screen = 'failed'; render(); });
     };
 
-    function loadAllData(userId) {
+    function loadAllData() {
       const idToken = requireIdToken();
       if (!idToken) return;
-      fetchFromGas('getAllInitData', idToken)
-        .then(res => res.json())
-        .then(data => {
-          if (handleAuthError(data)) return;
-
-          currentUserName = data.farmer ? data.farmer.name : '未綁定農友';
-          
-          const userInfo = document.getElementById('userInfo');
-          const bindModal = document.getElementById('bindModal');
-
-          if (currentUserName !== '未綁定農友') {
-            userInfo.innerHTML = `👤 農友：<b>${escapeHtml(currentUserName)}</b>`;
-            bindModal.style.display = 'none';
-          } else {
-            userInfo.innerHTML = `⚠️ 尚未綁定身分`;
-            userInfo.style.background = '#fff3cd';
-            userInfo.style.color = '#856404';
-            userInfo.style.borderColor = '#ffeeba';
-            bindModal.style.display = 'flex';
-          }
-          
-          if (data.farmer && data.farmer.fields && data.farmer.fields.length > 0) {
-            farmerFieldsList = data.farmer.fields;
-          } else {
-            farmerFieldsList = ['通用田區'];
-          }
-          selectedFields = [farmerFieldsList[0]];
-          renderSelectedFieldTags();
-
-          actionData = data.actions || {};
-          const actionSelect = document.getElementById('actionCategorySelect');
-          actionSelect.innerHTML = '';
-          for (let cat in actionData) {
-            let opt = document.createElement('option');
-            opt.value = cat; opt.innerHTML = escapeHtml(cat);
-            actionSelect.appendChild(opt);
-          }
-
-          materialData = data.pesticides || {};
-          onActionCategoryChange();
-        });
+      fetchFromGas('getAllInitData', idToken).then(res => res.json()).then(data => {
+        if (handleAuthError(data)) return;
+        if (!data || data.status === 'error') throw new Error('load');
+        currentUserName = data.farmer ? data.farmer.name : '未綁定農友';
+        isAdmin = !!(data.farmer && data.farmer.isDirector);
+        $('bindModal').hidden = currentUserName !== '未綁定農友';
+        farmerFieldsList = (data.farmer && data.farmer.fields && data.farmer.fields.length > 0) ? data.farmer.fields : ['通用田區'];
+        actionData = data.actions || {};
+        materialData = data.pesticides || {};
+        screen = 'home';
+        render();
+        loadHistory();
+      }).catch(() => { screen = 'failed'; render(); });
     }
 
-    function openFieldModal() {
-      document.getElementById('fieldSearchInput').value = '';
-      renderFieldChips('');
-      document.getElementById('fieldModal').classList.add('open');
+    function loadHistory() {
+      const idToken = requireIdToken();
+      if (!idToken) return Promise.resolve();
+      historyFailed = false;
+      return fetchFromGas('getMyHistory', idToken, { limit: historyLimit }).then(res => res.json()).then(records => {
+        if (handleAuthError(records)) return;
+        if (!Array.isArray(records)) throw new Error('read');
+        historyRows = records;
+      }).catch(() => { historyFailed = true; })
+        .then(() => { if (screen === 'home' || screen === 'records' || screen === 'check') render(true); });
     }
 
-    function closeFieldModal() {
-      document.getElementById('fieldModal').classList.remove('open');
-      renderSelectedFieldTags();
-    }
-
-    function clearFieldSearch() {
-      const el = document.getElementById('fieldSearchInput');
-      el.value = '';
-      renderFieldChips('');
-      el.focus();
-    }
-
-    function renderFieldChips(keyword) {
-      const grid = document.getElementById('fieldChipGrid');
-      const cleanKey = (keyword || '').trim().toLowerCase();
-      grid.innerHTML = '';
-
-      farmerFieldsList.forEach(fieldName => {
-        if (cleanKey && !fieldName.toLowerCase().includes(cleanKey)) return;
-        const isSel = selectedFields.includes(fieldName);
-        const chip = document.createElement('div');
-        chip.className = `field-chip ${isSel ? 'selected' : ''}`;
-        chip.innerHTML = `${isSel ? '✓ ' : ''}${escapeHtml(fieldName)}`;
-        chip.onclick = function() {
-          if (selectedFields.includes(fieldName)) {
-            selectedFields = selectedFields.filter(f => f !== fieldName);
-          } else {
-            selectedFields.push(fieldName);
-          }
-          renderFieldChips(document.getElementById('fieldSearchInput').value);
-        };
-        grid.appendChild(chip);
-      });
-
-      document.getElementById('modalSelectedCount').innerText = selectedFields.length;
-    }
-
-    function selectAllFields() {
-      selectedFields = [...farmerFieldsList];
-      renderFieldChips(document.getElementById('fieldSearchInput').value);
-    }
-
-    function clearAllFields() {
-      selectedFields = [];
-      renderFieldChips(document.getElementById('fieldSearchInput').value);
-    }
-
-    function renderSelectedFieldTags() {
-      const wrap = document.getElementById('selectedFieldTags');
-      if (selectedFields.length === 0) {
-        wrap.innerHTML = '<span class="field-placeholder">⚠️ 請點此至少選擇 1 個田區</span>';
-        return;
-      }
-      wrap.innerHTML = selectedFields.map(f => `<span class="field-tag">${escapeHtml(f)}</span>`).join('');
+    function refreshAfterChange() {
+      calCache = new Map();
+      return loadHistory();
     }
 
     function submitBinding() {
-      const nameInput = document.getElementById("inputBindName").value.trim();
-      if (!nameInput) {
-        alert("請先輸入您的姓名！");
-        return;
-      }
-
+      const name = $('inputBindName').value.trim();
+      if (!name) { showToast('請先輸入您的姓名'); return; }
       const idToken = requireIdToken();
       if (!idToken) return;
-
-      fetch(GAS_API_URL, {
-        method: "POST",
-        body: JSON.stringify({
-          action: "bindFarmer",
-          idToken: idToken,
-          userName: nameInput
-        })
-      })
-      .then(res => res.json())
-      .then(data => {
+      $('btnBind').disabled = true;
+      post({ action: 'bindFarmer', idToken: idToken, userName: name }).then(data => {
         if (handleAuthError(data)) return;
-        if (data.status === 'error') throw new Error(data.message || '綁定失敗');
-        alert("綁定成功！歡迎 " + nameInput + " 農友");
-        document.getElementById("bindModal").style.display = "none";
-        loadAllData(currentUserId);
-      })
-      .catch(err => alert("綁定失敗，請重試：" + err));
+        if (data.status === 'error') throw new Error(data.message || '請重試');
+        showToast(`綁定成功，歡迎 ${name}`);
+        $('bindModal').hidden = true;
+        loadAllData();
+      }).catch(err => showToast('綁定失敗：' + err.message)).then(() => { $('btnBind').disabled = false; });
     }
 
-    function onActionCategoryChange() {
-      const selectedCat = document.getElementById('actionCategorySelect').value;
-      const materialSection = document.getElementById('materialSection');
-      const generalTaskSection = document.getElementById('generalTaskSection');
-      const generalTaskSelect = document.getElementById('generalTaskSelect');
-      const pesticideWaterBox = document.getElementById('pesticideWaterBox');
-      const itemList = document.getElementById('itemList');
+    // =========================================================
+    // 畫面切換
+    // =========================================================
+    function go(name) {
+      if (isSending) return;
+      screen = name;
+      render();
+    }
 
-      itemList.innerHTML = '';
+    function render(keepScroll) {
+      const y = window.scrollY;
+      const view = { home: viewHome, where: viewWhere, what: viewWhat, search: viewSearch, check: viewCheck, done: viewDone, records: viewRecords, calendar: viewCalendar, admin: viewAdmin }[screen];
+      $('app').innerHTML = view ? view() : `<div class="empty">${screen === 'failed'
+        ? '資料讀取失敗，請檢查網路。<br><button type="button" class="btn" style="margin-top:14px;" onclick="location.reload()">重新讀取</button>' : '資料讀取中，請稍候...'}</div>`;
+      window.scrollTo(0, keepScroll ? y : 0);
+    }
 
-      if (actionData[selectedCat] === 'MATERIAL_MENU') {
-        materialSection.style.display = 'block';
-        generalTaskSection.style.display = 'none';
+    function tabsHtml(on) {
+      const t = (key, label, cls) => `<button type="button" class="${cls || ''}${on === key ? ' on' : ''}" onclick="openTab('${key}')">${label}</button>`;
+      return `<div class="tabs">${t('home', '記工作')}${t('records', '看紀錄')}${isAdmin ? t('admin', '待登錄', 'adm') : ''}</div>`;
+    }
 
-        let targetCategory = "農藥";
-        if (selectedCat.includes("施肥") || selectedCat.includes("肥料") || selectedCat.includes("土壤")) {
-          targetCategory = "肥料";
-          pesticideWaterBox.style.display = 'none';
-        } else {
-          pesticideWaterBox.style.display = 'block';
+    function openTab(key) {
+      go(key);
+      if (key === 'records' && historyFailed) loadHistory();
+      if (key === 'admin') loadAdmin();
+    }
+
+    const headHtml = (title, fn) => `<div class="head"><button type="button" aria-label="回上一步" onclick="${fn}">${BACK}</button><span>${escapeHtml(title)}</span></div>`;
+    const stepsHtml = n => `<div class="steps">${['田區', '內容', '核對'].map((t, i) => `<span class="${i + 1 === n ? 'now' : (i + 1 < n ? 'done' : '')}"><em>${i + 1 < n ? '✓' : i + 1}</em>${t}</span>`).join('<i></i>')}</div>`;
+    const flowHead = n => headHtml((draft.edit ? '修改：' : '') + draft.action, `flowBack(${n})`) + stepsHtml(n);
+
+    // =========================================================
+    // 1. 記工作（首頁）
+    // =========================================================
+    function recentGroups() {
+      const seen = new Set();
+      return groupRecords(historyRows || []).filter(g => {
+        const key = [g.action, g.detail, g.fields.slice().sort().join()].join('|');
+        if (seen.has(key) || !(g.action in actionData)) return false;
+        seen.add(key);
+        return true;
+      }).slice(0, 5);
+    }
+
+    function viewHome() {
+      const jobs = Object.keys(actionData);
+      const recent = recentGroups();
+      homeRecent = recent;
+      return tabsHtml('home') + `<div class="body">
+        <div class="row" style="margin-bottom:10px;"><h1>今天做了什麼？</h1><span class="sub" style="font-size:15px;">${escapeHtml(currentUserName)}</span></div>
+        <div class="grid g2">${jobs.map((a, i) => `<button type="button" class="pick job" onclick="startJob(${i})">${escapeHtml(a)}</button>`).join('')}</div>
+        ${jobs.length === 0 ? '<div class="empty">還沒有設定作業種類，請洽合作社</div>' : ''}
+        ${recent.length ? `<h2 style="margin-top:24px;">跟上次一樣的，直接再記</h2>` + recent.map((g, i) => `
+          <div class="card row"><div style="min-width:0;"><div class="t">${escapeHtml(g.action)}</div><div>${escapeHtml(fieldsText(g.fields))}${showDetail(g.detail) ? '・' + escapeHtml(showDetail(g.detail)) : ''}</div><div class="sub">上次 ${escapeHtml(showDate(g.workDate))}</div></div>
+            <button type="button" class="big" style="width:84px; min-height:52px; font-size:17px; flex-shrink:0;" onclick="repeatGroup(homeRecent[${i}])">再記</button></div>`).join('') : ''}
+      </div>`;
+    }
+    let homeRecent = [];
+
+    function newDraft(action) {
+      const isMaterial = actionData[action] === 'MATERIAL_MENU';
+      const tasks = isMaterial ? [] : (Array.isArray(actionData[action]) ? actionData[action].filter(Boolean) : []);
+      return {
+        action: action, date: getTaiwanToday(), fields: farmerFieldsList.length === 1 ? farmerFieldsList.slice() : [],
+        isMaterial: isMaterial, isSpray: isMaterial && !isFertAction(action), items: [], water: '', skipWater: false,
+        tasks: tasks, task: tasks.length === 1 ? tasks[0] : '', amount: '', edit: null, returnTo: '', token: generateSubmitToken()
+      };
+    }
+
+    function startJob(i) {
+      draft = newDraft(Object.keys(actionData)[i]);
+      go('where');
+    }
+
+    function catOf(name, action, hasNum) {
+      if ((materialData['農藥'] || []).includes(name)) return '農藥';
+      if ((materialData['肥料'] || []).includes(name)) return '肥料';
+      return (isFertAction(action) || hasNum) ? '肥料' : '農藥';
+    }
+
+    function draftFromGroup(g) {
+      const d = newDraft(g.action);
+      d.fields = uniq(g.fields.length === 1 ? g.fields[0].split(/[,、]/).map(f => f.trim()).filter(Boolean) : g.fields);
+      if (d.isMaterial) {
+        const p = parseDetail(g.detail);
+        d.items = p.items.map(i => ({ cat: catOf(i.name, g.action, !!i.num), name: i.name, num: i.num, unit: i.unit }));
+        if (p.water !== null) {
+          d.isSpray = true;
+          d.water = parseFloat(p.water) > 0 ? p.water : '';
         }
-        
-        addItemGroup(targetCategory);
       } else {
-        materialSection.style.display = 'none';
-        generalTaskSection.style.display = 'block';
-        pesticideWaterBox.style.display = 'none';
-        generalTaskSelect.innerHTML = '';
-        if (Array.isArray(actionData[selectedCat])) {
-          actionData[selectedCat].forEach(task => {
-            let opt = document.createElement('option');
-            opt.value = task; opt.innerHTML = escapeHtml(task);
-            generalTaskSelect.appendChild(opt);
-          });
-        }
+        const m = String(g.detail || '').match(/^(.*?)\s*\[([^\]]+)\]$/);
+        d.task = m ? m[1].trim() : String(g.detail || '').trim();
+        d.amount = m ? m[2].trim() : '';
+        if (d.task && !d.tasks.includes(d.task)) d.tasks = d.tasks.concat(d.task); // 舊的選項也保留得住
       }
+      return d;
     }
 
-    function addItemGroup(forcedCategory, presetName = '', presetNum = '', presetUnit = '包') {
-      const itemList = document.getElementById('itemList');
-      const selectedCat = document.getElementById('actionCategorySelect').value;
-      
-      let defaultCat = forcedCategory || "農藥";
-      if (!forcedCategory) {
-        if (selectedCat.includes("施肥") || selectedCat.includes("肥料") || selectedCat.includes("土壤")) {
-          defaultCat = "肥料";
-        }
-      }
-
-      const index = itemGroupCount++;
-      const newGroup = document.createElement('div');
-      newGroup.className = 'item-group';
-      newGroup.id = `itemGroup_${index}`;
-      itemList.appendChild(newGroup);
-
-      renderItemGroupInner(newGroup, index, defaultCat, presetName, presetNum, presetUnit);
-    }
-
-    function switchItemGroupCat(groupId, index, newCat) {
-      const groupEl = document.getElementById(groupId);
-      if (!groupEl) return;
-      renderItemGroupInner(groupEl, index, newCat, '', '', '包');
-    }
-
-    function renderItemGroupInner(groupEl, index, cat, presetName, presetNum, presetUnit) {
-      const inputId = `itemName_${index}`;
-      const fertilizerNumId = `fertilizerNum_${index}`;
-      const isPest = (cat === '農藥');
-      const isSprayMode = (document.getElementById('pesticideWaterBox').style.display !== 'none');
-
-      groupEl.setAttribute('data-cat', cat);
-      if (isPest) groupEl.classList.remove('is-fert');
-      else groupEl.classList.add('is-fert');
-
-      const toggleBarHtml = `
-        <div class="type-toggle-bar">
-          <div class="type-pill-group">
-            <button type="button" class="type-pill ${isPest ? 'active-pest' : ''}" onclick="switchItemGroupCat('${groupEl.id}', ${index}, '農藥')">🧪 農藥</button>
-            <button type="button" class="type-pill ${!isPest ? 'active-fert' : ''}" onclick="switchItemGroupCat('${groupEl.id}', ${index}, '肥料')">🌾 營養劑/肥料</button>
-          </div>
-          <button type="button" class="btn-remove-item" onclick="removeItemGroup('${groupEl.id}')">✕ 移除</button>
-        </div>
-      `;
-
-      if (isPest) {
-        groupEl.innerHTML = `
-          ${toggleBarHtml}
-          <label style="margin-top:0; font-size:14px; color:#e65100;">🧪 農藥 / 防治資材品項：</label>
-          <div class="input-btn-group">
-            <div class="clearable-container">
-              <input type="text" id="${inputId}" class="item-name clearable-input" value="${escapeHtml(presetName)}" placeholder="輸入關鍵字或點右側挑選" />
-              <button type="button" class="btn-clear" onclick="clearInput('${inputId}')">✕</button>
-            </div>
-            <button type="button" class="btn-pick-list" onclick="openMaterialModal('${inputId}', '農藥')">📋 挑選資材</button>
-          </div>
-        `;
-      } else {
-        groupEl.innerHTML = `
-          ${toggleBarHtml}
-          <label style="margin-top:0; font-size:14px; color:#00695c;">🌾 肥料 / 營養劑品項：</label>
-          <div class="input-btn-group">
-            <div class="clearable-container">
-              <input type="text" id="${inputId}" class="item-name clearable-input" value="${escapeHtml(presetName)}" placeholder="輸入關鍵字或點右側挑選" />
-              <button type="button" class="btn-clear" onclick="clearInput('${inputId}')">✕</button>
-            </div>
-            <button type="button" class="btn-pick-list" onclick="openMaterialModal('${inputId}', '肥料')">📋 挑選資材</button>
-          </div>
-
-          <div style="margin-top:8px;">
-            <label style="margin-top:0; font-size:14px; color:#00695c;">📦 用量${isSprayMode ? ' (混藥可選填)' : ''}：</label>
-            <div style="display: flex; gap: 8px;">
-              <div class="clearable-container" style="flex: 2; margin-top:6px;">
-                <input type="number" id="${fertilizerNumId}" class="fertilizer-num clearable-input" value="${escapeHtml(presetNum)}" placeholder="數量 (如: 2)" />
-                <button type="button" class="btn-clear" onclick="clearInput('${fertilizerNumId}')">✕</button>
-              </div>
-              <select class="fertilizer-unit" style="flex: 1; margin-top: 6px;">
-                <option value="包" ${presetUnit === '包' ? 'selected' : ''}>包</option>
-                <option value="公斤" ${presetUnit === '公斤' ? 'selected' : ''}>公斤</option>
-                <option value="瓶" ${presetUnit === '瓶' ? 'selected' : ''}>瓶</option>
-                <option value="罐" ${presetUnit === '罐' ? 'selected' : ''}>罐</option>
-                <option value="公升" ${presetUnit === '公升' ? 'selected' : ''}>公升</option>
-                <option value="毫升" ${presetUnit === '毫升' ? 'selected' : ''}>毫升</option>
-              </select>
-            </div>
-          </div>
-        `;
-      }
-    }
-
-    function removeItemGroup(groupId) {
-      const itemList = document.getElementById('itemList');
-      if (itemList.children.length <= 1) {
-        alert('至少需保留一項資材喔！');
+    function repeatGroup(g) {
+      if (!g) return;
+      if (!(g.action in actionData)) { showToast(`「${g.action}」已經不在作業種類裡，請改選其他工作`); return; }
+      draft = draftFromGroup(g);
+      draft.fromRepeat = screen;
+      const gone = draft.fields.filter(f => !farmerFieldsList.includes(f));
+      if (gone.length > 0) {
+        draft.fields = draft.fields.filter(f => farmerFieldsList.includes(f));
+        showToast(`「${gone.join('、')}」已經不在您的田區，請重新確認`);
+        go('where');
         return;
       }
-      const el = document.getElementById(groupId);
-      if (el) el.remove();
+      go('check');
     }
 
-    function clearInput(targetInputId) {
-      const elem = document.getElementById(targetInputId);
-      elem.value = '';
-      elem.focus();
+    function editGroup(g) {
+      if (!g || !isEditable(g)) return;
+      if (!(g.action in actionData)) actionData[g.action] = [String(g.detail || '')].filter(Boolean);
+      draft = draftFromGroup(g);
+      draft.date = isoDate(g.workDate) || g.workDate;
+      draft.edit = { rows: g.rows.slice(), expect: { workDate: g.workDate, action: g.action, detail: g.detail } };
+      draft.fromRepeat = screen;
+      go('check');
     }
 
-    function clearModalSearch() {
-      const searchElem = document.getElementById('modalSearchInput');
-      searchElem.value = '';
-      filterModalList('');
-      searchElem.focus();
+    function flowBack(step) {
+      if (isSending) return;
+      if (draft.returnTo) { draft.returnTo = ''; go('check'); return; }
+      if (step === 3) { go(draft.fromRepeat || 'what'); return; }
+      if (step === 2) { go('where'); return; }
+      if (draft.edit || draft.fromRepeat) { go(draft.fromRepeat || 'records'); return; }
+      go('home');
     }
 
-    function openMaterialModal(targetInputId, category) {
-      activeTargetInputId = targetInputId;
-      document.getElementById('modalTitle').innerHTML = `📋 請選擇${escapeHtml(category)}品項`;
-      document.getElementById('modalSearchInput').value = '';
-      
-      const container = document.getElementById('modalListContainer');
-      container.innerHTML = '';
+    // 從核對頁點「修改」進來，改完直接回核對頁
+    function fixStep(name) {
+      draft.returnTo = 'check';
+      go(name);
+    }
 
-      if (materialData[category] && materialData[category].length > 0) {
-        materialData[category].forEach(itemFullName => {
-          if (!itemFullName.includes("---")) {
-            const itemDiv = document.createElement('div');
-            itemDiv.className = 'list-item';
-            itemDiv.innerHTML = escapeHtml(itemFullName);
-            itemDiv.onclick = function() {
-              selectMaterialItem(itemFullName);
-            };
-            container.appendChild(itemDiv);
-          }
+    // =========================================================
+    // 2. 日期和田區
+    // =========================================================
+    let fieldQuery = '';
+
+    function viewWhere() {
+      const today = getTaiwanToday();
+      const days = [['今天', today], ['昨天', addDays(today, -1)], ['前天', addDays(today, -2)]];
+      const isOther = !days.some(d => d[1] === draft.date);
+      const list = uniq(farmerFieldsList.concat(draft.fields));
+      const longest = Math.max(...list.map(f => f.length));
+      const all = list.every(f => draft.fields.includes(f));
+      const n = draft.fields.length;
+      return flowHead(1) + `<div class="body">
+        <h2>哪一天做的？</h2>
+        <div class="grid g2">${days.map(d => `<button type="button" class="pick${d[1] === draft.date ? ' on' : ''}" aria-pressed="${d[1] === draft.date}" onclick="setDate('${d[1]}')">${d[0]} ${d[1].slice(5).replace('-', '/')}</button>`).join('')}
+          <button type="button" class="pick${isOther ? ' on' : ''}" aria-pressed="${isOther}" onclick="openDatePick()">${isOther ? escapeHtml(showDate(draft.date)) : '其他日期'}</button></div>
+        <div id="dateWrap" style="margin-top:10px;" ${isOther ? '' : 'hidden'}><input type="date" id="dateInput" class="inp" aria-label="選擇作業日期" value="${escapeHtml(draft.date)}" onchange="if (this.value) setDate(this.value)"></div>
+        <div class="row" style="margin:20px 0 8px;"><h2 style="margin:0;">在哪幾區？<span class="sub" style="font-weight:normal;">可以選很多區</span></h2>${list.length > 1 ? `<button type="button" class="btn" onclick="toggleAllFields()">${all ? '全部取消' : '全選'}</button>` : ''}</div>
+        ${list.length > 12 ? `<input type="search" class="inp" style="margin-bottom:10px;" aria-label="搜尋田區" placeholder="搜尋田區" value="${escapeHtml(fieldQuery)}" oninput="fieldQuery = this.value; drawFields()">` : ''}
+        <div id="fieldGrid" class="grid ${longest <= 4 ? 'g3' : (longest <= 9 ? 'g2' : '')}">${fieldsHtml()}</div>
+      </div>
+      <div class="foot"><button type="button" class="big" ${n === 0 ? 'disabled' : ''} onclick="nextFromWhere()">${n === 0 ? '請先選田區' : (draft.returnTo ? `改好了（${n} 區）` : `下一步：填內容（${n} 區）`)}</button></div>`;
+    }
+
+    function fieldsHtml() {
+      const q = farmerFieldsList.length > 12 ? fieldQuery.trim().toLowerCase() : '';
+      fieldView = uniq(farmerFieldsList.concat(draft.fields)).filter(f => !q || f.toLowerCase().includes(q));
+      return fieldView.map((f, i) => {
+        const on = draft.fields.includes(f);
+        return `<button type="button" class="pick${on ? ' on' : ''}" aria-pressed="${on}" onclick="toggleField(${i})">${on ? '✓ ' : ''}${escapeHtml(f)}</button>`;
+      }).join('');
+    }
+    let fieldView = [];
+    function drawFields() { $('fieldGrid').innerHTML = fieldsHtml(); }
+    function setDate(d) { draft.date = d; render(true); }
+    function openDatePick() { $('dateWrap').hidden = false; const el = $('dateInput'); try { el.showPicker(); } catch (e) { el.focus(); } }
+    function toggleField(i) {
+      const f = fieldView[i];
+      draft.fields = draft.fields.includes(f) ? draft.fields.filter(x => x !== f) : draft.fields.concat(f);
+      render(true);
+    }
+    function toggleAllFields() {
+      const list = uniq(farmerFieldsList.concat(draft.fields));
+      draft.fields = list.every(f => draft.fields.includes(f)) ? [] : list;
+      render(true);
+    }
+    function nextFromWhere() {
+      if (draft.fields.length === 0) return;
+      // 依名冊的順序排列
+      draft.fields.sort((a, b) => farmerFieldsList.indexOf(a) - farmerFieldsList.indexOf(b));
+      const back = draft.returnTo;
+      draft.returnTo = '';
+      go(back ? 'check' : 'what');
+    }
+
+    // =========================================================
+    // 3. 內容
+    // =========================================================
+    function commonMaterials() {
+      const count = materialData['使用次數'] || {};
+      const order = draft.isSpray ? ['農藥', '肥料'] : ['肥料', '農藥'];
+      const all = order.flatMap(cat => (materialData[cat] || []).filter(n => !n.includes('---')).map(n => ({ cat: cat, name: n, used: count[n] || 0 })));
+      // 用過的排前面；防治以農藥為主、施肥以肥料為主
+      return all.filter(m => m.used > 0 && (m.cat === order[0] || draft.isSpray)).sort((a, b) => (order.indexOf(a.cat) - order.indexOf(b.cat)) || b.used - a.used).slice(0, 8);
+    }
+
+    function viewWhat() {
+      return flowHead(2) + `<div class="body">${draft.isMaterial ? materialHtml() : taskHtml()}</div><div class="foot" id="whatFoot">${whatFootHtml()}</div>`;
+    }
+
+    function materialHtml() {
+      common = commonMaterials().filter(m => !draft.items.some(i => i.name === m.name));
+      return `<h2>用了什麼？</h2>
+        ${draft.items.map((it, i) => `<div class="use">
+          <div class="row"><div style="min-width:0; overflow-wrap:anywhere;"><b style="font-size:19px;">${escapeHtml(it.name)}</b><div class="sub">${it.cat === '農藥' ? '農藥' : '肥料、營養劑'}</div></div><button type="button" class="btn red" style="flex-shrink:0;" onclick="draft.items.splice(${i}, 1); render(true)">刪除</button></div>
+          ${it.cat === '農藥' ? '' : `<div style="display:flex; align-items:center; gap:10px; margin-top:10px;"><span>用量</span><input type="number" inputmode="decimal" class="inp num" style="width:120px;" aria-label="${escapeHtml(it.name)} 用量" value="${escapeHtml(it.num)}" oninput="draft.items[${i}].num = this.value; drawWhatFoot()"><select class="inp" style="width:100px; height:56px;" aria-label="單位" onchange="draft.items[${i}].unit = this.value">${uniq(UNITS.concat(it.unit)).map(u => `<option ${u === it.unit ? 'selected' : ''}>${escapeHtml(u)}</option>`).join('')}</select></div>`}
+        </div>`).join('')}
+        ${common.length ? `<div class="sub" style="font-size:15px; margin:4px 0 8px;">${draft.items.length ? '還有混別的？點一下加入' : '您常用的，點一下就加入'}</div><div class="wrap">${common.map((m, i) => `<button type="button" class="pick" onclick="addMaterial(common[${i}].cat, common[${i}].name)">${escapeHtml(m.name)}</button>`).join('')}</div>` : ''}
+        <button type="button" class="add" onclick="openSearch()">找其他農藥或營養劑</button>
+        ${draft.isSpray ? `<h2 style="margin-top:24px;">總共用多少水？</h2>
+          <div style="display:flex; align-items:center; gap:10px;"><input type="number" inputmode="decimal" id="waterInput" class="inp num" aria-label="總水量（公升）" value="${escapeHtml(draft.water)}" oninput="draft.water = this.value; drawWhatFoot()"><b style="font-size:19px;">公升</b></div>
+          <div class="sub" style="margin-top:6px;">填這次全部田區加起來的水量</div>` : ''}`;
+    }
+    let common = [];
+
+    function taskHtml() {
+      const t = draft.tasks;
+      return `${t.length ? `<h2>做了什麼？</h2><div class="grid ${t.every(x => x.length <= 8) ? 'g2' : ''}">${t.map((x, i) => `<button type="button" class="pick${draft.task === x ? ' on' : ''}" aria-pressed="${draft.task === x}" onclick="draft.task = draft.tasks[${i}]; render(true)">${escapeHtml(x)}</button>`).join('')}</div>` : ''}
+        <h2 style="margin-top:22px;">${draft.action.includes('採收') ? '採收數量' : '數量或備註'}<span class="sub" style="font-weight:normal;">（可以不填）</span></h2>
+        <input type="text" class="inp" aria-label="數量或備註" placeholder="例如：120斤" value="${escapeHtml(draft.amount)}" oninput="draft.amount = this.value">`;
+    }
+
+    const waterOk = () => !draft.isSpray || parseFloat(draft.water) > 0;
+
+    function whatFootHtml() {
+      const ready = draft.isMaterial ? draft.items.length > 0 : (draft.tasks.length === 0 || !!draft.task);
+      const label = draft.returnTo ? '改好了' : '下一步：核對';
+      if (!ready) return `<button type="button" class="big" disabled>${draft.isMaterial ? '請先選用了什麼' : '請先選做了什麼'}</button>`;
+      if (draft.isMaterial && !waterOk()) return `<button type="button" class="big" disabled>請填水量</button><button type="button" class="btn full" onclick="nextFromWhat(true)">不知道水量，先跳過</button>`;
+      return `<button type="button" class="big" onclick="nextFromWhat(false)">${label}</button>`;
+    }
+    function drawWhatFoot() { $('whatFoot').innerHTML = whatFootHtml(); }
+
+    function nextFromWhat(skip) {
+      draft.skipWater = skip;
+      if (skip) draft.water = '';
+      draft.returnTo = '';
+      go('check');
+    }
+
+    function addMaterial(cat, name) {
+      const clean = String(name).replace(/[|;\[\]]/g, ' ').replace(/\s+/g, ' ').trim(); // 這些符號是明細的分隔符號
+      if (!clean) return;
+      if (draft.items.some(i => i.name === clean)) { showToast('這一項已經加入了'); return; }
+      draft.items.push({ cat: cat, name: (materialData[cat] || []).includes(name) ? name : clean, num: '', unit: '包' });
+      if (screen === 'search') go('what'); else render(true);
+    }
+
+    // 3-1 找資材
+    let searchState = { q: '', cat: '農藥' };
+    let searchView = [];
+    function openSearch() {
+      searchState = { q: '', cat: draft.isSpray ? '農藥' : '肥料' };
+      go('search');
+    }
+    function viewSearch() {
+      const c = searchState.cat;
+      return headHtml('找農藥或營養劑', "go('what')") + `<div style="padding:12px 14px; background:#fff; border-bottom:1px solid #dbe1e8; position:sticky; top:60px; z-index:20;">
+          <input type="search" id="matSearch" class="inp" aria-label="搜尋資材名稱" placeholder="打一個字就能找" value="${escapeHtml(searchState.q)}" oninput="searchState.q = this.value; drawSearch()">
+          <div class="grid g2" style="margin-top:10px;">${[['農藥', '農藥'], ['肥料', '營養劑、肥料']].map(x => `<button type="button" class="pick${c === x[0] ? ' on' : ''}" aria-pressed="${c === x[0]}" style="min-height:46px;" onclick="searchState.cat = '${x[0]}'; render()">${x[1]}</button>`).join('')}</div></div>
+        <div class="body" id="searchList">${searchHtml()}</div>`;
+    }
+    function searchHtml() {
+      const q = searchState.q.trim();
+      const count = materialData['使用次數'] || {};
+      searchView = (materialData[searchState.cat] || []).filter(n => !n.includes('---') && (!q || n.toLowerCase().includes(q.toLowerCase())));
+      const shown = searchView.slice(0, 150);
+      return shown.map((n, i) => `<button type="button" class="card row" style="width:100%; min-height:58px; text-align:left; margin-bottom:8px;" onclick="addMaterial(searchState.cat, searchView[${i}])"><b style="font-size:17px;">${escapeHtml(n)}</b>${count[n] ? `<span class="sub" style="white-space:nowrap;">用過 ${count[n]} 次</span>` : ''}</button>`).join('')
+        + (searchView.length > shown.length ? `<div class="sub center">還有 ${searchView.length - shown.length} 項，請打字縮小範圍</div>` : '')
+        + (q && !searchView.includes(q) ? `<button type="button" class="btn full" style="height:auto; padding:10px;" onclick="addMaterial(searchState.cat, searchState.q)">${searchView.length ? '都不是，' : '清單裡沒有，'}直接用「${escapeHtml(q)}」</button>` : '')
+        + (!q && searchView.length === 0 ? '<div class="empty">清單是空的，請直接打字輸入名稱</div>' : '');
+    }
+    function drawSearch() { $('searchList').innerHTML = searchHtml(); }
+
+    // =========================================================
+    // 4. 核對與送出
+    // =========================================================
+    function findActionNameByType(words, fallback) {
+      return Object.keys(actionData).find(cat => actionData[cat] === 'MATERIAL_MENU' && hasAny(cat, words)) || fallback;
+    }
+
+    // 寫入內容與舊版頁面完全相同
+    function buildLines() {
+      const clean = t => String(t).replace(/\|/g, '／').replace(/\s*\n\s*/g, ' ').trim();
+      const head = `${clean(currentUserName)} | ${draft.date} | ${draft.fields.join(',')}`;
+      if (!draft.isMaterial) {
+        const task = draft.task || (draft.amount.trim() ? '' : draft.action);
+        const amount = clean(draft.amount);
+        return [`${head} | ${draft.action} | ${amount ? `${task} [${amount}]`.trim() : task}`];
+      }
+      const water = parseFloat(draft.water) > 0 ? String(draft.water).trim() : '0';
+      const isFert = isFertAction(draft.action);
+      const pests = draft.items.filter(i => i.cat === '農藥').map(i => i.name);
+      const ferts = draft.items.filter(i => i.cat !== '農藥').map(i => parseFloat(i.num) > 0 ? `${i.name} [用量: ${String(i.num).trim()} ${i.unit}]` : i.name);
+      const lines = [];
+      if (pests.length) {
+        const name = isFert ? findActionNameByType(['病蟲害', '噴藥', '防治'], '病蟲害防治') : draft.action;
+        lines.push(`${head} | ${name} | ${pests.join(SEP)}${draft.isSpray ? ` [總水量: ${water}公升]` : ''}`);
+      }
+      if (ferts.length) {
+        const name = isFert ? draft.action : findActionNameByType(['施肥', '肥料', '營養'], '施肥管理');
+        lines.push(`${head} | ${name} | ${ferts.join(SEP)}${draft.isSpray && water !== '0' ? ` [總水量: ${water}公升]` : ''}`);
+      }
+      return lines;
+    }
+
+    // 近 7 天內同一田區用過同一種農藥，提醒一下
+    function recentUseNotes() {
+      const names = draft.items.filter(i => i.cat === '農藥').map(i => i.name);
+      const skip = new Set(draft.edit ? draft.edit.rows : []);
+      const hits = new Map();
+      (historyRows || []).forEach(r => {
+        const d = isoDate(r.workDate);
+        if (!d || skip.has(r.rowIndex) || !draft.fields.includes(r.field)) return;
+        const gap = Math.round((new Date(draft.date) - new Date(d)) / 86400000);
+        if (!(gap >= 0 && gap <= 7)) return;
+        parseDetail(r.detail).items.forEach(i => {
+          if (!names.includes(i.name)) return;
+          const key = d + '|' + i.name;
+          if (!hits.has(key)) hits.set(key, { d: d, name: i.name, gap: gap, fields: new Set() });
+          hits.get(key).fields.add(r.field);
         });
-      }
-
-      document.getElementById('materialModal').classList.add('open');
-    }
-
-    function closeMaterialModal() {
-      document.getElementById('materialModal').classList.remove('open');
-    }
-
-    function filterModalList(keyword) {
-      const cleanKey = keyword.trim().toLowerCase();
-      const items = document.querySelectorAll('#modalListContainer .list-item');
-      items.forEach(item => {
-        const text = item.innerHTML.toLowerCase();
-        if (cleanKey === '' || text.includes(cleanKey)) {
-          item.style.display = 'block';
-        } else {
-          item.style.display = 'none';
-        }
       });
+      return [...hits.values()].sort((a, b) => a.gap - b.gap).slice(0, 3);
     }
 
-    function selectMaterialItem(value) {
-      if (activeTargetInputId) {
-        const targetInput = document.getElementById(activeTargetInputId);
-        targetInput.value = value;
-      }
-      closeMaterialModal();
+    function viewCheck() {
+      const d = draft;
+      const line = (label, value, step) => `<div class="line"><span>${label}</span><b>${value}</b>${step ? `<button type="button" onclick="fixStep('${step}')">修改</button>` : ''}</div>`;
+      const notes = [];
+      const rowsN = buildLines().length * d.fields.length;
+      if (d.date > getTaiwanToday()) notes.push('<b>日期在今天之後</b><br>請確認沒有選錯。');
+      if (d.isMaterial && d.isSpray && !waterOk()) notes.push('<b>水量沒填</b><br>知道的話，請按「修改」補上。');
+      const noNum = d.isMaterial ? d.items.filter(i => i.cat !== '農藥' && !(parseFloat(i.num) > 0)) : [];
+      if (noNum.length) notes.push(`<b>${escapeHtml(noNum.map(i => i.name).join('、'))} 沒填用量</b><br>${d.isSpray ? '混在藥水裡可以不填。' : '知道的話，請按「修改」補上。'}`);
+      recentUseNotes().forEach(h => notes.push(`<b>${escapeHtml(draft.fields.filter(f => h.fields.has(f)).join('、'))} 在 ${h.d.slice(5).replace('-', '/')} 用過 ${escapeHtml(h.name)}</b><br>${h.gap === 0 ? '跟這次同一天，請確認沒有重複記。' : `距離這次 ${h.gap} 天，請確認沒有記錯。`}`));
+      const blocked = d.fields.length === 0 || (d.isMaterial ? d.items.length === 0 : (d.tasks.length > 0 && !d.task));
+      return headHtml(d.edit ? '修改後再核對' : '核對後送出', 'flowBack(3)') + stepsHtml(3) + `<div class="body">
+        <div class="card" style="padding:2px 14px;">
+          ${line('日期', escapeHtml(showDate(d.date)), 'where')}
+          ${line('工作', escapeHtml(d.action), '')}
+          ${line('田區', escapeHtml(d.fields.join('、') || '還沒選'), 'where')}
+          ${d.isMaterial ? line('資材', d.items.map(i => escapeHtml(i.name) + (i.cat !== '農藥' && parseFloat(i.num) > 0 ? ` ${escapeHtml(i.num)} ${escapeHtml(i.unit)}` : '')).join('<br>'), 'what') : line('內容', escapeHtml([d.task, d.amount.trim()].filter(Boolean).join('・') || '沒有填'), 'what')}
+          ${d.isMaterial && d.isSpray ? line('水量', waterOk() ? `${escapeHtml(d.water)} 公升` : '<span style="color:#9a3412;">沒填</span>', 'what') : ''}
+        </div>
+        ${d.edit ? '<div class="note ok">送出後會改掉原本那筆，不會多一筆。</div>' : (rowsN > 1 ? `<div class="note ok">${d.fields.length} 個田區會分開登記，共 ${rowsN} 筆。</div>` : '')}
+        ${notes.map(n => `<div class="note">${n}</div>`).join('')}
+      </div>
+      <div class="foot"><button type="button" class="big" id="btnSend" ${blocked || isSending ? 'disabled' : ''} onclick="sendDraft(false)">${isSending ? '送出中...' : (d.edit ? '確定修改' : '送出紀錄')}</button></div>`;
     }
 
-    function switchTab(tab) {
-      document.getElementById('tabInput').style.display = 'none';
-      document.getElementById('tabHistory').style.display = 'none';
-      document.getElementById('tabCalendar').style.display = 'none';
-
-      document.getElementById('btnTabInput').classList.remove('active');
-      document.getElementById('btnTabHistory').classList.remove('active');
-      document.getElementById('btnTabCalendar').classList.remove('active');
-
-      if (tab === 'input') {
-        document.getElementById('tabInput').style.display = 'block';
-        document.getElementById('btnTabInput').classList.add('active');
-      } else if (tab === 'history') {
-        document.getElementById('tabHistory').style.display = 'block';
-        document.getElementById('btnTabHistory').classList.add('active');
-        loadMyHistory();
-      } else if (tab === 'calendar') {
-        document.getElementById('tabCalendar').style.display = 'block';
-        document.getElementById('btnTabCalendar').classList.add('active');
-        loadMyCalendar();
-      }
-    }
-
-    function loadMyHistory() {
-      const listDiv = document.getElementById('historyList');
+    function sendDraft(confirmDuplicate) {
+      if (isSending) return;
       const idToken = requireIdToken();
       if (!idToken) return;
-      listDiv.innerHTML = '⏳ 讀取中...';
-      fetchFromGas('getMyHistory', idToken)
-        .then(res => res.json())
-        .then(records => {
-          if (handleAuthError(records)) return;
-          historyRecordsCache = records || [];
-          if (historyRecordsCache.length === 0) {
-            listDiv.innerHTML = '<p style="text-align:center;">尚無紀錄</p>';
+      const d = draft;
+      const setBtn = text => { const b = $('btnSend'); if (b) { b.disabled = isSending; b.innerText = text; } };
+      isSending = true;
+      setBtn('送出中...');
+      const reset = () => { isSending = false; setBtn(d.edit ? '確定修改' : '送出紀錄'); };
+      const lines = buildLines();
+
+      postSubmitOnce(Object.assign({
+        action: d.edit ? 'updateTapRecord' : 'addTapRecord', idToken: idToken, submitToken: d.token,
+        confirmDuplicate: confirmDuplicate === true, lines: lines
+      }, d.edit ? { rowIndices: d.edit.rows, expect: d.edit.expect, duplicateCheck: false } : {}), () => setBtn('確認送出結果中，請勿關閉...'))
+        .then(data => {
+          if (handleAuthError(data)) { reset(); return; }
+          if (data.status === 'duplicate_suspect') {
+            reset();
+            askConfirm(`${data.message}\n\n確定要再登記一筆嗎？`, '再登記一筆', () => sendDraft(true));
             return;
           }
-          let html = '';
-          historyRecordsCache.forEach((r, idx) => {
-            let badge = r.status === '已登錄履歷' ? '<b style="color:green;">✅ 已登產銷履歷</b>' : '<b style="color:orange;">⏳ 審核中</b>';
-            html += `<div style="border-bottom:1px solid #eee; padding:10px 0; display:flex; justify-content:space-between; align-items:center; gap:8px;">
-              <div style="flex:1;">
-                <div style="font-size:12px; color:#777;">📅 ${escapeHtml(r.workDate)} 【${escapeHtml(r.field)}】</div>
-                <div style="font-size:15px; font-weight:bold; margin:2px 0;">${escapeHtml(r.action)}：${escapeHtml(r.detail)}</div>
-                <div style="font-size:12px;">狀態：${badge}</div>
-              </div>
-              <button type="button" class="btn-repeat" onclick="repeatRecord(${idx})">🔁 再記一次</button>
-            </div>`;
-          });
-          listDiv.innerHTML = html;
-        });
+          if (data.status === 'already_submitted') {
+            d.token = generateSubmitToken();
+            reset();
+            showToast(data.message);
+            refreshAfterChange();
+            return;
+          }
+          if (data.status !== 'success' || !data.receiptId) {
+            if (data.reload) { reset(); showToast(data.message); refreshAfterChange(); go('records'); return; }
+            throw new Error(data.message || '請再試一次');
+          }
+          isSending = false;
+          doneInfo = { isEdit: !!d.edit, receiptId: data.receiptId, date: d.date, fields: d.fields.slice(), lines: lines.map(l => l.split(' | ')).map(p => ({ action: p[3], detail: p[4] || '' })), sent: null };
+          draft = null;
+          go('done');
+          refreshAfterChange();
+          if (!doneInfo.isEdit) {
+            const info = doneInfo;
+            Promise.resolve().then(() => liff.sendMessages([{ type: 'text', text: `🌿 產銷履歷回執 #${data.receiptId}` }]))
+              .then(() => { info.sent = true; }).catch(() => { info.sent = false; })
+              .then(() => { if (screen === 'done' && doneInfo === info) render(true); });
+          }
+        })
+        .catch(err => { reset(); showToast('送出失敗：' + (err && err.message ? err.message : '請再試一次')); });
     }
 
-    function repeatRecord(idx) {
-      const r = historyRecordsCache[idx];
-      if (!r) return;
+    // =========================================================
+    // 5. 完成（停留，可以接著記）
+    // =========================================================
+    function viewDone() {
+      const i = doneInfo;
+      return `<div class="body center" style="display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px;">
+        <div style="width:88px; height:88px; border-radius:50%; background:#166534; color:#fff; display:flex; align-items:center; justify-content:center;"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></div>
+        <h1 style="font-size:27px;">${i.isEdit ? '改好了' : '記好了'}</h1>
+        <div class="card" style="width:100%; text-align:left; margin:0;"><div class="sub" style="font-size:15px;">${escapeHtml(showDate(i.date))}・${escapeHtml(fieldsText(i.fields))}</div>
+          ${i.lines.map(l => `<div class="t" style="margin-top:6px;">${escapeHtml(l.action)}</div><div>${escapeHtml(showDetail(l.detail))}${isWaterMissing(l.detail) ? ' <span class="tag">水量沒填</span>' : ''}</div>`).join('')}
+          ${i.isEdit ? '' : `<div class="sub" style="margin-top:6px;">回執 #${escapeHtml(i.receiptId)}</div>`}</div>
+        <div>${i.isEdit ? '' : (i.sent === true ? '回執已傳到您的 LINE。' : (i.sent === false ? '已經登記成功，不用再送一次。<br>（LINE 回執沒有傳出，可以在「看紀錄」查看）' : ''))}</div>
+      </div>
+      <div class="foot"><button type="button" class="big" onclick="go('home')">再記另一項工作</button>
+        <div class="grid g2"><button type="button" class="btn" onclick="go('records')">看紀錄</button><button type="button" class="btn" onclick="closePage()">回到 LINE</button></div></div>`;
+    }
+    function closePage() { try { liff.closeWindow(); } catch (e) {} }
 
-      switchTab('input');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      const today = getTaiwanToday();
-      document.getElementById('workDateSelect').value = today;
+    // =========================================================
+    // 6. 看紀錄
+    // =========================================================
+    let shownGroups = [];
+    const subTabs = on => `<div class="grid g2" style="padding:10px 14px; background:#fff; border-bottom:1px solid #dbe1e8;">${[['records', '照時間排'], ['calendar', '看月曆']].map(x => `<button type="button" class="pick${on === x[0] ? ' on' : ''}" aria-pressed="${on === x[0]}" style="min-height:46px; font-size:17px;" onclick="go('${x[0]}')">${x[1]}</button>`).join('')}</div>`;
 
-      if (r.field) {
-        selectedFields = r.field.split(/[,、]/).map(f => f.trim()).filter(f => f !== '');
-        renderSelectedFieldTags();
-      }
+    function recordCard(g, i) {
+      const tag = isRegistered(g) ? '<span class="tag ok">已登錄履歷</span>' : `<span class="tag">${isEditable(g) ? '待登錄' : escapeHtml(g.status)}</span>`;
+      return `<div class="card"><div class="row"><span class="sub" style="font-size:15px;">${escapeHtml(showDate(g.workDate))}</span>${tag}</div>
+        <div class="t">${escapeHtml(g.action)}</div><div>${escapeHtml(fieldsText(g.fields))}</div><div>${escapeHtml(showDetail(g.detail))}${isWaterMissing(g.detail) ? ' <span class="tag">水量沒填</span>' : ''}</div>
+        <div style="display:flex; gap:8px; margin-top:10px;">${isEditable(g) && g.rows[0] ? `<button type="button" class="btn" style="flex:1; padding:0;" onclick="editGroup(shownGroups[${i}])">修改</button><button type="button" class="btn red" style="flex:1; padding:0;" onclick="cancelGroup(${i})">取消</button>` : ''}<button type="button" class="btn grn" style="flex:1; padding:0;" onclick="repeatGroup(shownGroups[${i}])">再記一次</button></div></div>`;
+    }
 
-      const actionSelect = document.getElementById('actionCategorySelect');
-      let matchedAction = Array.from(actionSelect.options).find(opt => opt.value === r.action);
-      if (matchedAction) {
-        actionSelect.value = r.action;
-      }
-      onActionCategoryChange();
-
-      const currentAction = actionSelect.value;
-      const detail = r.detail || '';
-
-      if (actionData[currentAction] === 'MATERIAL_MENU') {
-        const waterMatch = detail.match(/\[總水量:\s*([\d.]+)\s*公升\]/);
-        if (waterMatch) {
-          document.getElementById('commonWaterAmount').value = waterMatch[1];
-        }
-
-        const cleanDetail = detail.replace(/\[總水量:[^\]]+\]/g, '').trim();
-        const itemParts = cleanDetail.split(' ; ').map(s => s.trim()).filter(s => s !== '');
-
-        const isFertAction = currentAction.includes("施肥") || currentAction.includes("肥料") || currentAction.includes("土壤");
-        const itemList = document.getElementById('itemList');
-        itemList.innerHTML = '';
-
-        if (itemParts.length > 0) {
-          itemParts.forEach(part => {
-            const amtMatch = part.match(/\[用量:\s*([\d.]+)\s*([^\]]+)\]/);
-            const itemName = part.replace(/\[用量:[^\]]+\]/g, '').trim();
-            const cat = (isFertAction || amtMatch) ? '肥料' : '農藥';
-            const num = amtMatch ? amtMatch[1] : '';
-            const unit = amtMatch ? amtMatch[2].trim() : '包';
-            addItemGroup(cat, itemName, num, unit);
-          });
-        } else {
-          addItemGroup(isFertAction ? '肥料' : '農藥');
-        }
+    function viewRecords() {
+      let html = '';
+      if (historyRows === null) {
+        html = historyFailed ? '<div class="empty">讀取失敗<br><button type="button" class="btn" style="margin-top:12px;" onclick="loadHistory()">再讀一次</button></div>' : '<div class="empty">讀取中...</div>';
       } else {
-        const amtMatch = detail.match(/^(.*?)\s*\[([^\]]+)\]$/);
-        const taskName = amtMatch ? amtMatch[1].trim() : detail.trim();
-        const amount = amtMatch ? amtMatch[2].trim() : '';
-        const taskSelect = document.getElementById('generalTaskSelect');
-        if (Array.from(taskSelect.options).some(opt => opt.value === taskName)) {
-          taskSelect.value = taskName;
-        }
-        document.getElementById('generalTaskAmount').value = amount;
+        shownGroups = groupRecords(historyRows);
+        html = shownGroups.length === 0 ? '<div class="empty">還沒有紀錄</div>'
+          : '<div class="sub" style="margin-bottom:10px;">「待登錄」的可以修改或取消，登錄後就不能改。</div>' + shownGroups.map(recordCard).join('')
+          + (historyRows.length >= historyLimit && historyLimit < 2000 ? '<button type="button" class="btn full" onclick="loadMoreHistory(this)">看更早的紀錄</button>' : '');
       }
-
-      alert(`✅ 已帶入「${r.field} - ${r.action}」的配方！\n日期已自動設為今天 (${today})，確認無誤即可送出。`);
+      return tabsHtml('records') + subTabs('records') + `<div class="body">${html}</div>`;
     }
 
-    let calendarRangeCache = new Map(); // 依月份讀取，看過的月份不重複下載
-
-    function loadMyCalendar() {
-      calendarRangeCache = new Map();
-      renderCalendar();
+    function loadMoreHistory(btn) {
+      btn.disabled = true;
+      btn.innerText = '讀取中...';
+      historyLimit = Math.min(2000, historyLimit + 600);
+      loadHistory();
     }
 
-    // 取得日曆目前顯示範圍內的全部紀錄
-    function fetchCalendarRange(start, end) {
-      const key = start + '~' + end;
-      if (!calendarRangeCache.has(key)) {
+    function cancelGroup(i) {
+      const g = shownGroups[i];
+      if (!g) return;
+      askConfirm(`要取消這筆紀錄嗎？\n\n${showDate(g.workDate)}　${g.action}\n${fieldsText(g.fields)}\n${showDetail(g.detail)}`, '取消這筆紀錄', () => {
         const idToken = requireIdToken();
-        if (!idToken) return Promise.resolve([]);
-        const job = fetchFromGas('getMyHistory', idToken, { start: start, end: end })
-          .then(res => res.json())
-          .then(records => {
-            if (handleAuthError(records)) return [];
-            if (!Array.isArray(records)) throw new Error('讀取失敗');
-            return records;
-          });
-        job.catch(() => calendarRangeCache.delete(key));
-        calendarRangeCache.set(key, job);
-      }
-      return calendarRangeCache.get(key);
-    }
-
-    function setupCalendarFilterOptions(records) {
-      const fill = (selectId, allLabel, values) => {
-        const select = document.getElementById(selectId);
-        const prev = select.value || 'ALL';
-        const list = new Set(values.filter(Boolean));
-        if (prev !== 'ALL') list.add(prev); // 換月份時保留已選的篩選條件
-        select.innerHTML = `<option value="ALL">${allLabel}</option>` +
-          [...list].map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
-        select.value = prev;
-      };
-      fill('calFilterField', '🌱 所有田區', records.map(r => r.field));
-      fill('calFilterAction', '🛠️ 所有作業種類', records.map(r => r.action));
-    }
-
-    function filterCalendarEvents() {
-      if (calendarObj) calendarObj.refetchEvents();
-    }
-
-    function toCalendarEvents(records) {
-      const selectedField = document.getElementById('calFilterField').value;
-      const selectedAction = document.getElementById('calFilterAction').value;
-
-      return records.filter(r => {
-        const matchField = (selectedField === 'ALL' || r.field === selectedField);
-        const matchAction = (selectedAction === 'ALL' || r.action === selectedAction);
-        return matchField && matchAction;
-      }).map(r => {
-        let bgColor = '#2e7d32';
-        if (r.action.includes('病蟲害') || r.action.includes('噴藥')) bgColor = '#e53935';
-        else if (r.action.includes('施肥')) bgColor = '#f57c00';
-        else if (r.action.includes('採收')) bgColor = '#8e24aa';
-
-        return {
-          title: `${r.field} - ${r.action}`,
-          start: r.workDate,
-          backgroundColor: bgColor,
-          extendedProps: {
-            detail: r.detail,
-            field: r.field,
-            action: r.action,
-            status: r.status
-          }
-        };
+        if (!idToken) return;
+        showToast('處理中...');
+        post({ action: 'cancelTapRecord', idToken: idToken, rowIndices: g.rows, expect: { workDate: g.workDate, action: g.action, detail: g.detail } }).then(data => {
+          if (handleAuthError(data)) return;
+          if (data.status !== 'success') { showToast(data.message || '取消失敗'); if (data.reload) refreshAfterChange(); return; }
+          historyRows = historyRows.filter(r => !g.rows.includes(r.rowIndex));
+          calCache = new Map();
+          render(true);
+          showToast('已取消這筆紀錄');
+        }).catch(() => showToast('網路不穩，請再試一次'));
       });
     }
 
-    function renderCalendar() {
-      const calendarEl = document.getElementById('calendar');
-      if (calendarObj) {
-        calendarObj.destroy();
-      }
+    // =========================================================
+    // 7. 月曆
+    // =========================================================
+    let calCache = new Map();
+    let cal = { month: '', day: '', field: 'ALL', action: 'ALL' };
 
-      calendarObj = new FullCalendar.Calendar(calendarEl, {
-        initialView: 'dayGridMonth',
-        locale: 'zh-tw',
-        headerToolbar: {
-          left: 'prev,next',
-          center: 'title',
-          right: 'today'
-        },
-        buttonText: { today: '今天' },
-        events: function(info, onSuccess, onFailure) {
-          // endStr 是不含當日的結束日，往前一天
-          const lastDay = new Date(new Date(info.endStr.slice(0, 10) + 'T00:00:00Z').getTime() - 86400000).toISOString().slice(0, 10);
-          fetchCalendarRange(info.startStr.slice(0, 10), lastDay)
-            .then(records => {
-              setupCalendarFilterOptions(records);
-              onSuccess(toCalendarEvents(records));
-            })
-            .catch(err => {
-              alert('日曆紀錄讀取失敗，請稍後再試');
-              onFailure(err);
-            });
-        },
-        eventClick: function(info) {
-          const props = info.event.extendedProps;
-          alert(`📅 日期：${info.event.startStr}\n🌱 田區：${props.field}\n🛠️ 作業：${props.action}\n📝 明細：${props.detail}\n📌 狀態：${props.status}`);
-        }
-      });
-
-      calendarObj.render();
+    function typeOf(action) {
+      if (hasAny(action, ['病蟲害', '噴藥', '防治'])) return ['防治', '#b91c1c'];
+      if (isFertAction(action)) return ['施肥', '#c2410c'];
+      if (action.includes('採收')) return ['採收', '#6b21a8'];
+      return [action.slice(0, 2), '#166534'];
     }
 
-    function findActionNameByType(typeKeywordList, fallbackName) {
-      for (let cat in actionData) {
-        if (actionData[cat] === 'MATERIAL_MENU') {
-          if (typeKeywordList.some(kw => cat.includes(kw))) return cat;
-        }
+    function viewCalendar() {
+      if (!cal.month) { cal.day = getTaiwanToday(); cal.month = cal.day.slice(0, 7); }
+      const [y, m] = cal.month.split('-').map(Number);
+      const days = new Date(Date.UTC(y, m, 0)).getUTCDate();
+      const lead = new Date(Date.UTC(y, m - 1, 1)).getUTCDay();
+      const hit = calCache.get(cal.month);
+      if (hit === undefined) loadMonth(cal.month);
+      const rows = Array.isArray(hit) ? hit : [];
+      const opts = (cur, label, values) => `<option value="ALL">${label}</option>` + uniq(values.concat(cur === 'ALL' ? [] : [cur]).filter(Boolean)).map(v => `<option value="${escapeHtml(v)}" ${v === cur ? 'selected' : ''}>${escapeHtml(v)}</option>`).join('');
+      const view = rows.filter(r => (cal.field === 'ALL' || r.field === cal.field) && (cal.action === 'ALL' || r.action === cal.action));
+      const byDay = {};
+      view.forEach(r => { const d = isoDate(r.workDate); (byDay[d] = byDay[d] || []).push(r); });
+      const today = getTaiwanToday();
+      let cells = [...'日一二三四五六'].map(w => `<span class="w">${w}</span>`).join('') + '<span></span>'.repeat(lead);
+      for (let n = 1; n <= days; n++) {
+        const d = `${cal.month}-${String(n).padStart(2, '0')}`;
+        const types = new Map((byDay[d] || []).map(r => typeOf(r.action)));
+        const labels = [...types.entries()];
+        cells += `<button type="button" class="${labels.length ? 'has' : ''}${d === today ? ' today' : ''}${d === cal.day ? ' on' : ''}" aria-label="${m} 月 ${n} 日${labels.length ? '，' + labels.map(l => l[0]).join('、') : ''}" onclick="cal.day = '${d}'; render(true)">${n}${labels.slice(0, 2).map((l, k) => `<small style="color:${l[1]};">${escapeHtml(l[0])}${k === 1 && labels.length > 2 ? '+' : ''}</small>`).join('')}</button>`;
       }
-      return fallbackName;
+      const inMonth = cal.day.slice(0, 7) === cal.month;
+      shownGroups = inMonth ? groupRecords(byDay[cal.day] || []) : [];
+      return tabsHtml('records') + subTabs('calendar') + `<div class="body">
+        <div class="row"><button type="button" class="btn" aria-label="上個月" onclick="moveMonth(-1)">${BACK}</button><h1 style="font-size:20px;">${y} 年 ${m} 月</h1><button type="button" class="btn" aria-label="下個月" onclick="moveMonth(1)">${FWD}</button></div>
+        <div class="grid g2" style="margin:10px 0;"><select class="inp" aria-label="田區" style="font-size:16px;" onchange="cal.field = this.value; render(true)">${opts(cal.field, '所有田區', rows.map(r => r.field))}</select><select class="inp" aria-label="作業種類" style="font-size:16px;" onchange="cal.action = this.value; render(true)">${opts(cal.action, '所有作業', rows.map(r => r.action))}</select></div>
+        <div class="card cal">${cells}</div>
+        ${hit === undefined || hit === 'loading' ? '<div class="empty">讀取中...</div>' : (hit === 'failed' ? '<div class="empty">讀取失敗<br><button type="button" class="btn" style="margin-top:12px;" onclick="calCache.delete(cal.month); render(true)">再讀一次</button></div>'
+          : `<h2>${inMonth ? escapeHtml(showDate(cal.day)) : '點日期看內容'}</h2>${inMonth ? (shownGroups.length ? shownGroups.map(recordCard).join('') : '<div class="sub">這天沒有紀錄</div>') : ''}`)}
+      </div>`;
     }
 
-    function submitData(confirmDuplicate) {
-      if (document.getElementById('btnSubmit').disabled) return;
-      const workDate = document.getElementById('workDateSelect').value;
-      const actionCat = document.getElementById('actionCategorySelect').value;
+    function moveMonth(n) {
+      const [y, m] = cal.month.split('-').map(Number);
+      cal.month = new Date(Date.UTC(y, m - 1 + n, 1)).toISOString().slice(0, 7);
+      render(true);
+    }
 
-      if (!workDate || selectedFields.length === 0) {
-        alert('請選擇作業日期與至少一個田區！');
-        return;
-      }
-
-      const fieldStr = selectedFields.join(',');
-      let messageLines = [];
-
-      if (actionData[actionCat] === 'MATERIAL_MENU') {
-        const groups = document.querySelectorAll('.item-group');
-        const isSprayMode = (document.getElementById('pesticideWaterBox').style.display !== 'none');
-        const commonWater = document.getElementById('commonWaterAmount').value.trim() || "0";
-
-        let pestItems = [];
-        let fertItems = [];
-
-        groups.forEach(group => {
-          const cat = group.getAttribute('data-cat');
-          const name = group.querySelector('.item-name').value.trim();
-          if (!name) return;
-
-          if (cat === '農藥') {
-            pestItems.push(name);
-          } else {
-            const numEl = group.querySelector('.fertilizer-num');
-            const unitEl = group.querySelector('.fertilizer-unit');
-            const num = numEl ? numEl.value.trim() : '';
-            const unit = unitEl ? unitEl.value : '包';
-            if (num) {
-              fertItems.push(`${name} [用量: ${num} ${unit}]`);
-            } else {
-              fertItems.push(name);
-            }
-          }
-        });
-
-        if (pestItems.length === 0 && fertItems.length === 0) {
-          alert('請輸入或挑選資材品項！');
-          return;
-        }
-
-        if (pestItems.length > 0) {
-          const pestActionName = (actionCat.includes("施肥") || actionCat.includes("肥料") || actionCat.includes("土壤"))
-            ? findActionNameByType(['病蟲害', '噴藥', '防治'], '病蟲害防治')
-            : actionCat;
-          const pestDetail = isSprayMode
-            ? `${pestItems.join(' ; ')} [總水量: ${commonWater}公升]`
-            : pestItems.join(' ; ');
-          messageLines.push(`${currentUserName} | ${workDate} | ${fieldStr} | ${pestActionName} | ${pestDetail}`);
-        }
-
-        if (fertItems.length > 0) {
-          const fertActionName = (actionCat.includes("施肥") || actionCat.includes("肥料") || actionCat.includes("土壤"))
-            ? actionCat
-            : findActionNameByType(['施肥', '肥料', '營養'], '施肥管理');
-          const fertDetail = (isSprayMode && commonWater !== "0")
-            ? `${fertItems.join(' ; ')} [總水量: ${commonWater}公升]`
-            : fertItems.join(' ; ');
-          messageLines.push(`${currentUserName} | ${workDate} | ${fieldStr} | ${fertActionName} | ${fertDetail}`);
-        }
-
-      } else {
-        const taskName = document.getElementById('generalTaskSelect').value;
-        const amount = document.getElementById('generalTaskAmount').value.trim();
-        const detailString = amount ? `${taskName} [${amount}]` : taskName;
-        messageLines.push(`${currentUserName} | ${workDate} | ${fieldStr} | ${actionCat} | ${detailString}`);
-      }
-
+    function loadMonth(month) {
       const idToken = requireIdToken();
       if (!idToken) return;
+      const cache = calCache;
+      cache.set(month, 'loading');
+      const last = new Date(Date.UTC(+month.slice(0, 4), +month.slice(5), 0)).toISOString().slice(0, 10);
+      fetchFromGas('getMyHistory', idToken, { start: month + '-01', end: last }).then(res => res.json()).then(records => {
+        if (handleAuthError(records)) return;
+        if (!Array.isArray(records)) throw new Error('read');
+        cache.set(month, records);
+      }).catch(() => cache.set(month, 'failed')).then(() => { if (screen === 'calendar') render(true); });
+    }
 
-      const btnSubmit = document.getElementById('btnSubmit');
-      btnSubmit.disabled = true;
-      btnSubmit.innerHTML = '⏳ 資料寫入中...';
+    // =========================================================
+    // 8. 管理員：待登錄履歷
+    // =========================================================
+    let admin = { data: null, failed: false, filter: 'WAIT', q: '', shown: 40 };
+    let adminGroups = [];
 
-      const resetSubmitBtn = () => {
-        btnSubmit.disabled = false;
-        btnSubmit.innerHTML = '🚀 點擊送出栽培紀錄';
-      };
+    function loadAdmin() {
+      const idToken = requireIdToken();
+      if (!idToken) return;
+      admin.failed = false;
+      fetchFromGas('getTapAdminList', idToken).then(res => res.json()).then(data => {
+        if (handleAuthError(data)) return;
+        if (!data || !data.authorized) throw new Error('read');
+        admin.data = data;
+      }).catch(() => { admin.failed = true; }).then(() => { if (screen === 'admin') render(true); });
+    }
 
-      postSubmitOnce({
-        action: 'addTapRecord',
-        idToken: idToken,
-        submitToken: currentTapSubmitToken,
-        confirmDuplicate: confirmDuplicate === true,
-        lines: messageLines
-      }, () => { btnSubmit.innerHTML = '⏳ 確認送出結果中，請勿關閉...'; })
-      .then(data => {
-        if (handleAuthError(data)) { resetSubmitBtn(); return; }
-        if (data.status === 'duplicate_suspect') {
-          resetSubmitBtn();
-          if (confirm(`⚠️ ${data.message}\n\n確定要再登記一筆嗎？`)) submitData(true);
+    // 需要回頭問農友的地方
+    function adminIssues(g) {
+      const out = [];
+      if (isWaterMissing(g.detail)) out.push('水量沒填');
+      if (actionData[g.action] === 'MATERIAL_MENU') {
+        const known = new Set((materialData['農藥'] || []).concat(materialData['肥料'] || []));
+        const items = parseDetail(g.detail).items;
+        if (items.some(i => !known.has(i.name))) out.push('資材不在清單裡');
+        if (isFertAction(g.action) && items.some(i => !i.num)) out.push('用量沒填');
+      }
+      return out;
+    }
+
+    // 水量 ÷ 稀釋倍數＝藥劑用量（依「資材選單設定」的稀釋倍數）
+    function doseText(g) {
+      const map = (admin.data && admin.data.dilution) || {};
+      const p = parseDetail(g.detail);
+      const water = parseFloat(p.water);
+      if (!(water > 0)) return '';
+      const n = v => { const x = water * 1000 / v; return x >= 100 ? Math.round(x).toLocaleString() : String(Math.round(x * 10) / 10); };
+      return p.items.filter(i => map[i.name]).map(i => {
+        const r = map[i.name];
+        const dose = r.length === 1 ? n(r[0]) : `${n(r[r.length - 1])}～${n(r[0])}`;
+        return `${i.name}：${r.map(v => v.toLocaleString()).join('、')} 倍，約 ${dose} 公克（毫升）`;
+      }).join('\n');
+    }
+
+    function adminListHtml() {
+      const q = admin.q.trim();
+      const all = groupRecords(admin.data.records);
+      const wait = all.filter(isEditable);
+      const list = { WAIT: wait, CHECK: wait.filter(g => adminIssues(g).length > 0), DONE: all.filter(isRegistered) }[admin.filter]
+        .filter(g => !q || g.farmerName.includes(q));
+      adminGroups = list;
+      const shown = list.slice(0, admin.shown);
+      return (list.length === 0 ? `<div class="empty">${q ? '找不到這位農友的紀錄' : (admin.filter === 'DONE' ? '還沒有已登錄的紀錄' : (admin.filter === 'CHECK' ? '沒有需要核對的' : '全部登錄完了'))}</div>` : '')
+        + shown.map((g, i) => {
+          const dose = doseText(g);
+          return `<div class="card row"><div style="min-width:0; flex:1;"><div><b style="font-size:17px;">${escapeHtml(g.farmerName)}</b>　<span class="sub">${escapeHtml(showDate(g.workDate))}</span></div><b>${escapeHtml(g.action)}</b>
+            <div>${escapeHtml(uniq(g.fields).join('、'))}${uniq(g.fields).length > 1 ? `<span class="sub">（${uniq(g.fields).length} 區）</span>` : ''}</div><div>${escapeHtml(showDetail(g.detail))}</div>
+            ${dose ? `<div class="sub" style="white-space:pre-line; color:#14532d;">${escapeHtml(dose)}</div>` : ''}
+            ${isEditable(g) ? adminIssues(g).map(t => `<span class="tag" style="margin:4px 4px 0 0;">${t}</span>`).join('') : ''}</div>
+            <button type="button" class="${isEditable(g) ? 'big' : 'btn'}" style="width:84px; min-height:52px; font-size:16px; padding:0; flex-shrink:0;" onclick="markGroup(${i}, this)">${isEditable(g) ? '已登錄' : '改回'}</button></div>`;
+        }).join('') + (list.length > shown.length ? `<button type="button" class="btn full" onclick="admin.shown += 80; drawAdmin()">再顯示 ${Math.min(80, list.length - shown.length)} 筆</button>` : '')
+        + (admin.filter !== 'DONE' && admin.data.olderPending > 0 ? `<div class="sub center" style="margin-top:10px;">更早還有 ${admin.data.olderPending} 列待處理，處理掉上面的就會出現</div>` : '');
+    }
+    function drawAdmin() { $('adminList').innerHTML = adminListHtml(); }
+
+    function viewAdmin() {
+      const head = tabsHtml('admin');
+      if (!admin.data) return head + `<div class="body"><div class="empty">${admin.failed ? '讀取失敗<br><button type="button" class="btn" style="margin-top:12px;" onclick="loadAdmin(); render()">再讀一次</button>' : '讀取中...'}</div></div>`;
+      const wait = groupRecords(admin.data.records).filter(isEditable);
+      const nCheck = wait.filter(g => adminIssues(g).length > 0).length;
+      const chip = (k, t) => `<button type="button" class="pick${admin.filter === k ? ' on' : ''}" aria-pressed="${admin.filter === k}" style="min-height:46px; font-size:16px; padding:4px;${admin.filter === k ? ' background:#4a148c; border-color:#4a148c;' : ''}" onclick="admin.filter = '${k}'; admin.shown = 40; render()">${t}</button>`;
+      return head + `<div style="padding:10px 14px; background:#fff; border-bottom:1px solid #dbe1e8;"><div class="grid g3">${chip('WAIT', `待登錄 ${wait.length}`)}${chip('CHECK', `要核對 ${nCheck}`)}${chip('DONE', '已登錄')}</div>
+          <div style="display:flex; gap:8px; margin-top:10px;"><input type="search" class="inp" style="height:46px; font-size:16px;" aria-label="搜尋農友" placeholder="搜尋農友姓名" value="${escapeHtml(admin.q)}" oninput="admin.q = this.value; drawAdmin()"><button type="button" class="btn" style="flex-shrink:0;" onclick="loadAdmin(); showToast('同步中...')">同步</button></div></div>
+        <div class="body"><div class="sub" style="margin-bottom:10px;">${admin.filter === 'DONE' ? '按錯了可以按「改回」。只列最近登錄的。' : '在官方系統登錄完，按「已登錄」，農友就會看到，也不能再修改。'}</div><div id="adminList">${adminListHtml()}</div></div>`;
+    }
+
+    function markGroup(i, btn) {
+      const g = adminGroups[i];
+      const idToken = requireIdToken();
+      if (!g || !idToken) return;
+      const undo = isRegistered(g);
+      const label = btn.innerText;
+      btn.disabled = true;
+      btn.innerText = '處理中';
+      post({ action: 'markTapRegistered', idToken: idToken, undo: undo, rowIndices: g.rows, expect: { farmerName: g.farmerName, workDate: g.workDate, action: g.action, detail: g.detail } }).then(data => {
+        if (handleAuthError(data)) return;
+        if (data.status !== 'success') {
+          btn.disabled = false;
+          btn.innerText = label;
+          showToast(data.message || '處理失敗');
+          if (data.reload) loadAdmin();
           return;
         }
-        if (data.status === 'already_submitted') {
-          currentTapSubmitToken = generateSubmitToken();
-          resetSubmitBtn();
-          alert('ℹ️ ' + data.message);
-          return;
-        }
-        if (data.status === 'success' && data.receiptId) {
-          currentTapSubmitToken = generateSubmitToken();
-          btnSubmit.innerHTML = '✅ 已成功送出';
-          liff.sendMessages([{ type: 'text', text: `🌿 產銷履歷回執 #${data.receiptId}` }])
-            .catch(err => console.log('回執發送失敗:', err))
-            .finally(() => {
-              liff.closeWindow();
-            });
-        } else {
-          throw new Error(data.message || '寫入失敗');
-        }
-      })
-      .catch(err => {
-        alert('紀錄送出失敗：' + (err && err.message ? err.message : '請重試'));
-        resetSubmitBtn();
-      });
+        admin.data.records.forEach(r => { if (g.rows.includes(r.rowIndex)) r.status = data.recordStatus; });
+        render(true);
+        showToast(undo ? `已改回待登錄：${g.farmerName}` : `已標示登錄：${g.farmerName}`);
+      }).catch(() => { btn.disabled = false; btn.innerText = label; showToast('網路不穩，請再按一次'); });
     }
   </script>
 </body>
