@@ -335,6 +335,23 @@
     .tomato-badge.red-yunu { background: #fee2e2; color: #991b1b; }
     .tomato-badge.red-shengnu { background: #fce7f3; color: #9d174d; }
     .tomato-badge.yellow { background: #fef9c3; color: #854d0e; }
+    .tomato-group-row.mi { background: #fff7ed; border: 1px solid #fed7aa; color: #9a3412; }
+    .tomato-group-row.other { background: #f8fafc; border: 1px solid #e2e8f0; color: #334155; }
+    .tomato-badge.mi { background: #ffedd5; color: #9a3412; }
+    .tomato-badge.other { background: #f1f5f9; color: #334155; }
+    .tg-panel { background: #fff; border: 1.5px solid #fed7aa; border-radius: 12px; padding: 12px; margin-bottom: 12px; }
+    .tg-title { font-weight: bold; color: #9a3412; font-size: 16px; margin-bottom: 4px; }
+    .tg-sub { font-size: 12.5px; color: #64748b; margin-bottom: 8px; line-height: 1.5; }
+    .tg-card { border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px; margin-bottom: 8px; }
+    .tg-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .tg-head b { font-size: 16px; color: #0f172a; }
+    .tg-chips { display: flex; flex-wrap: wrap; gap: 5px; margin: 7px 0; }
+    .tg-chip { font-size: 12.5px; padding: 3px 8px; border-radius: 6px; font-weight: bold; }
+    .tg-warn { font-size: 12.5px; color: #b45309; font-weight: bold; margin-bottom: 6px; }
+    .tg-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .tg-row input { width: 88px; height: 46px; margin-top: 0; padding: 0 10px; font-size: 19px; font-weight: bold; text-align: right; border-width: 1.5px; }
+    .tg-btn { height: 46px; border: none; border-radius: 10px; background: #c2410c; color: #fff; font-size: 15px; font-weight: bold; padding: 0 14px; cursor: pointer; }
+    .tg-link { background: none; border: 1px solid #cbd5e1; border-radius: 8px; color: #334155; font-size: 13px; font-weight: bold; padding: 0 10px; min-height: 40px; cursor: pointer; }
 
     /* 未來 14 天一鍵開關 */
     .date-toggle-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
@@ -1383,6 +1400,7 @@
         </div>
       </div>
 
+      <div id="dirTomatoGroupPanel"></div>
       <div id="dirPriceCatTabs" style="display:flex; gap:6px; overflow-x:auto; padding-bottom:6px; margin-bottom:8px;"></div>
       <div style="margin-bottom:10px;">
         <input type="text" id="dirPriceSearchInput" placeholder="🔍 搜尋品種（例：玉女、紅麗旺、金瑩）..." oninput="renderDirectorPriceEditor()" style="margin-top:0; padding:8px 12px; font-size:15px;">
@@ -1408,18 +1426,14 @@
           </div>
         </div>
         <div id="newProdTomatoFields" class="row-2col" style="display:none; background:#fff7ed; padding:8px; border-radius:8px; margin-top:8px; border:1px solid #fed7aa;">
-          <div>
-            <label style="margin-top:0; font-size:13px; color:#9a3412;">果色（計價 G 欄）：</label>
-            <select id="newProdColor" onchange="onNewProdColorChange()">
-              <option value="紅色">🔴 紅色</option>
-              <option value="黃色">🟡 黃色</option>
-            </select>
-          </div>
-          <div id="newProdSubtypeWrap">
-            <label style="margin-top:0; font-size:13px; color:#9a3412;">分類（計價 H 欄）：</label>
-            <select id="newProdSubtype">
-              <option value="玉女">玉女</option>
-              <option value="聖女">聖女</option>
+          <div style="flex:1;">
+            <label style="margin-top:0; font-size:13px; color:#9a3412;">價格群組（計價 H 欄）：</label>
+            <select id="newProdGroup">
+              <option value="玉女類">玉女類</option>
+              <option value="黃色類">黃色類</option>
+              <option value="蜜系">蜜系</option>
+              <option value="聖女類">聖女類</option>
+              <option value="不分組">不分組</option>
             </select>
           </div>
         </div>
@@ -1858,6 +1872,36 @@
       return String(v || '').replace(/\s+/g, '').toLowerCase();
     }
 
+    // 🍅 小番茄四大價格群組（計價 H 欄存群組名稱；「不分組」＝刻意不放）
+    const TOMATO_GROUPS = [
+      { key: 'YUNU', name: '玉女類', cls: 'red-yunu', icon: '🔴' },
+      { key: 'YELLOW', name: '黃色類', cls: 'yellow', icon: '🟡' },
+      { key: 'MI', name: '蜜系', cls: 'mi', icon: '🟠' },
+      { key: 'SHENGNU', name: '聖女類', cls: 'red-shengnu', icon: '🔴' }
+    ];
+    const TOMATO_UNGROUPED = '不分組';
+    const TOMATO_GROUP_NAMES = TOMATO_GROUPS.map(g => g.name);
+    const TOMATO_GROUP_DEFAULTS = {
+      '玉女類': ['玉女', '玉后', 'G2000', '玉后G2000'],
+      '黃色類': ['橙蜜', '金瑩', '金螢', '麗金'],
+      '蜜系': ['184', '183', '蜜緹1867', '蜜緹', '蜜堤', '蜜2'],
+      '聖女類': ['大長女', '新玉女', '紅麗旺']
+    };
+    const TOMATO_GROUP_NEW = ['183', '新玉女'];
+    const tomatoKey = v => String(v || '').replace(/[\s()（）]/g, '').toUpperCase();
+    function defaultTomatoGroup(variety) {
+      const k = tomatoKey(variety);
+      return TOMATO_GROUP_NAMES.find(g => TOMATO_GROUP_DEFAULTS[g].some(n => tomatoKey(n) === k)) || '';
+    }
+    const isExplicitTomatoGroup = p => TOMATO_GROUP_NAMES.includes(p.subtype) || p.subtype === TOMATO_UNGROUPED;
+    // 價目表上的品種屬於哪一組：H 欄有設定就照設定，還沒設定的照管理員給的名單
+    function tomatoGroupOf(p) {
+      if (!p) return '';
+      if (TOMATO_GROUP_NAMES.includes(p.subtype)) return p.subtype;
+      if (p.subtype === TOMATO_UNGROUPED) return '';
+      return defaultTomatoGroup(p.variety);
+    }
+
     function getTomatoMeta(variety) {
       const norm = normalizeVarietyKey(variety);
       const priceList = (directorData.prices && directorData.prices.length > 0) ? directorData.prices : productPrices;
@@ -1865,37 +1909,16 @@
         isTomatoCategory(p.category) &&
         (normalizeVarietyKey(p.variety) === norm || (norm === '蜜緹' && normalizeVarietyKey(p.variety).includes('蜜緹')))
       );
-      if (matched && matched.color) {
-        if (matched.color === '黃色') return { groupKey: 'YELLOW', plainLabel: '黃色', badgeClass: 'yellow' };
-        if (matched.subtype === '聖女') return { groupKey: 'RED_SHENGNU', plainLabel: '紅色×聖女', badgeClass: 'red-shengnu' };
-        return { groupKey: 'RED_YUNU', plainLabel: '紅色×玉女', badgeClass: 'red-yunu' };
-      }
-      if (['金瑩', '麗金', '橙蜜'].some(k => norm.includes(k))) {
-        return { groupKey: 'YELLOW', plainLabel: '黃色', badgeClass: 'yellow' };
-      }
-      if (['紅麗旺', '新小女', '大長女', '1314'].some(k => norm.includes(k))) {
-        return { groupKey: 'RED_SHENGNU', plainLabel: '紅色×聖女', badgeClass: 'red-shengnu' };
-      }
-      if (['玉女', '玉后', 'g2000', '184', '蜜緹', '蜜2'].some(k => norm.includes(k))) {
-        return { groupKey: 'RED_YUNU', plainLabel: '紅色×玉女', badgeClass: 'red-yunu' };
-      }
-      return { groupKey: 'OTHER', plainLabel: '其他小番茄', badgeClass: 'red-yunu' };
+      const gName = matched ? tomatoGroupOf(matched) : defaultTomatoGroup(variety);
+      const g = TOMATO_GROUPS.find(x => x.name === gName);
+      if (g) return { groupKey: g.key, plainLabel: g.name, badgeClass: g.cls };
+      return { groupKey: 'OTHER', plainLabel: '未分組', badgeClass: 'other' };
     }
 
     function computeTomatoStats(records) {
       const initBucket = () => ({ total: 0, pieces: 0, stem: 0, stemPieces: 0, noStem: 0, noStemPieces: 0, byVar: {} });
-      const stats = {
-        RED_YUNU: initBucket(),
-        RED_SHENGNU: initBucket(),
-        YELLOW: initBucket(),
-        OTHER: initBucket(),
-        redTotal: 0,
-        redPieces: 0,
-        yellowTotal: 0,
-        yellowPieces: 0,
-        grandTotal: 0,
-        grandPieces: 0
-      };
+      const stats = { OTHER: initBucket(), redTotal: 0, redPieces: 0, yellowTotal: 0, yellowPieces: 0, grandTotal: 0, grandPieces: 0 };
+      TOMATO_GROUPS.forEach(g => { stats[g.key] = initBucket(); });
 
       (records || []).forEach(r => {
         if (!isTomatoCategory(r.category)) return;
@@ -1913,19 +1936,19 @@
         bucket.byVar[vKey].catties += catties;
         bucket.byVar[vKey].pieces += pcs;
 
-        if (meta.groupKey === 'RED_YUNU' || meta.groupKey === 'RED_SHENGNU') {
-          stats.redTotal += catties;
-          stats.redPieces += pcs;
-        } else if (meta.groupKey === 'YELLOW') {
+        if (meta.groupKey === 'YELLOW') {
           stats.yellowTotal += catties;
           stats.yellowPieces += pcs;
+        } else if (meta.groupKey !== 'OTHER') {
+          stats.redTotal += catties;
+          stats.redPieces += pcs;
         }
         stats.grandTotal += catties;
         stats.grandPieces += pcs;
       });
 
       const round1 = n => Math.round(n * 10) / 10;
-      ['RED_YUNU', 'RED_SHENGNU', 'YELLOW', 'OTHER'].forEach(k => {
+      [...TOMATO_GROUPS.map(g => g.key), 'OTHER'].forEach(k => {
         stats[k].total = round1(stats[k].total);
         stats[k].stem = round1(stats[k].stem);
         stats[k].noStem = round1(stats[k].noStem);
@@ -1963,10 +1986,8 @@
             <span>${escapeHtml(title)}</span>
             <span>合計 ${stats.grandTotal} 斤（共 ${stats.grandPieces} 件）</span>
           </div>
-          ${renderRow('red-yunu', '🔴 紅色 × 玉女', stats.RED_YUNU)}
-          ${renderRow('red-shengnu', '🔴 紅色 × 聖女', stats.RED_SHENGNU)}
-          ${renderRow('yellow', '🟡 黃色', stats.YELLOW)}
-          ${renderRow('red-yunu', '🍅 其他小番茄', stats.OTHER)}
+          ${TOMATO_GROUPS.map(g => renderRow(g.cls, `${g.icon} ${g.name}`, stats[g.key])).join('')}
+          ${renderRow('other', '🍅 未分組', stats.OTHER)}
           <div class="tomato-stat-footer">
             <span>🔴 紅色：<b>${stats.redTotal} 斤（共 ${stats.redPieces} 件）</b></span>
             <span>🟡 黃色：<b>${stats.yellowTotal} 斤（共 ${stats.yellowPieces} 件）</b></span>
@@ -1978,9 +1999,10 @@
     function buildCompactRegionTomatoBar(stats) {
       if (!stats || stats.grandTotal <= 0) return '';
       const parts = [];
-      if (stats.RED_YUNU.total > 0) parts.push(`🔴 紅玉女 <b>${stats.RED_YUNU.total}斤</b>（共 ${stats.RED_YUNU.pieces} 件）`);
-      if (stats.RED_SHENGNU.total > 0) parts.push(`🔴 紅聖女 <b>${stats.RED_SHENGNU.total}斤</b>（共 ${stats.RED_SHENGNU.pieces} 件）`);
-      if (stats.YELLOW.total > 0) parts.push(`🟡 黃色 <b>${stats.YELLOW.total}斤</b>（共 ${stats.YELLOW.pieces} 件）`);
+      TOMATO_GROUPS.forEach(g => {
+        if (stats[g.key].total > 0) parts.push(`${g.icon} ${g.name} <b>${stats[g.key].total}斤</b>（共 ${stats[g.key].pieces} 件）`);
+      });
+      if (stats.OTHER.total > 0) parts.push(`🍅 未分組 <b>${stats.OTHER.total}斤</b>（共 ${stats.OTHER.pieces} 件）`);
       return `🍅 本區小番茄小計（共 <b>${stats.grandTotal}斤／共 ${stats.grandPieces} 件</b>）：${parts.join(' ｜ ')}`;
     }
 
@@ -3351,10 +3373,7 @@
       document.getElementById('newProdTomatoFields').style.display = isTomatoCategory(cat) ? 'flex' : 'none';
     }
 
-    function onNewProdColorChange() {
-      const col = document.getElementById('newProdColor').value;
-      document.getElementById('newProdSubtypeWrap').style.display = (col === '黃色') ? 'none' : 'block';
-    }
+    function onNewProdColorChange() {}
 
     function addNewProductPrice(btn) {
       const category = document.getElementById('newProdCat').value;
@@ -3373,9 +3392,9 @@
         unitPrice: unitPrice
       };
       if (isTomatoCategory(category)) {
-        const col = document.getElementById('newProdColor').value;
-        payload.color = col;
-        payload.subtype = (col === '黃色') ? '' : document.getElementById('newProdSubtype').value;
+        const grp = document.getElementById('newProdGroup').value || TOMATO_UNGROUPED;
+        payload.subtype = grp;
+        payload.color = grp === '黃色類' ? '黃色' : '紅色';
       }
 
       const targetBtn = btn || document.getElementById('btnAddNewProd');
@@ -3988,6 +4007,7 @@
     }
 
     function renderDirectorPriceEditor() {
+      renderTomatoGroupPanel();
       const priceList = directorData.prices || [];
       const channels = directorData.channels || [];
       const catTabs = document.getElementById('dirPriceCatTabs');
@@ -4016,18 +4036,13 @@
         const isTom = isTomatoCategory(p.category);
         const tomatoCtrl = isTom ? `
           <div style="display:flex; gap:6px; margin-top:7px; padding-top:7px; border-top:1px dashed #e2e8f0; align-items:center;">
-            <span style="font-size:12px; color:#9a3412; font-weight:bold; white-space:nowrap;">🍅 分類：</span>
-            <select id="pColor_${p.rowIndex}" onchange="onEditPriceColorChange(${p.rowIndex}); updatePriceBar(${p.rowIndex})" style="margin-top:0; padding:0 8px; height:44px; font-size:15px; border-width:1.5px;">
-              <option value="紅色" ${p.color === '紅色' ? 'selected' : ''}>🔴 紅色</option>
-              <option value="黃色" ${p.color === '黃色' ? 'selected' : ''}>🟡 黃色</option>
+            <span style="font-size:12px; color:#9a3412; font-weight:bold; white-space:nowrap;">🍅 價格群組：</span>
+            <select id="pGroup_${p.rowIndex}" onchange="updatePriceBar(${p.rowIndex})" style="margin-top:0; padding:0 8px; height:44px; font-size:15px; border-width:1.5px;">
+              ${[...TOMATO_GROUP_NAMES, TOMATO_UNGROUPED].map(n => `<option value="${n}" ${(tomatoGroupOf(p) || TOMATO_UNGROUPED) === n ? 'selected' : ''}>${n}</option>`).join('')}
             </select>
-            <select id="pSub_${p.rowIndex}" onchange="updatePriceBar(${p.rowIndex})" style="margin-top:0; padding:0 8px; height:44px; font-size:15px; border-width:1.5px; display:${p.color === '黃色' ? 'none' : 'block'};">
-              <option value="玉女" ${p.subtype !== '聖女' ? 'selected' : ''}>玉女</option>
-              <option value="聖女" ${p.subtype === '聖女' ? 'selected' : ''}>聖女</option>
-            </select>
+            ${isExplicitTomatoGroup(p) ? '' : '<span style="font-size:11.5px; color:#b45309;">尚未儲存</span>'}
           </div>
         ` : '';
-
         const cp = p.channelPrices || {};
         const setEntries = channels.filter(ch => cp[ch] > 0);
         const isExpanded = expandedPriceRows.has(p.rowIndex);
@@ -4082,6 +4097,155 @@
     }
 
     // 單價或番茄分類有變動時，先顯示修改前後的差異
+    // =========================================================
+    // 🍅 小番茄價格群組：一次改好同組每個品種（每個品種仍各自存價格）
+    // =========================================================
+    function renderTomatoGroupPanel() {
+      const box = document.getElementById('dirTomatoGroupPanel');
+      if (!box) return;
+      const prices = (directorData.prices || []).filter(p => isTomatoCategory(p.category));
+      const showCat = selectedAdminPriceCat === 'ALL' || isTomatoCategory(selectedAdminPriceCat);
+      if (!prices.length || !showCat) { box.innerHTML = ''; return; }
+      const channels = directorData.channels || [];
+      const ready = prices.some(isExplicitTomatoGroup);
+      const missingNew = TOMATO_GROUP_NEW.filter(n => !prices.some(p => tomatoKey(p.variety) === tomatoKey(n)));
+      const pending = prices.filter(p => !isExplicitTomatoGroup(p));
+      const plan = TOMATO_GROUP_NAMES.map(g => `${g}：${TOMATO_GROUP_DEFAULTS[g].filter(n => !['玉后', 'G2000', '金螢', '蜜緹', '蜜堤'].includes(n)).join('、')}`).join('<br>');
+      if (!ready) {
+        box.innerHTML = `<div class="tg-panel"><div class="tg-title">🍅 小番茄價格群組</div>
+          <div class="tg-sub">還沒設定群組。按下面按鈕會依這四組分好：<br>${plan}<br>價目表還沒有的品種（${escapeHtml(missingNew.join('、') || '無')}）會自動新增，價格先沿用同組；其他品種先不分組，之後可在品種卡片上改。</div>
+          <button type="button" class="tg-btn" onclick="setupTomatoGroupsNow(this)">依這四組分好</button></div>`;
+        return;
+      }
+      const cards = TOMATO_GROUPS.map(g => {
+        const members = prices.filter(p => p.subtype === g.name);
+        if (!members.length) return `<div class="tg-card"><div class="tg-head"><b>${g.icon} ${g.name}</b><span class="adm-sub">還沒有品種</span></div><div class="tg-sub" style="margin:6px 0 0;">在下方品種卡片把「價格群組」選成「${g.name}」。</div></div>`;
+        const vals = members.map(p => parseFloat(p.unitPrice) || 0);
+        const count = {};
+        vals.forEach(v => { count[v] = (count[v] || 0) + 1; });
+        const common = Object.keys(count).sort((a, b) => count[b] - count[a])[0];
+        const same = new Set(vals).size === 1;
+        const chanInfo = channels.map((ch, ci) => {
+          const vs = members.map(p => parseFloat((p.channelPrices || {})[ch]) || 0);
+          const uniq = new Set(vs);
+          return { ch: ch, ci: ci, value: uniq.size === 1 ? vs[0] : 0, mixed: uniq.size > 1 };
+        });
+        const chanSet = chanInfo.filter(c => c.value > 0);
+        const chanMixed = chanInfo.some(c => c.mixed);
+        const chips = members.map(p => `<span class="tg-chip tomato-badge ${g.cls}" style="margin:0;">${escapeHtml(p.variety)} $${escapeHtml(p.unitPrice)}</span>`).join('');
+        return `<div class="tg-card">
+          <div class="tg-head"><b>${g.icon} ${g.name}</b><span class="adm-sub">${members.length} 個品種</span></div>
+          <div class="tg-chips">${chips}</div>
+          ${same ? '' : '<div class="tg-warn">組內基準價不一致，套用後會統一</div>'}
+          <div class="tg-row">
+            <span class="adm-sub">基準價</span>
+            <input type="number" id="tgPrice_${g.key}" aria-label="${g.name} 基準價" value="${escapeHtml(common)}">
+            <span class="adm-sub">元/斤</span>
+            <button type="button" class="tg-btn" style="margin-left:auto;" onclick="applyTomatoGroupPrice('${g.key}', this)">套用到全組</button>
+          </div>
+          ${channels.length ? `<div class="tg-row" style="margin-top:8px;">
+            <span class="adm-sub" style="flex:1; min-width:0;">通路價：${chanSet.length ? chanSet.map(c => `${escapeHtml(c.ch)} $${c.value}`).join('・') : '全通路沿用基準價'}${chanMixed ? '<span style="color:#b45309;">（有通路不一致）</span>' : ''}</span>
+            <button type="button" class="tg-link" onclick="toggleTomatoGroupChannels('${g.key}', this)">一起改通路價 ▾</button>
+          </div>
+          <div id="tgChan_${g.key}" class="channel-price-panel" style="display:none;">
+            <div style="font-size:11.5px; color:#5b21b6; font-weight:bold; margin-bottom:6px;">全組統一的通路單價（留空＝沿用基準價）：</div>
+            <div class="channel-price-grid">
+              ${chanInfo.map(c => `<div class="channel-price-cell"><span style="font-size:12px; font-weight:bold; color:#334155; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(c.ch)}</span><input type="number" data-chan="${escapeHtml(c.ch)}" value="${c.value > 0 ? c.value : ''}" placeholder="${c.mixed ? '不一致' : '基準價'}" style="width:60px; margin-top:0; padding:4px 5px; font-size:14px; font-weight:bold; text-align:right; border-width:1.5px;"></div>`).join('')}
+            </div>
+          </div>` : ''}
+        </div>`;
+      }).join('');
+      const ungrouped = prices.filter(p => p.subtype === TOMATO_UNGROUPED).map(p => p.variety);
+      box.innerHTML = `<div class="tg-panel">
+        <div class="tg-title">🍅 小番茄價格群組</div>
+        <div class="tg-sub">填一次價格，同組每個品種一起改；個別品種要特別價，可以再到下方品種卡片單獨改。</div>
+        ${cards}
+        ${ungrouped.length ? `<div class="tg-sub" style="margin:4px 0 0;">未分組：${escapeHtml(ungrouped.join('、'))}（要分組請在下方品種卡片選擇）</div>` : ''}
+        ${(pending.length || missingNew.length) ? `<div class="tg-row" style="margin-top:8px;"><span class="tg-sub" style="margin:0; flex:1;">${pending.length ? `還有 ${pending.length} 個品種沒設定群組（${escapeHtml(pending.map(p => p.variety).join('、'))}）` : ''}${missingNew.length ? `${pending.length ? '；' : ''}價目表還沒有：${escapeHtml(missingNew.join('、'))}` : ''}</span><button type="button" class="tg-link" onclick="setupTomatoGroupsNow(this)">依建議補齊</button></div>` : ''}
+      </div>`;
+    }
+
+    function toggleTomatoGroupChannels(key, btn) {
+      const el = document.getElementById(`tgChan_${key}`);
+      if (!el) return;
+      const open = el.style.display === 'none';
+      el.style.display = open ? 'block' : 'none';
+      btn.innerText = open ? '收起通路價 ▴' : '一起改通路價 ▾';
+    }
+
+    function postAdmin(payload) {
+      return fetch(GAS_API_URL, { method: 'POST', body: JSON.stringify(payload) }).then(res => res.json());
+    }
+
+    function applyTomatoGroupPrice(key, btn) {
+      const g = TOMATO_GROUPS.find(x => x.key === key);
+      const members = (directorData.prices || []).filter(p => isTomatoCategory(p.category) && p.subtype === g.name);
+      const price = parseFloat(document.getElementById(`tgPrice_${key}`)?.value);
+      if (isNaN(price) || price <= 0) { showToast('⚠️ 請輸入正確的基準價'); return; }
+      if (!members.length) return;
+      const panel = document.getElementById(`tgChan_${key}`);
+      let channelPrices = null;
+      if (panel && panel.style.display !== 'none') {
+        channelPrices = {};
+        panel.querySelectorAll('input[data-chan]').forEach(inp => {
+          const v = parseFloat(inp.value);
+          channelPrices[inp.getAttribute('data-chan')] = (!isNaN(v) && v > 0) ? v : '';
+        });
+      }
+      const lines = members.map(p => {
+        const old = parseFloat(p.unitPrice) || 0;
+        const pct = old > 0 ? Math.round((price - old) / old * 100) : 0;
+        return `・${p.variety}：${old} → ${price} 元${Math.abs(pct) >= 30 ? `（差 ${pct}%，請再確認）` : ''}`;
+      });
+      let msg = `確定把「${g.name}」${members.length} 個品種的基準價都改成 ${price} 元/斤？\n\n${lines.join('\n')}`;
+      if (channelPrices) {
+        const set = Object.entries(channelPrices).filter(([, v]) => v !== '').map(([c, v]) => `${c} ${v}`);
+        msg += `\n\n通路價也一起統一：${set.length ? set.join('、') : '全部沿用基準價'}`;
+      }
+      openConfirmModal(msg, () => {
+        const idToken = getValidIdToken();
+        if (!idToken) return;
+        const orig = btn ? btn.innerText : '';
+        if (btn) { btn.disabled = true; btn.innerText = '儲存中...'; }
+        const payload = { action: 'saveTomatoGroupPrice', idToken: idToken, group: g.name, unitPrice: price };
+        if (channelPrices) payload.channelPrices = channelPrices;
+        postAdmin(payload).then(data => {
+          if (btn) { btn.disabled = false; btn.innerText = orig; }
+          if (handleAuthError(data)) return;
+          if (data.status === 'success') {
+            applyUpdatedPrices(data.prices, data.channels);
+            showToast(`✅ 「${g.name}」${data.updated} 個品種已改成 ${price} 元/斤`);
+          } else showToast('更新失敗：' + (data.message || '未知錯誤'));
+        }).catch(err => {
+          if (btn) { btn.disabled = false; btn.innerText = orig; }
+          showToast('更新發生錯誤：' + err.message);
+        });
+      });
+    }
+
+    function setupTomatoGroupsNow(btn) {
+      openConfirmModal('依四組名單把小番茄品種分好？\n\n已經設定過群組的品種不會被改；價目表沒有的 183、新玉女會新增，價格先沿用同組。', () => {
+        const idToken = getValidIdToken();
+        if (!idToken) return;
+        if (btn) { btn.disabled = true; btn.innerText = '分組中...'; }
+        postAdmin({ action: 'setupTomatoGroups', idToken: idToken }).then(data => {
+          if (btn) btn.disabled = false;
+          if (handleAuthError(data)) return;
+          if (data.status === 'success') {
+            applyUpdatedPrices(data.prices, data.channels);
+            const parts = ['✅ 已分好四組'];
+            if (data.created && data.created.length) parts.push(`新增 ${data.created.join('、')}`);
+            if (data.ungrouped && data.ungrouped.length) parts.push(`未分組 ${data.ungrouped.join('、')}`);
+            if (data.skipped && data.skipped.length) parts.push(`${data.skipped.join('、')} 同組還沒有品種可參考價格，請到下方「新增品種」自行新增`);
+            showToast(parts.join('；'));
+          } else showToast('分組失敗：' + (data.message || '未知錯誤'));
+        }).catch(err => {
+          if (btn) btn.disabled = false;
+          showToast('分組發生錯誤：' + err.message);
+        });
+      });
+    }
+
     function updatePriceBar(rowIndex) {
       const p = (directorData.prices || []).find(item => item.rowIndex === rowIndex);
       const bar = document.getElementById(`pBar_${rowIndex}`);
@@ -4089,9 +4253,8 @@
       const raw = document.getElementById(`pPrice_${rowIndex}`).value;
       const now = parseFloat(raw);
       const old = parseFloat(p.unitPrice) || 0;
-      const col = document.getElementById(`pColor_${rowIndex}`)?.value;
-      const sub = document.getElementById(`pSub_${rowIndex}`)?.value;
-      const colorChanged = isTomatoCategory(p.category) && (col !== (p.color || '紅色') || (col !== '黃色' && sub !== (p.subtype === '聖女' ? '聖女' : '玉女')));
+      const grp = document.getElementById(`pGroup_${rowIndex}`)?.value;
+      const colorChanged = isTomatoCategory(p.category) && !!grp && grp !== (tomatoGroupOf(p) || TOMATO_UNGROUPED);
       const priceChanged = raw === '' || now !== old;
       bar.style.display = (priceChanged || colorChanged) ? 'block' : 'none';
 
@@ -4105,7 +4268,7 @@
         html += isNaN(now) ? '<b>請輸入單價</b>'
           : `<div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px;"><b style="font-size:18px; white-space:nowrap;">${old} → ${now} 元</b><b style="font-size:15px; color:${isBig ? '#991b1b' : '#1e40af'};">${diff > 0 ? '+' : ''}${diff} 元${pct !== null ? `（${pct > 0 ? '+' : ''}${pct}%）` : ''}</b></div>`;
       }
-      if (colorChanged) html += `<div style="font-size:15px;">🍅 分類改為：<b>${escapeHtml(col)}${col === '黃色' ? '' : '・' + escapeHtml(sub)}</b></div>`;
+      if (colorChanged) html += `<div style="font-size:15px;">🍅 群組改為：<b>${escapeHtml(grp)}</b></div>`;
       document.getElementById(`pBarText_${rowIndex}`).innerHTML = html;
     }
 
@@ -4113,12 +4276,8 @@
       const p = (directorData.prices || []).find(item => item.rowIndex === rowIndex);
       if (!p) return;
       document.getElementById(`pPrice_${rowIndex}`).value = p.unitPrice;
-      const col = document.getElementById(`pColor_${rowIndex}`);
-      if (col) {
-        col.value = p.color || '紅色';
-        document.getElementById(`pSub_${rowIndex}`).value = p.subtype === '聖女' ? '聖女' : '玉女';
-        onEditPriceColorChange(rowIndex);
-      }
+      const grpSel = document.getElementById(`pGroup_${rowIndex}`);
+      if (grpSel) grpSel.value = tomatoGroupOf(p) || TOMATO_UNGROUPED;
       updatePriceBar(rowIndex);
     }
 
@@ -4147,9 +4306,9 @@
       };
 
       if (isTomatoCategory(p.category)) {
-        const col = document.getElementById(`pColor_${rowIndex}`)?.value || '紅色';
-        payload.color = col;
-        payload.subtype = (col === '黃色') ? '' : (document.getElementById(`pSub_${rowIndex}`)?.value || '玉女');
+        const grp = document.getElementById(`pGroup_${rowIndex}`)?.value || TOMATO_UNGROUPED;
+        payload.subtype = grp;
+        payload.color = grp === '黃色類' ? '黃色' : (grp === TOMATO_UNGROUPED ? (p.color || '紅色') : '紅色');
       }
 
       const panelEl = document.getElementById(`pChanPanel_${rowIndex}`);
@@ -4456,9 +4615,8 @@
 
       const tomatoLines = allTomato.grandTotal > 0 ? [
         `🍅 小番茄分類總計（共 ${allTomato.grandTotal} 斤／共 ${allTomato.grandPieces} 件）：`,
-        `• 紅色×玉女：${allTomato.RED_YUNU.total} 斤（共 ${allTomato.RED_YUNU.pieces} 件｜有蒂 ${allTomato.RED_YUNU.stem}斤／去蒂 ${allTomato.RED_YUNU.noStem}斤）`,
-        `• 紅色×聖女：${allTomato.RED_SHENGNU.total} 斤（共 ${allTomato.RED_SHENGNU.pieces} 件｜有蒂 ${allTomato.RED_SHENGNU.stem}斤／去蒂 ${allTomato.RED_SHENGNU.noStem}斤）`,
-        `• 黃色：${allTomato.YELLOW.total} 斤（共 ${allTomato.YELLOW.pieces} 件｜有蒂 ${allTomato.YELLOW.stem}斤／去蒂 ${allTomato.YELLOW.noStem}斤）`
+        ...[...TOMATO_GROUPS, { key: 'OTHER', name: '未分組' }].filter(g => allTomato[g.key].total > 0).map(g =>
+          `• ${g.name}：${allTomato[g.key].total} 斤（共 ${allTomato[g.key].pieces} 件｜有蒂 ${allTomato[g.key].stem}斤／去蒂 ${allTomato[g.key].noStem}斤）`)
       ] : [];
 
       lastRegionSummaryText = [
@@ -5432,7 +5590,8 @@
       });
 
       const sheet2Header = ['小番茄分類', '規格', '阿蓮(斤)', '美濃(斤)', '合計總斤數(斤)', '計件數(逐筆進位加總)'];
-      const sheet2Data = Object.values(tMap).map(it => [
+      const clsOrder = c => { const i = TOMATO_GROUP_NAMES.indexOf(c); return i < 0 ? 99 : i; };
+      const sheet2Data = Object.values(tMap).sort((a, b) => clsOrder(a.cls) - clsOrder(b.cls) || String(a.spec).localeCompare(String(b.spec), 'zh-Hant')).map(it => [
         it.cls, it.spec, round1(it.alian), round1(it.meinong), round1(it.total), it.pieces
       ]);
       const tAlian = round1(sheet2Data.reduce((s, r) => s + r[2], 0));
