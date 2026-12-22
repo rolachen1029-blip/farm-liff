@@ -726,6 +726,84 @@
     .rp-sigtxt { width: 34mm; font-size: 7.5pt; color: #475569; }
     .rp-sign { margin-top: 8mm; font-size: 10pt; display: flex; flex-wrap: wrap; gap: 5mm 10mm; }
     .rp-sign p { width: 100%; margin: 0; }
+    /* 🧮 配貨小幫手 */
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    .al-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; margin-bottom: 12px; }
+    .al-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .al-in { height: 44px; border: 1.5px solid #cbd5e1; border-radius: 8px; padding: 0 8px; font-size: 15px; background: #fff; box-sizing: border-box; margin-top: 0; }
+    .al-chip { border: 1.5px solid #cbd5e1; background: #fff; border-radius: 999px; padding: 6px 12px; font-size: 14px; font-weight: bold; color: #334155; cursor: pointer; min-height: 38px; }
+    .al-chip.on { border-color: #0f766e; background: #ccfbf1; color: #134e4a; }
+    .al-pill { font-size: 13px; font-weight: bold; padding: 3px 9px; border-radius: 6px; white-space: nowrap; }
+    .al-pill.short { background: #fee2e2; color: #991b1b; } .al-pill.ok { background: #dcfce7; color: #166534; } .al-pill.over { background: #fef3c7; color: #92400e; }
+    .al-dem { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 0; border-top: 1px solid #f1f5f9; }
+    .al-t { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 14px; }
+    .al-t td, .al-t th { padding: 6px 3px; border-top: 1px solid #f1f5f9; vertical-align: middle; }
+    .al-t th { font-size: 12px; color: #64748b; font-weight: bold; text-align: left; }
+    .al-t input { width: 64px; height: 40px; text-align: right; font-size: 16px; font-weight: bold; margin-top: 0; padding: 0 6px; border-width: 1.5px; }
+    .al-sug { display: block; margin: 2px 0 0 auto; background: none; border: none; padding: 0; font-size: 12px; font-weight: bold; color: #dc2626; cursor: pointer; text-decoration: underline; }
+    .al-chbox { background: #f0fdfa; border: 1.5px solid #5eead4; border-radius: 10px; padding: 10px 12px; margin: 8px 0; }
+    .al-chrow { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding: 6px 0; font-size: 16px; border-top: 1px solid #ccfbf1; }
+    .al-chrow:first-of-type { border-top: none; }
+    .al-big { width: 100%; min-height: 50px; margin-top: 8px; border: none; border-radius: 10px; background: #0f766e; color: #fff; font-size: 17px; font-weight: bold; cursor: pointer; }
+    .al-go { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 14px; color: #334155; }
+    .al-go label { display: inline-flex; align-items: center; gap: 6px; font-size: 16px; font-weight: bold; color: #134e4a; margin: 0; }
+    .al-go input { width: 70px; height: 44px; text-align: right; font-size: 18px; font-weight: bold; margin-top: 0; padding: 0 6px; border: 1.5px solid #5eead4; border-radius: 8px; }
+    .al-pt { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 16px; }
+    .al-pt th, .al-pt td { border: 1px solid #cbd5e1; padding: 5px 4px; text-align: center; vertical-align: middle; }
+    .al-pt th { background: #f1f5f9; font-size: 14px; color: #334155; }
+    .al-pt td.nm { text-align: left; word-break: break-all; }
+    .al-pt input { width: 100%; height: 44px; box-sizing: border-box; text-align: center; font-size: 18px; font-weight: bold; margin-top: 0; padding: 0 2px; border: 1.5px solid #94a3b8; border-radius: 6px; }
+    .al-pt tr.al-need td { background: #fef08a; color: #713f12; font-weight: bold; font-size: 17px; border-color: #eab308; }
+    .al-pt tfoot td { background: #f8fafc; font-weight: bold; font-size: 16px; }
+    .al-pt .g-short { color: #b91c1c; } .al-pt .g-ok { color: #15803d; } .al-pt .g-over { color: #b45309; }
+    .al-pt .mini { display: block; font-size: 11px; font-weight: bold; line-height: 1.3; }
+    .al-bcard { display: block; width: 100%; text-align: left; border: 2px solid; border-radius: 14px; padding: 14px; margin-bottom: 10px; cursor: pointer; font-family: inherit; }
+    .al-bcard .al-bhd { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    .al-bcard .nm { font-size: 21px; font-weight: bold; }
+    .al-bcard .big { font-size: 25px; font-weight: bold; white-space: nowrap; }
+    .al-bcard .bar { height: 14px; background: #fff; border-radius: 7px; margin: 10px 0 6px; overflow: hidden; border: 1px solid rgba(0,0,0,.08); }
+    .al-bcard .bar i { display: block; height: 100%; }
+    .al-bcard .sub { font-size: 15px; }
+    .al-bcard .go { font-size: 14px; font-weight: bold; margin-top: 4px; }
+    .al-bcard.short { background: #fef2f2; border-color: #fca5a5; color: #991b1b; } .al-bcard.short .bar i { background: #dc2626; }
+    .al-bcard.warn { background: #fffbeb; border-color: #fcd34d; color: #92400e; } .al-bcard.warn .bar i { background: #d97706; }
+    .al-bcard.ok { background: #f0fdf4; border-color: #86efac; color: #166534; } .al-bcard.ok .bar i { background: #16a34a; }
+    .al-back { width: 100%; min-height: 52px; border: 2px solid #334155; background: #fff; color: #0f172a; border-radius: 12px; font-size: 18px; font-weight: bold; cursor: pointer; margin-bottom: 12px; }
+    .al-more { min-height: 44px; padding: 0 14px; border: 1.5px solid #cbd5e1; background: #fff; color: #334155; border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer; }
+    .al-more[aria-expanded="true"] { background: #334155; color: #fff; border-color: #334155; }
+    .al-next { width: 100%; min-height: 54px; border: none; background: #0f766e; color: #fff; border-radius: 12px; font-size: 18px; font-weight: bold; cursor: pointer; margin: 4px 0 12px; }
+    .al-choice { display: block; width: 100%; text-align: left; min-height: 64px; padding: 10px 14px; margin-top: 8px; border-radius: 12px; cursor: pointer; font-size: 19px; font-weight: bold; }
+    .al-choice small { display: block; font-size: 14px; font-weight: normal; margin-top: 2px; }
+    .al-lastlog { width: 100%; text-align: left; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; font-size: 15px; color: #334155; cursor: pointer; margin-bottom: 12px; line-height: 1.5; }
+    .al-fcbtn { width: 100%; min-height: 54px; border: 2px solid #0f766e; background: #fff; color: #0f766e; border-radius: 12px; font-size: 18px; font-weight: bold; cursor: pointer; margin-bottom: 12px; }
+    .al-fcbtn[aria-expanded="true"] { background: #0f766e; color: #fff; }
+    .al-fcchip { min-height: 46px; font-size: 17px; padding: 0 16px; border: 1.5px solid #cbd5e1; background: #fff; border-radius: 999px; font-weight: bold; color: #334155; cursor: pointer; }
+    .al-fcchip[aria-pressed="true"] { background: #0f766e; border-color: #0f766e; color: #fff; }
+    .al-fcrow { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 2px; border-top: 1px solid #e2e8f0; font-size: 18px; }
+    .al-fcrow.off { color: #94a3b8; }
+    .al-fcrow.off .big { text-decoration: line-through; }
+    .al-metric { background: #f8fafc; border-radius: 8px; padding: 8px 10px; flex: 1; min-width: 120px; }
+    .al-metric span { display: block; font-size: 12px; color: #64748b; } .al-metric b { font-size: 20px; }
+    /* 🧮 配貨表列印 */
+    .al-pp { page: alA4; width: 194mm; min-height: 277mm; box-sizing: border-box; padding: 4mm; margin: 0 auto 12px; background: #fff; color: #000; box-shadow: 0 0 0 1px #cbd5e1; font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif; zoom: var(--alz, 1); }
+    .al-pp h1 { font-size: 18pt; margin: 0 0 1mm; }
+    .al-pp .meta { font-size: 11pt; margin-bottom: 4mm; }
+    .al-pp h2 { font-size: 15pt; margin: 6mm 0 2mm; display: flex; justify-content: space-between; }
+    .al-pp table { width: calc(100% - 2px); border-collapse: collapse; font-size: 13pt; break-inside: avoid; page-break-inside: avoid; }
+    .al-pp th, .al-pp td { border: 1px solid #000; padding: 2mm 1.5mm; text-align: center; }
+    .al-pp th { background: #e5e7eb; font-size: 12pt; }
+    .al-pp td.nm { text-align: left; }
+    .al-pp tr.need td { background: #fef08a; font-weight: bold; font-size: 14pt; }
+    .al-pp tfoot td { font-weight: bold; background: #f3f4f6; }
+    .al-pp .note { font-size: 9pt; }
+    @page alA4 { size: A4 portrait; margin: 8mm; }
+    @media print {
+      body.al-printing > *:not(#alPrintModal) { display: none !important; }
+      body.al-printing #alPrintModal { display: block !important; position: static !important; background: none !important; padding: 0 !important; inset: auto !important; }
+      body.al-printing #alPrintModal .modal-box { max-width: none !important; width: auto !important; max-height: none !important; overflow: visible !important; box-shadow: none !important; border-radius: 0 !important; padding: 0 !important; }
+      body.al-printing .al-pp { zoom: 1 !important; width: auto !important; min-height: 0 !important; padding: 0 !important; margin: 0 !important; box-shadow: none !important; }
+      body.al-printing .al-pp * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
     @page rpA4 { size: A4 portrait; margin: 8mm; }
     @media print {
       body.rp-printing > *:not(#rpModal) { display: none !important; }
@@ -854,6 +932,20 @@
       <div id="excelSheet2Title" style="font-size:12.5px; font-weight:bold; color:#0f172a; margin:8px 0 4px 0;">🍅 工作表 2：小番茄分類彙總（逐筆進位加總）</div>
       <div id="excelSheet2Preview" style="overflow-x:auto;"></div>
       <button type="button" onclick="closeExcelPreviewModal()" style="width:100%; margin-top:12px; padding:11px; background:#e2e8f0; color:#334155; border:none; border-radius:8px; font-weight:bold; cursor:pointer;">關閉視窗</button>
+    </div>
+  </div>
+
+  <!-- 🧮 配貨表列印預覽 -->
+  <div id="alPrintModal" class="modal-backdrop">
+    <div class="modal-box" style="max-width:860px;">
+      <div class="no-print" style="display:flex; justify-content:space-between; align-items:center; gap:8px; border-bottom:1px solid #e2e8f0; padding-bottom:8px; margin-bottom:10px; flex-wrap:wrap;">
+        <b style="color:#0f766e; font-size:16px;">🖨️ 配貨表預覽</b>
+        <div style="display:flex; gap:6px;">
+          <button type="button" onclick="alPrint()" style="background:#0f766e; color:#fff; border:none; border-radius:8px; padding:10px 16px; font-weight:bold; font-size:15px; cursor:pointer;">🖨️ 列印 / 存 PDF</button>
+          <button type="button" onclick="alClosePrint()" style="background:#e2e8f0; color:#334155; border:none; border-radius:8px; padding:10px 14px; font-weight:bold; font-size:15px; cursor:pointer;">✕ 關閉</button>
+        </div>
+      </div>
+      <div id="alPrintContent" style="overflow-x:auto;"></div>
     </div>
   </div>
 
@@ -1305,6 +1397,7 @@
         <button type="button" class="func-tile" onclick="openAdminSubPage(4)">💰 單價與通路<span id="homeBadgePriceChan">調整單價與通路價</span></button>
         <button type="button" class="func-tile" onclick="openAdminSubPage(6)">📍 今日總計<span id="homeBadgeTodayTotal">兩區日報・通路 Excel</span></button>
         <button type="button" class="func-tile" onclick="openAdminSubPage(7)">⚖️ 預報實交差異<span id="homeBadgeForecastDiff">預報與實交對照</span></button>
+        <button type="button" class="func-tile" style="grid-column: span 2; border-color:#0f766e;" onclick="openAdminSubPage(9)">🧮 配貨小幫手<span>通路需求扣掉預報，算缺口、產生群組訊息</span></button>
         <button type="button" class="func-tile" style="grid-column: span 2; border-color:#1e40af;" onclick="openAdminSubPage(8)">🖨️ 列印簽收單<span>整張簽收單或簽收清冊，可存 PDF</span></button>
         <button type="button" class="func-tile" style="grid-column: span 2;" onclick="openAdminSubPage(5)">🗓️ 開放交貨日<span id="homeBadgeOpenDates">未來 14 天逐天開關</span></button>
       </div>
@@ -1514,6 +1607,89 @@
       </div>
     </div>
 
+    <!-- 子分頁 9：🧮 配貨小幫手（看板版；不改農友的預報） -->
+    <div id="dirView9" style="display:none;">
+      <div class="al-card">
+        <div class="al-row">
+          <label for="alShip" style="font-weight:bold; color:#334155;">出貨日</label>
+          <input type="date" id="alShip" class="al-in" onchange="alLoad()">
+          <button type="button" class="al-chip" onclick="alShiftDay(1)">明天</button>
+          <button type="button" class="al-chip" onclick="alShiftDay(2)">後天</button>
+          <label for="alDays" style="font-size:13px; color:#64748b; margin-left:auto;">貢獻度看近</label>
+          <select id="alDays" class="al-in" onchange="alLoad()"><option value="14">14 天</option><option value="30" selected>30 天</option><option value="60">60 天</option></select>
+        </div>
+      </div>
+      <div id="alWarn"></div>
+      <!-- 看板：打開就看到每個品項夠不夠 -->
+      <div id="alBoard" style="display:none;">
+        <div class="al-row" style="justify-content:space-between; margin-bottom:10px;"><b id="alBoardTitle" style="font-size:19px; color:#0f172a;"></b><button type="button" id="alMoreBtn" class="al-more" aria-expanded="false" aria-controls="alMore" onclick="alToggleMore()">⋯ 更多</button></div>
+        <div id="alMore" class="al-card" style="display:none; border:2px solid #334155;">
+          <button type="button" class="al-fcbtn" onclick="alShowDemand()">✏️ 改通路需求</button>
+          <button type="button" id="alFcBtn" class="al-fcbtn" aria-expanded="false" aria-controls="alFcPanel" onclick="alToggleForecast()">📋 看農友預報</button>
+          <div id="alFcPanel" class="al-card" style="display:none; border:2px solid #0f766e;"></div>
+          <button type="button" id="alLogBtn" class="al-fcbtn" aria-expanded="false" aria-controls="alLogPanel" onclick="alToggleLog()">📝 看修改紀錄</button>
+          <div id="alLogPanel" class="al-card" style="display:none; border:2px solid #0f766e;"></div>
+        </div>
+        <div id="alCards"></div>
+        <div class="al-row" style="margin-top:6px;"><button type="button" onclick="alCopyMsg(this)" style="flex:1; min-height:60px; border-radius:12px; font-size:19px; font-weight:bold; cursor:pointer; border:none; background:#0f766e; color:#fff;">📋 複製訊息</button><button type="button" onclick="alOpenPrint()" style="flex:1; min-height:60px; border-radius:12px; font-size:19px; font-weight:bold; cursor:pointer; border:2px solid #334155; background:#fff; color:#0f172a;">🖨️ 印配貨表</button></div>
+        <button type="button" id="alMsgToggle" aria-expanded="false" aria-controls="alMsgBox" onclick="alToggleMsgBox()" style="width:100%; height:44px; margin-top:8px; border:1px solid #cbd5e1; border-radius:10px; background:#fff; color:#475569; font-size:15px; font-weight:bold; cursor:pointer;">看／改訊息內容</button>
+        <div id="alMsgBox" class="al-card" style="display:none; margin-top:8px;">
+        <div class="al-row" style="justify-content:space-between;"><b style="font-size:16px;">群組報量訊息</b><span id="alMsgNote" style="font-size:12px; color:#b45309;"></span></div>
+        <label for="alMsg" class="sr-only">群組報量訊息</label>
+        <textarea id="alMsg" rows="14" oninput="alMsgEdited = true; document.getElementById('alMsgNote').innerText = '已手動修改';" style="width:100%; box-sizing:border-box; margin-top:8px; font-size:15px; line-height:1.6; border:1.5px solid #cbd5e1; border-radius:8px; padding:10px;"></textarea>
+        <div class="al-row" style="margin-top:8px;">
+          <label for="alTail" style="font-size:13px; color:#334155;">結尾</label><input id="alTail" class="al-in" value="衝衝衝🚀" maxlength="30" style="flex:1;" oninput="alRenderMsg(true)">
+        </div>
+        <button type="button" onclick="alRenderMsg(true)" style="width:100%; height:42px; margin-top:8px; border:1px solid #cbd5e1; border-radius:10px; background:#fff; color:#475569; font-weight:bold; cursor:pointer;">↻ 訊息改亂了，重新產生</button>
+        </div>
+      </div>
+      <!-- 通路需求 -->
+      <div id="alDemandView" style="display:none;">
+        <button type="button" id="alDemandBack" class="al-back" onclick="alShowBoard()">✕ 回看板</button>
+      <div class="al-card">
+        <div style="font-weight:bold; color:#0f172a; font-size:16px;">通路需求 <span style="font-size:12px; color:#64748b; font-weight:normal;">（1 件＝20 斤）</span></div>
+        <div id="alDemandList" style="margin-top:6px;"></div>
+        <button type="button" id="alAddBtn" onclick="alOpenForm()" style="width:100%; height:46px; margin-top:8px; border:1.5px dashed #0f766e; background:#f0fdfa; color:#0f766e; border-radius:10px; font-size:15px; font-weight:bold; cursor:pointer;">＋ 新增通路需求</button>
+        <div id="alForm" style="display:none; margin-top:10px; border-top:1px solid #e2e8f0; padding-top:10px;">
+          <div style="font-size:13px; color:#64748b; margin-bottom:6px;">快速選擇</div>
+          <div class="al-row" style="margin-bottom:8px;">
+            <button type="button" class="al-chip" onclick="alPreset(['G:玉女類','G:蜜系'],'玉女')">玉女（含蜜系）</button>
+            <button type="button" class="al-chip" onclick="alPreset(['G:黃色類'],'橙蜜香')">橙蜜香（黃色類）</button>
+            <button type="button" class="al-chip" onclick="alPreset(['G:聖女類'],'聖女')">聖女</button>
+          </div>
+          <div style="font-size:13px; color:#64748b; margin-bottom:6px;">品項（可多選）</div>
+          <div class="al-row" id="alItemChips" style="margin-bottom:8px;"></div>
+          <div class="al-row" style="margin-bottom:8px;">
+            <label for="alVarPick" class="sr-only">加入單一品種</label>
+            <select id="alVarPick" class="al-in" style="flex:1; min-width:160px;"></select>
+            <button type="button" class="al-chip" onclick="alAddVariety()">加入品種</button>
+          </div>
+          <div class="al-row" style="margin-bottom:8px;">
+            <label for="alName" style="font-size:13px; color:#334155; min-width:64px;">訊息名稱</label><input id="alName" class="al-in" maxlength="20" style="width:120px;" placeholder="例：玉女">
+            <label for="alSpec" style="font-size:13px; color:#334155;">規格</label><select id="alSpec" class="al-in"><option>去蒂</option><option>有蒂</option><option>不分</option></select>
+          </div>
+          <div class="al-row" style="margin-bottom:8px;">
+            <label for="alPieces" style="font-size:13px; color:#334155; min-width:64px;">需求件數</label><input id="alPieces" type="number" min="1" step="1" class="al-in" style="width:100px;">
+            <label for="alChannel" style="font-size:13px; color:#334155;">通路</label><select id="alChannel" class="al-in" style="flex:1; min-width:110px;"></select>
+          </div>
+          <div class="al-row" style="margin-bottom:8px;">
+            <label for="alInDate" style="font-size:13px; color:#334155; min-width:64px;">進貨</label><input id="alInDate" type="date" class="al-in"><label for="alInTime" class="sr-only">進貨時間</label><input id="alInTime" type="time" class="al-in" value="17:00">
+          </div>
+          <div id="alFormErr" style="color:#b91c1c; font-size:13px; font-weight:bold; min-height:18px;"></div>
+          <div class="al-row"><button type="button" id="alSaveBtn" onclick="alSaveDemand()" style="flex:1; height:46px; border:none; border-radius:10px; background:#0f766e; color:#fff; font-size:16px; font-weight:bold; cursor:pointer;">儲存需求</button><button type="button" onclick="alCloseForm()" style="height:46px; border:1px solid #cbd5e1; border-radius:10px; background:#fff; padding:0 16px; font-weight:bold; cursor:pointer;">取消</button></div>
+        </div>
+      </div>
+        <button type="button" id="alDemandDone" class="al-next" onclick="alShowBoard()">✓ 需求填好了，回看板</button>
+      </div>
+      <!-- 單一品項：誰出幾件 -->
+      <div id="alDetail" style="display:none;">
+        <button type="button" class="al-back" onclick="alShowBoard()">✕ 回看板</button>
+        <div id="alPools"></div>
+        <button type="button" id="alLastLog" class="al-lastlog" onclick="alOpenLogFromDetail()"></button>
+        <button type="button" class="al-back" onclick="alShowBoard()">✕ 回看板</button>
+      </div>
+    </div>
+
     <!-- 子分頁 8：🖨️ 批次列印簽收單／簽收清冊（只讀，不改資料） -->
     <div id="dirView8" style="display:none;">
       <div style="background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:14px; margin-bottom:12px;">
@@ -1656,6 +1832,7 @@
       3: '預報彙整',
       4: '單價與通路',
       8: '列印簽收單',
+      9: '配貨小幫手',
       5: '開放交貨日',
       6: '今日兩區總計',
       7: '預報實交差異'
@@ -2269,7 +2446,7 @@
       document.body.classList.remove('admin-sub');
       document.getElementById('adminHomeView').style.display = 'block';
       document.getElementById('adminSubPageHeader').style.display = 'none';
-      [1, 2, 3, 4, 5, 6, 7, 8].forEach(i => {
+      [1, 2, 3, 4, 5, 6, 7, 8, 9].forEach(i => {
         const el = document.getElementById(`dirView${i}`);
         if (el) el.style.display = 'none';
       });
@@ -2286,12 +2463,13 @@
       document.getElementById('adminHomeView').style.display = 'none';
       document.getElementById('adminSubPageHeader').style.display = 'flex';
       document.getElementById('adminSubPageTitle').innerText = ADMIN_SUBPAGE_TITLES[num] || '管理功能';
-      [1, 2, 3, 4, 5, 6, 7, 8].forEach(i => {
+      [1, 2, 3, 4, 5, 6, 7, 8, 9].forEach(i => {
         const el = document.getElementById(`dirView${i}`);
         if (el) el.style.display = (i === num) ? 'block' : 'none';
       });
       if (num === 7) renderDirectorForecastDiff();
       if (num === 8) rpInit();
+      if (num === 9) alInit();
       window.scrollTo(0, 0);
     }
 
@@ -6190,6 +6368,633 @@
       document.body.classList.remove('rp-printing');
       document.getElementById('rpModal').style.display = 'none';
       document.getElementById('rpContent').innerHTML = '';
+    }
+
+    // =========================================================
+    // 🧮 配貨小幫手（管理員）：通路需求 − 預報（可調整）− 代報 ＝ 缺口
+    // =========================================================
+    const al = { data: null, editId: '', items: [], loading: 0 };
+    let alMsgEdited = false;
+    const AL_SEP = '————————-';
+    const alSpecText = spec => spec === '不分' ? '' : spec;
+    const alItemLabel = it => it.startsWith('G:') ? it.slice(2) : it.slice(2).replace('|', '・');
+    const alMD = d => { const m = String(d || '').match(/^\d{4}-(\d{2})-(\d{2})$/); return m ? `${parseInt(m[1], 10)}/${parseInt(m[2], 10)}` : d; };
+    const alAddDays = (d, n) => { const t = new Date(d + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
+
+    function alInit() {
+      if (!document.getElementById('alShip').value) document.getElementById('alShip').value = alAddDays(getTaiwanToday(), 1);
+      alLoad();
+    }
+    function alShiftDay(n) { document.getElementById('alShip').value = alAddDays(getTaiwanToday(), n); alLoad(); }
+
+    function alLoad() {
+      const shipDate = document.getElementById('alShip').value;
+      if (!shipDate) return;
+      const idToken = getValidIdToken();
+      if (!idToken) return;
+      const my = ++al.loading;
+      document.getElementById('alDemandList').innerHTML = '<div style="color:#64748b; padding:8px 0;">⏳ 讀取中...</div>';
+      fetchFromGas('getAllocation', idToken, { shipDate: shipDate, days: document.getElementById('alDays').value })
+        .then(res => res.json())
+        .then(data => {
+          if (my !== al.loading) return;
+          if (handleAuthError(data)) return;
+          if (!data || data.status !== 'success') throw new Error((data && data.message) || '讀取失敗');
+          al.data = data;
+          if (al.stepDate !== data.shipDate) { al.stepDate = data.shipDate; al.view = data.demands.length ? 'board' : 'demand'; al.pool = ''; al.logOpen = false; al.more = false; }
+          alMsgEdited = false;
+          alRenderAll();
+        })
+        .catch(err => { if (my === al.loading) document.getElementById('alDemandList').innerHTML = `<div style="color:#b91c1c; padding:8px 0;">⚠️ ${escapeHtml((err && err.message) || '網路連線錯誤')}，請再試一次</div>`; });
+    }
+
+    // 每位農友：報量（預報或代報）、採用（調整過的以調整為準）
+    function alFarmerRows(pool) {
+      return pool.farmers.map(f => {
+        const isProxy = f.entry && f.entry.type === '代報';
+        const offer = isProxy ? f.entry.pieces : f.forecast;
+        const chSum = Object.values(f.channels || {}).reduce((s, n) => s + (parseInt(n, 10) || 0), 0);
+        const base = f.entry ? f.entry.pieces : f.forecast;
+        const multi = (pool.channels || []).length >= 2;
+        const adopted = multi && chSum > 0 ? chSum : base;
+        return Object.assign({}, f, { isProxy: isProxy, offer: offer, adopted: adopted, chSum: chSum, adjusted: !!(f.entry && f.entry.type === '調整') });
+      });
+    }
+    function alPoolStat(pool) {
+      const rows = alFarmerRows(pool);
+      const adopted = rows.reduce((s, r) => s + r.adopted, 0);
+      const offer = rows.reduce((s, r) => s + r.offer, 0);
+      return { rows: rows, adopted: adopted, offer: offer, gap: pool.pieces - adopted };
+    }
+
+    // 依貢獻度比例分配（每人不超過自己的報量；零頭給貢獻度高的；沒有貢獻紀錄的最後才分）
+    function alSuggest(pool, rows) {
+      const D = Math.min(pool.pieces, rows.reduce((s, r) => s + r.offer, 0));
+      const a = rows.map(() => 0);
+      let R = D, guard = 0;
+      while (R > 1e-9 && guard++ < 50) {
+        let act = rows.map((r, i) => i).filter(i => a[i] < rows[i].offer - 1e-9 && rows[i].contrib > 0);
+        if (!act.length) act = rows.map((r, i) => i).filter(i => a[i] < rows[i].offer - 1e-9);
+        if (!act.length) break;
+        const w = act.reduce((s, i) => s + rows[i].contrib, 0);
+        let used = 0;
+        act.forEach(i => { const add = Math.min(w > 0 ? R * rows[i].contrib / w : R / act.length, rows[i].offer - a[i]); a[i] += add; used += add; });
+        R -= used;
+        if (used < 1e-9) break;
+      }
+      const fl = a.map(Math.floor);
+      let left = D - fl.reduce((s, v) => s + v, 0);
+      a.map((v, i) => i).sort((i, j) => (a[j] - fl[j]) - (a[i] - fl[i]) || rows[j].contrib - rows[i].contrib)
+        .forEach(i => { if (left > 0 && fl[i] < rows[i].offer) { fl[i]++; left--; } });
+      return fl;
+    }
+
+    const AL_REGION_ORDER = ['阿蓮', '美濃'];
+    const alRegionRank = r => { const i = AL_REGION_ORDER.indexOf(r); return i < 0 ? (r ? 50 : 99) : i; };
+    const alSortFarmers = (a, b) => alRegionRank(a.region) - alRegionRank(b.region) || String(a.region).localeCompare(String(b.region), 'zh-Hant') || a.name.localeCompare(b.name, 'zh-Hant');
+
+    function alRenderAll() {
+      const d = al.data;
+      document.getElementById('alWarn').innerHTML = (d.warnings || []).length
+        ? `<div class="al-card" style="background:#fffbeb; border-color:#fcd34d; color:#92400e; font-size:13px;">⚠️ ${d.warnings.map(escapeHtml).join('<br>⚠️ ')}</div>` : '';
+      const poolOf = {};
+      d.pools.forEach(p => p.demandIds.forEach(id => { poolOf[id] = p; }));
+      document.getElementById('alDemandList').innerHTML = d.demands.length ? d.demands.map(dm => {
+        const p = poolOf[dm.id], st = alPoolStat(p);
+        const pill = st.gap > 0 ? `<span class="al-pill short">缺 ${st.gap} 件</span>` : (st.gap < 0 ? `<span class="al-pill over">多 ${-st.gap} 件</span>` : '<span class="al-pill ok">已足夠</span>');
+        const merged = p.demandIds.length > 1 ? `<span style="color:#0f766e;">（與其他通路合併計算）</span>` : '';
+        return `<div class="al-dem"><div style="min-width:0;">
+            <b style="font-size:16px;">${escapeHtml(dm.name)}${escapeHtml(alSpecText(dm.spec))} ${dm.pieces} 件</b>
+            <div style="font-size:12.5px; color:#64748b;">${escapeHtml(dm.channel || '未填通路')}｜進貨 ${escapeHtml(alMD(dm.inDate))} ${escapeHtml(dm.inTime)}｜${escapeHtml(dm.items.map(alItemLabel).join('＋'))}${merged}</div>
+          </div><div style="display:flex; align-items:center; gap:6px;">${pill}
+            <button type="button" class="al-chip" style="min-height:34px; padding:4px 10px;" onclick="alOpenForm('${escapeHtml(dm.id)}')">修改</button>
+            <button type="button" class="al-chip" style="min-height:34px; padding:4px 10px; color:#b91c1c;" aria-label="刪除 ${escapeHtml(dm.name)} 需求" onclick="alDeleteDemand('${escapeHtml(dm.id)}')">刪除</button>
+          </div></div>`;
+      }).join('') : `<div style="font-size:18px; font-weight:bold; color:#0f172a; padding:6px 0 0;">${escapeHtml(alMD(d.shipDate))} 要出什麼？</div>
+        ${d.lastDemand && d.lastDemand.count ? `<button type="button" id="alCopyBtn" class="al-choice" style="border:2px solid #0f766e; background:#f0fdfa; color:#0f766e;" onclick="alCopyLast()">📄 跟上次一樣<small style="color:#0f766e;">照抄 ${escapeHtml(alMD(d.lastDemand.date))} 的 ${d.lastDemand.count} 筆，再改數字就好</small></button>` : ''}
+        <button type="button" class="al-choice" style="border:1.5px solid #cbd5e1; background:#fff; color:#0f172a;" onclick="alOpenForm()">✏️ 從頭填<small style="color:#64748b;">一筆一筆新增通路需求</small></button>`;
+      const empty = !d.demands.length;
+      document.getElementById('alAddBtn').style.display = empty ? 'none' : 'block';
+      document.getElementById('alDemandDone').style.display = empty ? 'none' : 'block';
+      document.getElementById('alDemandBack').style.display = empty ? 'none' : 'block';
+      if (empty) al.view = 'demand';
+      const pi = d.pools.findIndex(p => p.key === al.pool);
+      if (al.view === 'detail' && pi < 0) al.view = 'board';
+      const cards = d.pools.map((p, i) => alCardInfo(p, i));
+      const nShort = cards.filter(c => c.kind === 'short').length, nWarn = cards.filter(c => c.kind === 'warn').length;
+      document.getElementById('alBoardTitle').innerText = `${alMD(d.shipDate)} 出貨　` + (nShort ? `${nShort} 項還不夠` : (nWarn ? `${nWarn} 項要再看` : '全部夠了 👍'));
+      const rank = { short: 0, warn: 1, ok: 2 };
+      document.getElementById('alCards').innerHTML = cards.slice().sort((a, b) => rank[a.kind] - rank[b.kind] || a.i - b.i).map(alCardHtml).join('');
+      document.getElementById('alPools').innerHTML = pi >= 0 ? alPoolHtml(d.pools[pi], pi) : '';
+      alRenderForecast();
+      alRenderLog();
+      alRenderView();
+      alRenderMsg(false);
+    }
+
+    // 方案 A：像紙本記帳的表格。左邊農友、地區、報，右邊各通路，最右合計；最下面合計、需要、還差
+    const alGapCell = g => g > 0 ? `<td class="g-short">${g}</td>` : (g < 0 ? `<td class="g-over">多 ${-g}</td>` : '<td class="g-ok">0</td>');
+    function alPoolHtml(p, pi) {
+      const st = alPoolStat(p);
+      const multi = p.channels.length >= 2;
+      const cols = multi ? p.channels : [p.channels[0] || '採用'];
+      const showSug = !!(al.showSug && al.showSug[p.key]);
+      const sug = showSug && st.offer > p.pieces ? alSuggest(p, st.rows) : null;
+      const total = st.rows.reduce((s, r) => s + (r.contrib || 0), 0);
+      const rows = st.rows.map((r, i) => Object.assign(r, { sug: sug ? sug[i] : null })).sort(alSortFarmers);
+      const body = rows.map(r => {
+        const tags = (r.isProxy ? '<span class="mini" style="color:#0f766e;">代報</span>' : '') + (r.adjusted && !multi ? '<span class="mini" style="color:#b45309;">已調</span>' : '') +
+          (r.noSpec ? `<span class="mini" style="color:#b45309;">另有 ${r.noSpec} 件沒填規格</span>` : '') +
+          (r.isProxy ? `<button type="button" class="al-sug" style="color:#64748b; margin:0;" onclick="alSetEntry(${pi}, '${escapeHtml(r.uid)}', '代報', null)">刪除代報</button>` : '');
+        const sugTxt = r.sug !== null ? `<span class="mini" style="color:#dc2626;">建議 ${r.sug}</span>` : '';
+        const contribTxt = showSug ? `<span class="mini" style="color:#64748b;">${r.contrib ? Math.round(r.contrib) + '斤 ' + (total ? Math.round(r.contrib / total * 100) : 0) + '%' : '無紀錄'}</span>` : '';
+        let cells;
+        if (multi) {
+          cells = cols.map(ch => `<td><input type="number" min="0" step="1" inputmode="numeric" value="${(r.channels || {})[ch] || ''}" placeholder="0" aria-label="${escapeHtml(r.name)} ${escapeHtml(p.name)}${escapeHtml(alSpecText(p.spec))} 給${escapeHtml(ch)}幾件" onchange="alSaveChannelPieces(${pi}, '${escapeHtml(r.uid)}', '${escapeHtml(ch)}', this)"></td>`).join('');
+          const diff = r.chSum > 0 && r.chSum !== r.offer;
+          cells += `<td style="font-weight:bold;${r.chSum ? '' : ' color:#94a3b8;'}">${r.chSum ? r.chSum : r.adopted}${diff ? `<span class="mini" style="color:#b45309;">報 ${r.offer}</span>` : ''}${sugTxt}</td>`;
+        } else {
+          const btn = r.sug !== null && r.sug !== r.adopted ? `<button type="button" class="al-sug" style="margin:2px auto 0;" onclick="alApplySug(${pi}, '${escapeHtml(r.uid)}', ${r.sug})">建議 ${r.sug}</button>` : '';
+          cells = `<td><input type="number" min="0" step="1" inputmode="numeric" value="${r.adopted}" aria-label="${escapeHtml(r.name)} ${escapeHtml(p.name)}${escapeHtml(alSpecText(p.spec))} 採用件數" onchange="alOnAdopt(${pi}, '${escapeHtml(r.uid)}', this)">${btn}</td>`;
+        }
+        return `<tr><td class="nm"><b>${escapeHtml(r.name)}</b>${tags}${contribTxt}</td><td>${escapeHtml(r.region || '—')}</td><td>${r.isProxy ? r.offer : r.forecast}</td>${cells}</tr>`;
+      }).join('');
+      const offerSum = st.rows.reduce((s, r) => s + (r.isProxy ? r.offer : r.forecast), 0);
+      let foot, needRow;
+      if (multi) {
+        const colSum = ch => st.rows.reduce((s, r) => s + (parseInt((r.channels || {})[ch], 10) || 0), 0);
+        const need = ch => (p.channelNeed || {})[ch] || 0;
+        needRow = `<tr class="al-need"><td colspan="3" class="nm">通路需求量</td>${cols.map(ch => `<td>${need(ch)}</td>`).join('')}<td>${p.pieces}</td></tr>`;
+        foot = `<tr><td class="nm">合計</td><td></td><td>${offerSum}</td>${cols.map(ch => `<td>${colSum(ch)}</td>`).join('')}<td>${st.adopted}</td></tr>
+          <tr><td class="nm">還差</td><td></td><td></td>${cols.map(ch => alGapCell(need(ch) - colSum(ch))).join('')}${alGapCell(st.gap)}</tr>`;
+      } else {
+        needRow = `<tr class="al-need"><td colspan="3" class="nm">通路需求量</td><td>${p.pieces}</td></tr>`;
+        foot = `<tr><td class="nm">合計</td><td></td><td>${offerSum}</td><td>${st.adopted}</td></tr>
+          <tr><td class="nm">還差</td><td></td><td></td>${alGapCell(st.gap)}</tr>`;
+      }
+      const widths = multi ? ['24%', '13%', '11%'].concat(cols.map(() => `${Math.floor(40 / cols.length)}%`)).concat(['12%']) : ['34%', '16%', '18%', '32%'];
+      const inPool = new Set(p.farmers.map(f => f.uid));
+      const opts = (al.data.roster || []).filter(r => !inPool.has(r.uid)).sort(alSortFarmers)
+        .map(r => `<option value="${escapeHtml(r.uid)}">${escapeHtml(r.name)}${r.region ? '（' + escapeHtml(r.region) + '）' : ''}</option>`).join('');
+      const badge = st.gap > 0 ? `<span class="al-pill short" style="font-size:15px;">還差 ${st.gap} 件</span>` : (st.gap < 0 ? `<span class="al-pill over" style="font-size:15px;">多 ${-st.gap} 件</span>` : '<span class="al-pill ok" style="font-size:15px;">剛好</span>');
+      return `<div class="al-card" style="border-color:#99f6e4;">
+        <div class="al-row" style="justify-content:space-between; margin-bottom:4px;"><b style="font-size:20px;">${escapeHtml(p.name)}${escapeHtml(alSpecText(p.spec))}</b>${badge}</div>
+        <div style="font-size:13px; color:#64748b; margin-bottom:8px;">${escapeHtml(p.channels.join('、') || '未填通路')}｜抓 ${escapeHtml(alMD(p.inDate))} 的預報</div>
+        ${rows.length ? `<table class="al-pt"><colgroup>${widths.map(w => `<col style="width:${w}">`).join('')}</colgroup>
+          <thead><tr><th style="text-align:left;">農友</th><th>地區</th><th>報</th>${cols.map(ch => `<th>${escapeHtml(ch)}</th>`).join('')}${multi ? '<th>合計</th>' : ''}</tr>${needRow}</thead>
+          <tbody>${body}</tbody><tfoot>${foot}</tfoot></table>
+          <div style="font-size:13px; color:#475569; margin-top:6px;">${multi ? '格子空白＝0 件；某人的格子填了，就以填的為準，沒填照他的預報算。同一個人可以兩個通路都填。' : '「報」是農友預報的件數；要改就直接改右邊的數字。'}</div>
+          ${st.offer > p.pieces || showSug ? `<button type="button" class="al-chip" style="margin-top:8px;" aria-pressed="${showSug}" onclick="alToggleSug(${pi})">${showSug ? '收起建議' : '看建議（依貢獻度）'}</button>` : ''}`
+          : '<div style="color:#64748b; font-size:15px; padding:6px 0;">這天還沒有農友預報這個品項，可以用下面的「代報」加入。</div>'}
+        <div class="al-row" style="margin-top:10px; border-top:1px solid #e2e8f0; padding-top:10px;">
+          <label for="alPx_${pi}" class="sr-only">代報農友</label>
+          <select id="alPx_${pi}" class="al-in" style="flex:1; min-width:140px;"><option value="">代報：選名冊內農友…</option>${opts}</select>
+          <label for="alPq_${pi}" class="sr-only">代報件數</label>
+          <input id="alPq_${pi}" type="number" min="1" step="1" placeholder="件數" class="al-in" style="width:80px;">
+          <button type="button" class="al-chip" onclick="alAddProxy(${pi}, this)">加入代報</button>
+        </div>
+        <div id="alPxErr_${pi}" style="color:#b91c1c; font-size:13px; font-weight:bold; min-height:16px;"></div>
+      </div>`;
+    }
+    function alToggleSug(pi) {
+      const k = al.data.pools[pi].key;
+      al.showSug = al.showSug || {};
+      al.showSug[k] = !al.showSug[k];
+      alRenderAll();
+    }
+
+    function alSaveEntryRemote(payload) {
+      const idToken = getValidIdToken();
+      if (!idToken) return Promise.reject(new Error('LINE 身分已過期，請重新開啟頁面'));
+      return postAdmin(Object.assign({ action: 'saveAllocEntry', idToken: idToken, shipDate: al.data.shipDate }, payload)).then(data => {
+        if (handleAuthError(data)) throw new Error('身分驗證失敗');
+        if (!data || data.status !== 'success') throw new Error((data && data.message) || '儲存失敗');
+        return data;
+      });
+    }
+
+    // 寫入成功才改畫面上的數字；失敗就跳回原本的值
+    function alSetEntry(pi, uid, type, pieces) {
+      const p = al.data.pools[pi];
+      const f = p.farmers.find(x => x.uid === uid);
+      if (!f) return Promise.resolve();
+      return alSaveEntryRemote({ pool: p.key, uid: uid, type: type, pieces: pieces })
+        .then(() => {
+          if (pieces === null) {
+            f.entry = null;
+            if (type === '代報' && !f.forecast && !f.noSpec) p.farmers = p.farmers.filter(x => x.uid !== uid);
+          } else f.entry = { type: type, pieces: pieces };
+          alRenderAll(); alLogSoon();
+        })
+        .catch(err => { showToast('⚠️ ' + err.message); alRenderAll(); });
+    }
+
+    function alOnAdopt(pi, uid, inp) {
+      const v = parseInt(inp.value, 10);
+      if (isNaN(v) || v < 0) { showToast('⚠️ 件數要是 0 以上的整數'); alRenderAll(); return; }
+      const f = al.data.pools[pi].farmers.find(x => x.uid === uid);
+      if (f.entry && f.entry.type === '代報') { alSetEntry(pi, uid, '代報', v); return; }
+      alSetEntry(pi, uid, '調整', v === f.forecast ? null : v);
+    }
+    function alApplySug(pi, uid, v) {
+      const f = al.data.pools[pi].farmers.find(x => x.uid === uid);
+      if (f.entry && f.entry.type === '代報') { alSetEntry(pi, uid, '代報', v); return; }
+      alSetEntry(pi, uid, '調整', v === f.forecast ? null : v);
+    }
+
+    function alAddProxy(pi, btn) {
+      const sel = document.getElementById(`alPx_${pi}`), q = parseInt(document.getElementById(`alPq_${pi}`).value, 10);
+      const err = document.getElementById(`alPxErr_${pi}`);
+      if (!sel.value) { err.innerText = '請先選農友'; return; }
+      if (isNaN(q) || q < 1) { err.innerText = '請輸入件數'; return; }
+      err.innerText = '';
+      const r = (al.data.roster || []).find(x => x.uid === sel.value);
+      const p = al.data.pools[pi];
+      btn.disabled = true;
+      alSaveEntryRemote({ pool: p.key, uid: r.uid, type: '代報', pieces: q })
+        .then(() => {
+          p.farmers.push({ uid: r.uid, name: r.name, region: r.region, forecast: 0, noSpec: 0, contrib: 0, entry: { type: '代報', pieces: q } });
+          alRenderAll();
+          showToast(`✅ 已加入 ${r.name} 代報 ${q} 件（貢獻度重新整理後顯示）`);
+        })
+        .catch(e => { btn.disabled = false; err.innerText = e.message; });
+    }
+
+    // ---- 通路分配：同一品項有兩個以上通路時，每位農友各通路填幾件（可以拆給兩個通路）
+    function alSaveChannelPieces(pi, uid, ch, inp) {
+      const raw = String(inp.value).trim();
+      const n = raw === '' ? 0 : Number(raw);
+      if (!Number.isInteger(n) || n < 0) { showToast('⚠️ 件數要是 0 以上的整數'); alRenderAll(); return; }
+      const p = al.data.pools[pi];
+      const idToken = getValidIdToken();
+      if (!idToken) return;
+      postAdmin({ action: 'saveAllocChannels', idToken: idToken, shipDate: al.data.shipDate, pool: p.key, assign: [{ uid: uid, channel: ch, pieces: n }] }).then(data => {
+        if (handleAuthError(data)) return;
+        if (!data || data.status !== 'success') throw new Error((data && data.message) || '儲存失敗');
+        const f = p.farmers.find(x => x.uid === uid);
+        if (f) { f.channels = Object.assign({}, f.channels); if (n > 0) f.channels[ch] = n; else delete f.channels[ch]; }
+        alRenderAll(); alLogSoon();
+      }).catch(e => { showToast('⚠️ ' + e.message); alRenderAll(); });
+    }
+
+    // ---- 看農友預報（只看不改）：依品項分段、照地區列人，已取消的劃線
+    function alToggleForecast() {
+      al.fcOpen = !al.fcOpen;
+      const btn = document.getElementById('alFcBtn');
+      btn.setAttribute('aria-expanded', String(!!al.fcOpen));
+      btn.innerText = al.fcOpen ? '✕ 關閉預報' : '📋 看農友預報';
+      alRenderForecast();
+    }
+    function alPickForecast(g) { al.fcPick = g; alRenderForecast(); }
+    function alRenderForecast() {
+      const box = document.getElementById('alFcPanel');
+      if (!box) return;
+      box.style.display = al.fcOpen ? 'block' : 'none';
+      if (!al.fcOpen || !al.data) return;
+      const list = al.data.forecastList || [];
+      const groupName = x => x.group || '其他';
+      const order = [];
+      al.data.pools.forEach(p => { if (!order.includes(p.name)) order.push(p.name); });
+      list.forEach(x => { const g = groupName(x); if (!order.includes(g)) order.push(g); });
+      if (order.includes('其他')) { order.splice(order.indexOf('其他'), 1); order.push('其他'); }
+      if (!al.fcPick || (al.fcPick !== '全部' && !order.includes(al.fcPick))) al.fcPick = '全部';
+      const shown = list.filter(x => al.fcPick === '全部' || groupName(x) === al.fcPick);
+      const live = shown.filter(x => !x.cancelled);
+      const dates = [...new Set(list.map(x => x.date))].sort().map(alMD).join('、') || alMD(alAddDays(al.data.shipDate, -1));
+      const chips = ['全部', ...order].map(g => `<button type="button" class="al-fcchip" aria-pressed="${al.fcPick === g}" onclick="alPickForecast('${escapeHtml(g)}')">${escapeHtml(g)}</button>`).join('');
+      const groups = al.fcPick === '全部' ? order : [al.fcPick];
+      const body = groups.map(g => {
+        const rows = shown.filter(x => groupName(x) === g).sort(alSortFarmers);
+        if (!rows.length) return '';
+        const tot = rows.filter(x => !x.cancelled).reduce((s, x) => s + x.pieces, 0);
+        let region = null;
+        return `<div style="display:flex; justify-content:space-between; align-items:baseline; margin-top:14px;"><b style="font-size:20px;">${escapeHtml(g)}</b><b style="font-size:17px;">共 ${tot} 件</b></div>` + rows.map(x => {
+          const head = x.region !== region ? `<div style="background:#f1f5f9; color:#475569; font-size:14px; font-weight:bold; border-radius:6px; padding:4px 8px; margin-top:6px;">${escapeHtml(x.region || '未設定地區')}</div>` : '';
+          region = x.region;
+          return `${head}<div class="al-fcrow ${x.cancelled ? 'off' : ''}"><div style="min-width:0;"><b>${escapeHtml(x.name)}</b><div style="font-size:15px; color:${x.cancelled ? '#94a3b8' : '#475569'};">${isTomatoCategory(x.category) ? escapeHtml(x.variety) + (x.spec ? '・' + escapeHtml(x.spec) : '・沒填規格') : escapeHtml(x.category) + '－' + escapeHtml(x.variety)}</div></div>
+            <div style="text-align:right;"><b class="big" style="font-size:22px;">${x.pieces} 件</b><div style="font-size:13px;">${x.cancelled ? '已取消' : '（' + x.catties + ' 斤）'}</div></div></div>`;
+        }).join('');
+      }).join('');
+      box.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px; flex-wrap:wrap;"><b style="font-size:20px;">${escapeHtml(dates)} 進貨的預報</b><span style="font-size:16px; color:#475569;">${new Set(live.map(x => x.uid)).size} 人・${live.reduce((s, x) => s + x.pieces, 0)} 件</span></div>
+        <div role="group" aria-label="選品項" style="display:flex; flex-wrap:wrap; gap:8px; margin:10px 0;">${chips}</div>
+        ${body || '<div style="font-size:17px; color:#64748b; padding:10px 0;">這天還沒有農友預報。</div>'}
+        <div style="font-size:14px; color:#64748b; margin-top:10px;">這裡只能看，不會改到資料。灰色劃線＝農友已取消，不算進去。1 件＝20 斤。</div>`;
+    }
+
+    // ---- 複製上一次的需求
+    function alCopyLast() {
+      const d = al.data;
+      if (!d || !d.lastDemand) return;
+      const msg = `把 ${alMD(d.lastDemand.date)} 的 ${d.lastDemand.count} 筆需求，複製到 ${alMD(d.shipDate)}？\n\n件數、通路、進貨時間會照抄，進貨日跟著往後移。複製完可以再改件數。` + (d.demands.length ? `\n\n${alMD(d.shipDate)} 已經有 ${d.demands.length} 筆需求，會加在後面。` : '');
+      openConfirmModal(msg, () => {
+        const idToken = getValidIdToken();
+        if (!idToken) return;
+        postAdmin({ action: 'copyAllocDemands', idToken: idToken, fromDate: d.lastDemand.date, toDate: d.shipDate }).then(res => {
+          if (handleAuthError(res)) return;
+          if (!res || res.status !== 'success') { showToast('複製失敗：' + ((res && res.message) || '')); return; }
+          showToast(`✅ 已複製 ${res.copied} 筆需求`);
+          alLoad();
+        }).catch(e => showToast('複製發生錯誤：' + e.message));
+      });
+    }
+
+    // ---- 看板：每個品項一張大卡（紅＝還不夠、黃＝要再看、綠＝夠了）
+    function alCardInfo(p, i) {
+      const st = alPoolStat(p);
+      let chShort = 0;
+      if (p.channels.length >= 2) p.channels.forEach(ch => {
+        const got = st.rows.reduce((s2, r) => s2 + (parseInt((r.channels || {})[ch], 10) || 0), 0);
+        const g = ((p.channelNeed || {})[ch] || 0) - got;
+        if (g > 0) chShort += g;
+      });
+      const kind = st.gap > 0 ? 'short' : (st.gap < 0 || chShort > 0 ? 'warn' : 'ok');
+      const big = st.gap > 0 ? `還差 ${st.gap}` : (st.gap < 0 ? `多 ${-st.gap}` : (chShort > 0 ? '通路還沒分' : '✓ 夠了'));
+      return { p: p, i: i, st: st, kind: kind, big: big };
+    }
+    function alCardHtml(c) {
+      const p = c.p, nm = `${p.name}${alSpecText(p.spec)}`;
+      const pct = p.pieces > 0 ? Math.min(100, Math.round(c.st.adopted / p.pieces * 100)) : 0;
+      return `<button type="button" class="al-bcard ${c.kind}" onclick="alOpenPool(${c.i})" aria-label="${escapeHtml(nm)}：${escapeHtml(c.big)}，需要 ${p.pieces} 件，已有 ${c.st.adopted} 件。點我看誰出幾件">
+        <div class="al-bhd"><span class="nm">${escapeHtml(nm)}</span><span class="big">${escapeHtml(c.big)}</span></div>
+        <div class="bar"><i style="width:${pct}%;"></i></div>
+        <div class="sub">需要 ${p.pieces}｜已有 ${c.st.adopted} 件｜${escapeHtml(p.channels.join('、') || '未填通路')}</div>
+        <div class="go">點我看誰出幾件 ›</div></button>`;
+    }
+    function alRenderView() {
+      const v = al.view || 'board';
+      document.getElementById('alBoard').style.display = v === 'board' ? 'block' : 'none';
+      document.getElementById('alDemandView').style.display = v === 'demand' ? 'block' : 'none';
+      document.getElementById('alDetail').style.display = v === 'detail' ? 'block' : 'none';
+      document.getElementById('alMore').style.display = al.more ? 'block' : 'none';
+      const mb = document.getElementById('alMoreBtn');
+      mb.setAttribute('aria-expanded', String(!!al.more));
+      mb.innerText = al.more ? '✕ 收起來' : '⋯ 更多';
+    }
+    function alTop() { const v = document.getElementById('dirView9'); if (v && v.scrollIntoView) v.scrollIntoView({ block: 'start' }); }
+    function alShowBoard() { al.view = 'board'; alCloseForm(); alRenderView(); alTop(); }
+    function alShowDemand() { al.view = 'demand'; alRenderView(); alTop(); }
+    function alOpenPool(i) { const p = al.data && al.data.pools[i]; if (!p) return; al.pool = p.key; al.view = 'detail'; alRenderAll(); alTop(); }
+    function alToggleMore() { al.more = !al.more; alRenderView(); }
+    function alToggleMsgBox() {
+      const box = document.getElementById('alMsgBox'), b = document.getElementById('alMsgToggle');
+      const open = box.style.display === 'none';
+      box.style.display = open ? 'block' : 'none';
+      b.setAttribute('aria-expanded', String(open));
+      b.innerText = open ? '收起訊息內容' : '看／改訊息內容';
+    }
+    function alOpenLogFromDetail() {
+      al.view = 'board'; al.more = true; al.logOpen = true;
+      alRenderLog(); alRenderView(); alRefreshLogs();
+      const lp = document.getElementById('alLogPanel'); if (lp && lp.scrollIntoView) lp.scrollIntoView({ block: 'start' });
+    }
+    // 編輯後稍等一下再抓最新紀錄（連續改好幾格只抓一次）
+    let alLogTimer = null;
+    function alLogSoon() { clearTimeout(alLogTimer); alLogTimer = setTimeout(alRefreshLogs, 1200); }
+
+    // ---- 修改紀錄（只看）
+    function alToggleLog() {
+      al.logOpen = !al.logOpen;
+      alRenderLog();
+      if (al.logOpen) alRefreshLogs();
+    }
+    // 打開時重新抓最新紀錄（只更新紀錄，不動畫面上其他東西）
+    function alRefreshLogs() {
+      const idToken = getValidIdToken();
+      if (!idToken || !al.data) return;
+      const shipDate = al.data.shipDate;
+      fetchFromGas('getAllocation', idToken, { shipDate: shipDate, days: document.getElementById('alDays').value })
+        .then(res => res.json())
+        .then(data => {
+          if (handleAuthError(data) || !data || data.status !== 'success' || !al.data || al.data.shipDate !== shipDate) return;
+          al.data.logs = data.logs || [];
+          alRenderLog();
+        }).catch(() => {});
+    }
+    function alRenderLog() {
+      const box = document.getElementById('alLogPanel');
+      if (!box) return;
+      const btn = document.getElementById('alLogBtn'), last = al.data && (al.data.logs || [])[0];
+      btn.setAttribute('aria-expanded', String(!!al.logOpen));
+      btn.innerText = al.logOpen ? '✕ 關閉修改紀錄' : '📝 看修改紀錄';
+      document.getElementById('alLastLog').innerHTML = (last ? `📝 剛剛改：${last.farmer ? escapeHtml(last.farmer) + ' ' + escapeHtml(last.field) + ' ' + escapeHtml(last.from || '—') + ' → ' + escapeHtml(last.to || '—') : escapeHtml(last.field) + ' ' + escapeHtml(last.item || last.to || '')}<span style="color:#64748b;">（${escapeHtml(last.time)}）</span><br><b style="color:#0f766e;">看全部修改紀錄 ›</b>` : '📝 還沒有修改紀錄');
+      box.style.display = al.logOpen ? 'block' : 'none';
+      if (!al.logOpen || !al.data) return;
+      const logs = al.data.logs || [];
+      const line = x => {
+        const what = /需求$/.test(x.field)
+          ? `${escapeHtml(x.field)}${x.item ? '　' + escapeHtml(x.item) : ''}${x.from ? '　' + escapeHtml(x.from) : ''}${x.from && x.to ? ' → ' : (x.to ? '　' : '')}${x.to ? escapeHtml(x.to) : ''}`
+          : `${escapeHtml(x.item)}　<b>${escapeHtml(x.farmer)}</b>　${escapeHtml(x.field)}：${escapeHtml(x.from || '—')} → <b>${escapeHtml(x.to || '—')}</b>`;
+        return `<div style="padding:10px 2px; border-top:1px solid #e2e8f0; font-size:17px; line-height:1.5;"><div style="font-size:14px; color:#64748b;">${escapeHtml(x.time)}・${escapeHtml(x.who)}</div>${what}</div>`;
+      };
+      box.innerHTML = `<b style="font-size:20px;">${escapeHtml(alMD(al.data.shipDate))} 出貨的修改紀錄</b>
+        ${logs.length ? logs.map(line).join('') : '<div style="font-size:17px; color:#64748b; padding:10px 0;">還沒有修改紀錄。</div>'}
+        <div style="font-size:14px; color:#64748b; margin-top:8px;">最新的在最上面。紀錄也存在試算表「配貨修改紀錄」分頁。</div>`;
+    }
+
+    // ---- 列印配貨表（A4，帶去包裝現場對照；最右一欄空白給打勾）
+    function alPrintHtml() {
+      const d = al.data;
+      const tables = d.pools.map(p => {
+        const st = alPoolStat(p);
+        const multi = p.channels.length >= 2;
+        const cols = multi ? p.channels : [p.channels[0] || '件數'];
+        const rows = st.rows.filter(r => r.adopted > 0 || r.forecast > 0 || r.isProxy).sort(alSortFarmers);
+        const body = rows.map(r => {
+          const cells = multi ? cols.map(ch => `<td>${(r.channels || {})[ch] || ''}</td>`).join('') + `<td>${r.adopted}${r.chSum ? '' : '<div class="note">未分通路</div>'}</td>` : `<td>${r.adopted}</td>`;
+          return `<tr><td class="nm">${escapeHtml(r.name)}${r.isProxy ? '<span class="note">（代報）</span>' : ''}</td><td>${escapeHtml(r.region || '')}</td><td>${r.isProxy ? r.offer : r.forecast}</td>${cells}<td></td></tr>`;
+        }).join('');
+        const colSum = ch => st.rows.reduce((s, r) => s + (parseInt((r.channels || {})[ch], 10) || 0), 0);
+        const need = ch => (p.channelNeed || {})[ch] || 0;
+        const gap = g => g > 0 ? g : (g < 0 ? '多 ' + (-g) : '0');
+        const needRow = `<tr class="need"><td colspan="3" class="nm">通路需求量</td>${multi ? cols.map(ch => `<td>${need(ch)}</td>`).join('') + `<td>${p.pieces}</td>` : `<td>${p.pieces}</td>`}<td></td></tr>`;
+        const foot = multi
+          ? `<tr><td class="nm">合計</td><td></td><td></td>${cols.map(ch => `<td>${colSum(ch)}</td>`).join('')}<td>${st.adopted}</td><td></td></tr>
+             <tr><td class="nm">還差</td><td></td><td></td>${cols.map(ch => `<td>${gap(need(ch) - colSum(ch))}</td>`).join('')}<td>${gap(st.gap)}</td><td></td></tr>`
+          : `<tr><td class="nm">合計</td><td></td><td></td><td>${st.adopted}</td><td></td></tr>
+             <tr><td class="nm">還差</td><td></td><td></td><td>${gap(st.gap)}</td><td></td></tr>`;
+        return `<h2><span>${escapeHtml(p.name)}${escapeHtml(alSpecText(p.spec))}　需要 ${p.pieces} 件</span><span style="font-size:11pt;">${escapeHtml(p.channels.join('、'))}｜進貨 ${escapeHtml(alMD(p.inDate))} ${escapeHtml(p.inTime)}</span></h2>
+          <table><thead><tr><th style="text-align:left;">農友</th><th>地區</th><th>報</th>${cols.map(ch => `<th>${escapeHtml(ch)}</th>`).join('')}${multi ? '<th>合計</th>' : ''}<th style="width:14mm;">核對</th></tr>${needRow}</thead>
+          <tbody>${body || `<tr><td colspan="${cols.length + (multi ? 5 : 4)}">還沒有農友報量</td></tr>`}</tbody><tfoot>${foot}</tfoot></table>`;
+      }).join('');
+      return `<div class="al-pp"><h1>然婕軒合作社｜配貨表</h1>
+        <div class="meta">出貨日 ${escapeHtml(alMD(d.shipDate))}　列印 ${escapeHtml(getTaiwanToday())}　單位：件（1 件＝20 斤）</div>
+        ${tables || '<div>這天還沒有通路需求。</div>'}</div>`;
+    }
+    function alOpenPrint() {
+      if (!al.data || !al.data.pools.length) { showToast('⚠️ 還沒有通路需求可以列印'); return; }
+      const box = document.getElementById('alPrintContent');
+      box.innerHTML = alPrintHtml();
+      document.getElementById('alPrintModal').style.display = 'flex';
+      const z = Math.min(1, Math.max(0.3, (box.clientWidth - 4) / (194 * 96 / 25.4)));
+      box.style.setProperty('--alz', String(z));
+    }
+    function alClosePrint() {
+      document.body.classList.remove('al-printing');
+      document.getElementById('alPrintModal').style.display = 'none';
+    }
+    function alPrint() {
+      document.body.classList.add('al-printing');
+      const done = () => { document.body.classList.remove('al-printing'); window.removeEventListener('afterprint', done); };
+      window.addEventListener('afterprint', done);
+      window.print();
+    }
+
+    // ---- 需求表單
+    function alRenderItemChips() {
+      const box = document.getElementById('alItemChips');
+      const groups = (al.data && al.data.groups) || TOMATO_GROUP_NAMES;
+      const varItems = al.items.filter(it => it.startsWith('V:'));
+      box.innerHTML = groups.map(g => {
+        const k = 'G:' + g, on = al.items.includes(k);
+        return `<button type="button" class="al-chip ${on ? 'on' : ''}" aria-pressed="${on}" onclick="alToggleItem('${escapeHtml(k)}')">${escapeHtml(g)}</button>`;
+      }).join('') + varItems.map(it => `<button type="button" class="al-chip on" aria-pressed="true" onclick="alToggleItem('${escapeHtml(it)}')">${escapeHtml(alItemLabel(it))} ✕</button>`).join('');
+    }
+    function alToggleItem(k) {
+      al.items = al.items.includes(k) ? al.items.filter(x => x !== k) : [...al.items, k];
+      alRenderItemChips();
+    }
+    function alPreset(items, name) {
+      al.items = items.slice();
+      document.getElementById('alName').value = name;
+      alRenderItemChips();
+    }
+    function alAddVariety() {
+      const v = document.getElementById('alVarPick').value;
+      if (v && !al.items.includes(v)) al.items.push(v);
+      alRenderItemChips();
+    }
+    function alOpenForm(id) {
+      const d = al.data;
+      if (!d) return;
+      const dm = id ? d.demands.find(x => x.id === id) : null;
+      al.editId = dm ? dm.id : '';
+      al.items = dm ? dm.items.slice() : [];
+      document.getElementById('alName').value = dm ? dm.name : '';
+      document.getElementById('alSpec').value = dm ? dm.spec : '去蒂';
+      document.getElementById('alPieces').value = dm ? dm.pieces : '';
+      alFillChannels(dm ? dm.channel : '');
+      document.getElementById('alInDate').value = dm ? dm.inDate : alAddDays(d.shipDate, -1);
+      document.getElementById('alInTime').value = dm ? dm.inTime : '17:00';
+      document.getElementById('alFormErr').innerText = '';
+      const vars = (directorData.prices || []).map(p => `V:${p.category}|${p.variety}`);
+      document.getElementById('alVarPick').innerHTML = '<option value="">或加入單一品種…</option>' + vars.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(alItemLabel(v))}</option>`).join('');
+      document.getElementById('alSaveBtn').innerText = dm ? '儲存修改' : '儲存需求';
+      document.getElementById('alForm').style.display = 'block';
+      document.getElementById('alAddBtn').style.display = 'none';
+      alRenderItemChips();
+      document.getElementById('alForm').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+    // 通路用選單選（清單來自「單價設定」的通路），避免打錯字變成兩個通路
+    function alFillChannels(cur) {
+      const list = (directorData.channels || []).slice();
+      const sel = document.getElementById('alChannel');
+      let html = `<option value="">${list.length ? '請選通路' : '（請先到單價設定新增通路）'}</option>`;
+      if (cur && !list.includes(cur)) html += `<option value="${escapeHtml(cur)}">${escapeHtml(cur)}（舊的）</option>`;
+      html += list.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      sel.innerHTML = html;
+      sel.value = cur || '';
+    }
+    function alCloseForm() {
+      document.getElementById('alForm').style.display = 'none';
+      document.getElementById('alAddBtn').style.display = (al.data && al.data.demands.length) ? 'block' : 'none';
+    }
+    function alSaveDemand() {
+      const err = document.getElementById('alFormErr');
+      const payload = {
+        action: 'saveAllocDemand', id: al.editId, shipDate: al.data.shipDate, items: al.items,
+        name: document.getElementById('alName').value.trim(), spec: document.getElementById('alSpec').value,
+        pieces: document.getElementById('alPieces').value.trim(), channel: document.getElementById('alChannel').value.trim(),
+        inDate: document.getElementById('alInDate').value, inTime: document.getElementById('alInTime').value
+      };
+      if (!payload.items.length) { err.innerText = '請選擇品項'; return; }
+      if (!payload.name) { err.innerText = '請填訊息名稱（群組訊息裡顯示的名字）'; return; }
+      if (!/^\d+$/.test(payload.pieces) || parseInt(payload.pieces, 10) < 1) { err.innerText = '需求件數要是 1 以上的整數'; return; }
+      if (!payload.channel) { err.innerText = '請選通路'; return; }
+      if (!payload.inDate || !payload.inTime) { err.innerText = '請填進貨日期與時間'; return; }
+      err.innerText = '';
+      const idToken = getValidIdToken();
+      if (!idToken) return;
+      const btn = document.getElementById('alSaveBtn');
+      btn.disabled = true;
+      postAdmin(Object.assign({ idToken: idToken }, payload)).then(data => {
+        btn.disabled = false;
+        if (handleAuthError(data)) return;
+        if (data.status !== 'success') { err.innerText = data.message || '儲存失敗'; return; }
+        alCloseForm();
+        showToast('✅ 需求已儲存');
+        alLoad();
+      }).catch(e => { btn.disabled = false; err.innerText = '儲存發生錯誤：' + e.message; });
+    }
+    function alDeleteDemand(id) {
+      const dm = al.data.demands.find(x => x.id === id);
+      if (!dm) return;
+      openConfirmModal(`刪除這筆需求？\n\n${dm.name}${alSpecText(dm.spec)} ${dm.pieces} 件（${dm.channel || '未填通路'}）\n\n農友的預報不會被刪除。`, () => {
+        const idToken = getValidIdToken();
+        if (!idToken) return;
+        postAdmin({ action: 'deleteAllocDemand', idToken: idToken, id: id }).then(data => {
+          if (handleAuthError(data)) return;
+          if (data.status !== 'success') { showToast('刪除失敗：' + (data.message || '')); return; }
+          showToast('已刪除需求');
+          alLoad();
+        }).catch(e => showToast('刪除發生錯誤：' + e.message));
+      });
+    }
+
+    // ---- 群組訊息
+    function alBuildMsg() {
+      const d = al.data;
+      if (!d || !d.pools.length) return '';
+      const lines = [`${alMD(d.shipDate)}排程`];
+      d.pools.forEach(p => lines.push(`${p.name}${alSpecText(p.spec)}${p.pieces}件`));
+      lines.push(AL_SEP);
+      const people = {};
+      d.pools.forEach(p => alFarmerRows(p).forEach(r => {
+        if (r.adopted <= 0) return;
+        const k = r.uid;
+        people[k] = people[k] || { name: r.name, region: r.region, items: [], sums: [] };
+        people[k].items.push(`${p.name}${alSpecText(p.spec)}${r.adopted}`);
+        people[k].sums.push([`${p.name}${alSpecText(p.spec)}`, r.adopted]);
+      }));
+      const list = Object.values(people).sort(alSortFarmers);
+      const regions = [];
+      list.forEach(x => { if (!regions.includes(x.region)) regions.push(x.region); });
+      regions.forEach(rg => {
+        lines.push(`【${rg || '未設定地區'}】`);
+        const sub = {};
+        list.filter(x => x.region === rg).forEach(x => {
+          lines.push(`${x.name}｜${x.items.join('、')}`);
+          x.sums.forEach(([k, n]) => { sub[k] = (sub[k] || 0) + n; });
+        });
+        const order = d.pools.map(p => `${p.name}${alSpecText(p.spec)}`);
+        const subText = Object.entries(sub).sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0])).map(([k, n]) => k + n).join('、');
+        lines.push(`▸${rg || '未設定地區'}小計｜${subText}`);
+      });
+      if (!list.length) lines.push('（目前還沒有農友報量）');
+      lines.push(AL_SEP);
+      const gaps = d.pools.map(p => ({ p: p, g: alPoolStat(p).gap })).filter(x => x.g > 0);
+      if (gaps.length) gaps.forEach(x => lines.push(`${x.p.name}${alSpecText(x.p.spec)} 還缺${x.g}件`));
+      else lines.push('全部到齊👍');
+      const tail = document.getElementById('alTail').value.trim();
+      if (tail) { lines.push(''); lines.push(tail); }
+      return lines.join('\n');
+    }
+    function alRenderMsg(force) {
+      if (alMsgEdited && !force) { document.getElementById('alMsgNote').innerText = '已手動修改；數字有變動，按「重新產生」更新'; return; }
+      document.getElementById('alMsg').value = alBuildMsg();
+      alMsgEdited = false;
+      document.getElementById('alMsgNote').innerText = '';
+    }
+    function alCopyFallback(txt) {
+      const t = document.createElement('textarea');
+      t.value = txt; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.top = '-1000px';
+      document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove();
+    }
+    function alCopyMsg(btn) {
+      const txt = document.getElementById('alMsg').value;
+      if (!txt) { showToast('⚠️ 還沒有訊息可以複製'); return; }
+      const done = () => { const o = btn.innerText; btn.innerText = '✅ 已複製'; setTimeout(() => { btn.innerText = o; }, 1500); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done).catch(() => { alCopyFallback(txt); done(); });
+      else { alCopyFallback(txt); done(); }
     }
 
     function closePrintSheetModal() {
