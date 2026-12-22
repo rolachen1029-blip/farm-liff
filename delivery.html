@@ -581,6 +581,12 @@
     .vf-main { flex: 1; min-width: 0; min-height: 56px; border: none; background: none; padding: 0; text-align: left; cursor: pointer; color: #1e293b; font-size: 15px; line-height: 1.45; }
     .vf-ok { width: 76px; height: 52px; border: none; border-radius: 10px; background: #2e7d32; color: #fff; font-size: 17px; font-weight: bold; cursor: pointer; flex-shrink: 0; }
     .vf-panel { border-top: 1px solid #e2e8f0; padding: 12px; }
+    .vf-spec { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .vf-spec > span { font-size: 14px; color: #1e293b; font-weight: bold; }
+    .vf-spec button { flex: 1; min-width: 90px; min-height: 48px; border: 2px solid #cbd5e1; background: #fff; color: #334155; border-radius: 10px; font-size: 18px; font-weight: bold; cursor: pointer; }
+    .vf-spec button[aria-pressed="true"] { background: #0f766e; border-color: #0f766e; color: #fff; }
+    .vf-spec button:disabled { opacity: .6; cursor: default; }
+    .vf-spec small { flex-basis: 100%; font-size: 13px; color: #b45309; }
     .vf-panel label { margin-top: 0; font-size: 14px; color: #1e293b; }
     .vf-panel select, .vf-panel input { margin-top: 4px; padding: 0 10px; height: 46px; font-size: 17px; font-weight: bold; border-width: 1.5px; }
     .vf-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
@@ -3676,6 +3682,7 @@
         const chan = draft.channel !== undefined ? draft.channel : (r.channel || '');
         const catties = draft.catties !== undefined ? draft.catties : r.catties;
         const price = draft.price !== undefined ? draft.price : r.unitPrice;
+        const specNow = draft.spec !== undefined ? draft.spec : (r.spec || '');
         const isOpen = openVerifyRow === r.rowIndex;
         const dis = isSettled ? 'disabled' : '';
         const dayText = r.deliveryDate === today ? '今天' : formatShortDate(r.deliveryDate);
@@ -3701,6 +3708,7 @@
                 : `<button type="button" class="vf-ok" ${dis} onclick="verifyOneRecord(${r.rowIndex}, this)">驗收</button>`}
             </div>
             <div class="vf-panel" id="verifyPanel_${r.rowIndex}" style="display:${isOpen ? 'block' : 'none'};">
+              ${isTomatoCategory(r.category) ? `<div class="vf-spec" id="verifySpec_${r.rowIndex}" data-spec="${escapeHtml(specNow)}" role="group" aria-label="規格（去蒂或有蒂）"><span>規格</span>${['去蒂', '有蒂'].map(sp => `<button type="button" aria-pressed="${specNow === sp}" onclick="onVerifySpec(${r.rowIndex}, '${sp}')" ${dis}>${sp}</button>`).join('')}${r.spec ? (specNow !== r.spec ? `<small>農友原本填「${escapeHtml(r.spec)}」，驗收後改成「${escapeHtml(specNow)}」</small>` : '') : '<small>農友沒填規格，請幫忙選</small>'}</div>` : ''}
               <label>通路
                 <select id="verifyChan_${r.rowIndex}" onchange="onVerifyChannelChange(${r.rowIndex})" ${dis}>${buildChannelSelectOptionsHtml(r.category, r.variety, chan, r.unitPrice)}</select>
               </label>
@@ -3750,11 +3758,30 @@
     }
 
     function onVerifyInputChange(rowIndex) {
-      verifyDrafts[rowIndex] = {
+      verifyDrafts[rowIndex] = Object.assign({}, verifyDrafts[rowIndex], {
         channel: document.getElementById(`verifyChan_${rowIndex}`)?.value || '',
         catties: document.getElementById(`verifyCat_${rowIndex}`)?.value || '',
         price: document.getElementById(`verifyPrice_${rowIndex}`)?.value || ''
-      };
+      });
+      updateVerifyPreview(rowIndex);
+    }
+
+    // 🍅 驗收時協助農友改去蒂／有蒂（只有小番茄有這個選項）
+    function getVerifySpec(rowIndex) {
+      const el = document.getElementById(`verifySpec_${rowIndex}`);
+      return el ? (el.dataset.spec || '') : '';
+    }
+    function onVerifySpec(rowIndex, spec) {
+      const el = document.getElementById(`verifySpec_${rowIndex}`);
+      if (!el) return;
+      el.dataset.spec = spec;
+      el.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.innerText.trim() === spec)));
+      const rec = (directorData.deliveries || []).find(r => r.rowIndex === rowIndex) || {};
+      let note = el.querySelector('small');
+      const msg = rec.spec ? (spec !== rec.spec ? `農友原本填「${rec.spec}」，驗收後改成「${spec}」` : '') : '';
+      if (msg) { if (!note) { note = document.createElement('small'); el.appendChild(note); } note.innerText = msg; }
+      else if (note) note.remove();
+      verifyDrafts[rowIndex] = Object.assign({}, verifyDrafts[rowIndex], { spec: spec });
       updateVerifyPreview(rowIndex);
     }
 
@@ -3768,8 +3795,10 @@
       const effPrice = (!isNaN(rawPrice) && rawPrice >= 0) ? rawPrice : 0;
       const isChanged = selChan !== (rec.channel || '') || newCat !== rec.catties || effPrice !== rec.unitPrice;
       const newTotal = isChanged ? Math.round(effPrice * newCat) : Math.round(rec.totalPrice);
+      const specNow = getVerifySpec(rowIndex);
+      const specChanged = !!specNow && specNow !== (rec.spec || '');
       const sumEl = document.getElementById(`verifySum_${rowIndex}`);
-      if (sumEl) sumEl.innerHTML = `${selChan ? escapeHtml(selChan) : '未指定通路'}・$${effPrice}/斤・共 $${newTotal.toLocaleString()}${isChanged ? ' <b style="color:#9a3412;">（已修改）</b>' : ''}`;
+      if (sumEl) sumEl.innerHTML = `${specChanged ? `<b style="color:#9a3412;">改成${escapeHtml(specNow)}</b>・` : ''}${selChan ? escapeHtml(selChan) : '未指定通路'}・$${effPrice}/斤・共 $${newTotal.toLocaleString()}${isChanged || specChanged ? ' <b style="color:#9a3412;">（已修改）</b>' : ''}`;
       const qtyEl = document.getElementById(`verifyQty_${rowIndex}`);
       if (qtyEl) qtyEl.innerText = `${newCat} 斤`;
       const previewEl = document.getElementById(`verifyPreview_${rowIndex}`);
@@ -3809,7 +3838,8 @@
           expect: { catties: rec.catties, channel: rec.channel || '' },
           newCatties: newCat,
           channel: selChan,
-          customUnitPrice: rawPrice
+          customUnitPrice: rawPrice,
+          spec: getVerifySpec(rowIndex)
         })
       })
       .then(res => res.json())
@@ -3832,6 +3862,7 @@
               unitPrice: data.unitPrice,
               totalPrice: data.newTotal,
               channel: data.channel || '',
+              spec: data.spec !== undefined ? data.spec : current.spec,
               verifiedBy: data.verifiedBy || '',
               verifyStatus: '已驗收'
             });
@@ -4047,7 +4078,8 @@
           farmerName: orig.farmerName,
           variety: orig.variety,
           expect: { catties: orig.catties, channel: orig.channel || '' },
-          splits: splits
+          splits: splits,
+          spec: getVerifySpec(orig.rowIndex)
         })
       })
       .then(res => res.json())
