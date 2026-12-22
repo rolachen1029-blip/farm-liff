@@ -6539,7 +6539,7 @@
       const badge = st.gap > 0 ? `<span class="al-pill short" style="font-size:15px;">還差 ${st.gap} 件</span>` : (st.gap < 0 ? `<span class="al-pill over" style="font-size:15px;">多 ${-st.gap} 件</span>` : '<span class="al-pill ok" style="font-size:15px;">剛好</span>');
       return `<div class="al-card" style="border-color:#99f6e4;">
         <div class="al-row" style="justify-content:space-between; margin-bottom:4px;"><b style="font-size:20px;">${escapeHtml(p.name)}${escapeHtml(alSpecText(p.spec))}</b>${badge}</div>
-        <div style="font-size:13px; color:#64748b; margin-bottom:8px;">${escapeHtml(p.channels.join('、') || '未填通路')}｜抓 ${escapeHtml(alMD(p.inDate))} 的預報</div>
+        <div style="font-size:13px; color:#64748b; margin-bottom:8px;">${escapeHtml(p.channels.join('、') || '未填通路')}｜抓預交日 ${escapeHtml(alMD(al.data.shipDate))} 的預報</div>
         ${rows.length ? `<table class="al-pt"><colgroup>${widths.map(w => `<col style="width:${w}">`).join('')}</colgroup>
           <thead><tr><th style="text-align:left;">農友</th><th>地區</th><th>報</th>${cols.map(ch => `<th>${escapeHtml(ch)}</th>`).join('')}${multi ? '<th>合計</th>' : ''}</tr>${needRow}</thead>
           <tbody>${body}</tbody><tfoot>${foot}</tfoot></table>
@@ -6660,7 +6660,7 @@
       if (!al.fcPick || (al.fcPick !== '全部' && !order.includes(al.fcPick))) al.fcPick = '全部';
       const shown = list.filter(x => al.fcPick === '全部' || groupName(x) === al.fcPick);
       const live = shown.filter(x => !x.cancelled);
-      const dates = [...new Set(list.map(x => x.date))].sort().map(alMD).join('、') || alMD(alAddDays(al.data.shipDate, -1));
+      const dates = alMD(al.data.shipDate);
       const chips = ['全部', ...order].map(g => `<button type="button" class="al-fcchip" aria-pressed="${al.fcPick === g}" onclick="alPickForecast('${escapeHtml(g)}')">${escapeHtml(g)}</button>`).join('');
       const groups = al.fcPick === '全部' ? order : [al.fcPick];
       const body = groups.map(g => {
@@ -6675,7 +6675,7 @@
             <div style="text-align:right;"><b class="big" style="font-size:22px;">${x.pieces} 件</b><div style="font-size:13px;">${x.cancelled ? '已取消' : '（' + x.catties + ' 斤）'}</div></div></div>`;
         }).join('');
       }).join('');
-      box.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px; flex-wrap:wrap;"><b style="font-size:20px;">${escapeHtml(dates)} 進貨的預報</b><span style="font-size:16px; color:#475569;">${new Set(live.map(x => x.uid)).size} 人・${live.reduce((s, x) => s + x.pieces, 0)} 件</span></div>
+      box.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px; flex-wrap:wrap;"><b style="font-size:20px;">預交日 ${escapeHtml(dates)} 的預報</b><span style="font-size:16px; color:#475569;">${new Set(live.map(x => x.uid)).size} 人・${live.reduce((s, x) => s + x.pieces, 0)} 件</span></div>
         <div role="group" aria-label="選品項" style="display:flex; flex-wrap:wrap; gap:8px; margin:10px 0;">${chips}</div>
         ${body || '<div style="font-size:17px; color:#64748b; padding:10px 0;">這天還沒有農友預報。</div>'}
         <div style="font-size:14px; color:#64748b; margin-top:10px;">這裡只能看，不會改到資料。灰色劃線＝農友已取消，不算進去。1 件＝20 斤。</div>`;
