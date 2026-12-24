@@ -6703,7 +6703,7 @@
         return `<div style="display:flex; justify-content:space-between; align-items:baseline; margin-top:14px;"><b style="font-size:20px;">${escapeHtml(g)}</b><b style="font-size:17px;">共 ${tot} 件</b></div>` + rows.map(x => {
           const head = x.region !== region ? `<div style="background:#f1f5f9; color:#475569; font-size:14px; font-weight:bold; border-radius:6px; padding:4px 8px; margin-top:6px;">${escapeHtml(x.region || '未設定地區')}</div>` : '';
           region = x.region;
-          return `${head}<div class="al-fcrow ${x.cancelled ? 'off' : ''}"><div style="min-width:0;"><b>${escapeHtml(x.name)}</b><div style="font-size:15px; color:${x.cancelled ? '#94a3b8' : '#475569'};">${isTomatoCategory(x.category) ? escapeHtml(x.variety) + (x.spec ? '・' + escapeHtml(x.spec) : '・沒填規格') : escapeHtml(x.category) + '－' + escapeHtml(x.variety)}</div></div>
+          return `${head}<div class="al-fcrow ${x.cancelled ? 'off' : ''}"><div style="min-width:0;"><b>${escapeHtml(x.name)}</b><div style="font-size:15px; color:${x.cancelled ? '#94a3b8' : '#475569'};">${isTomatoCategory(x.category) ? escapeHtml(x.variety) + (x.spec ? '・' + escapeHtml(x.spec) : '・沒填規格') : escapeHtml(x.category) + '－' + escapeHtml(x.variety)}</div>${fcTimeHtml(x) ? `<div style="font-size:13px; color:#64748b;">${fcTimeHtml(x)}</div>` : ''}</div>
             <div style="text-align:right;"><b class="big" style="font-size:22px;">${x.pieces} 件</b><div style="font-size:13px;">${x.cancelled ? '已取消' : '（' + x.catties + ' 斤）'}</div></div></div>`;
         }).join('');
       }).join('');
@@ -7153,6 +7153,15 @@
       renderDirectorForecasts();
     }
 
+    // 🕒 預報時間：「12/09 17:15 填報・12/22 08:15 改過」（舊資料沒有首次時間，就只顯示一個）
+    function fcTimeHtml(r) {
+      const short = t => String(t || '').replace(/^\d{4}[\/-]/, '').slice(0, 11);
+      const first = r.firstTime || r.timestamp;
+      if (!first) return '';
+      const mod = (r.firstTime && r.timestamp && r.timestamp !== r.firstTime) ? r.timestamp : '';
+      return `<span style="white-space:nowrap;">🕒 ${escapeHtml(short(first))} ${r.firstTime ? '填報' : '填寫'}</span>${mod ? `<br><b style="color:#b45309; white-space:nowrap;">✏️ ${escapeHtml(short(mod))} 改過</b>` : ''}`;
+    }
+
     function renderDirectorForecastDateFilter() {
       const el = document.getElementById('forecastDateChips');
       if (!el) return;
@@ -7225,7 +7234,7 @@
         const lines = !isOpen ? '' : `<div style="border-top:1px solid #e2e8f0; padding:4px 12px 8px;">${g.recs.map(({ rec: r, itemName }) => `
           <div class="fc-line">
             <span>${escapeHtml(byFarmer ? itemName : `${r.farmerName}（${r.region || '未分類'}）`)}
-              <span class="adm-sub" style="display:block;">${selDate === 'ALL' ? `${escapeHtml(formatShortDate(r.forecastDate))}・` : ''}${escapeHtml(r.status)}${r.note ? `・📌 ${escapeHtml(r.note)}` : ''}</span></span>
+              <span class="adm-sub" style="display:block;">${selDate === 'ALL' ? `${escapeHtml(formatShortDate(r.forecastDate))}・` : ''}${escapeHtml(r.status)}${r.note ? `・📌 ${escapeHtml(r.note)}` : ''}${fcTimeHtml(r) ? `<br>${fcTimeHtml(r)}` : ''}</span></span>
             <b style="text-align:right;">${formatSingleRecordCatties(r.catties, r.category)}</b>
           </div>`).join('')}</div>`;
         return `
