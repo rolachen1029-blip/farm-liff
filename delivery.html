@@ -3700,7 +3700,7 @@
             <div class="vf-head">
               <button type="button" class="vf-main" aria-expanded="${isOpen}" onclick="toggleVerifyCard(${r.rowIndex})">
                 <b style="font-size:17px;">${escapeHtml(r.farmerName)}</b> <span class="adm-sub">${escapeHtml(dayText)}・${escapeHtml(r.region || '未分類')}</span>${isDup ? ' <span class="tag-dup">疑似重複</span>' : ''}<br>
-                ${escapeHtml(r.category)}－${escapeHtml(r.variety)}${r.spec ? `・${escapeHtml(r.spec)}` : ''}　<b id="verifyQty_${r.rowIndex}" style="white-space:nowrap;"></b><br>
+                ${escapeHtml(r.category)}－${escapeHtml(r.variety)}${r.spec ? `・${escapeHtml(r.spec)}` : ''}<b id="verifyQty_${r.rowIndex}" style="display:block; font-size:16px; color:#0f172a;"></b>
                 <span id="verifySum_${r.rowIndex}" class="adm-sub"></span>${r.proxyBy ? `<br><span class="tag-proxy">${escapeHtml(r.proxyBy)}代辦</span> ${buildProxyTagHtml(r)}` : ''}
               </button>
               ${isVerified
@@ -3800,7 +3800,7 @@
       const sumEl = document.getElementById(`verifySum_${rowIndex}`);
       if (sumEl) sumEl.innerHTML = `${specChanged ? `<b style="color:#9a3412;">改成${escapeHtml(specNow)}</b>・` : ''}${selChan ? escapeHtml(selChan) : '未指定通路'}・$${effPrice}/斤・共 $${newTotal.toLocaleString()}${isChanged || specChanged ? ' <b style="color:#9a3412;">（已修改）</b>' : ''}`;
       const qtyEl = document.getElementById(`verifyQty_${rowIndex}`);
-      if (qtyEl) qtyEl.innerText = `${newCat} 斤`;
+      if (qtyEl) qtyEl.innerText = formatSingleRecordCatties(newCat, rec.category); // 小番茄同時顯示件數（1 件＝20 斤）
       const previewEl = document.getElementById(`verifyPreview_${rowIndex}`);
       if (previewEl) {
         const pieceTag = (isTomatoCategory(rec.category) && newCat > 0) ? `（${formatSingleTomatoDetail(newCat)}）` : '';
