@@ -861,6 +861,40 @@
       body.rp-printing .rp-page * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     }
 
+
+    /* ===== 🖨️ 小番茄收貨統計表 ===== */
+    @page tsA4 { size: A4 portrait; margin: 7mm; }
+    .ts-pp { page: tsA4; width: 196mm; box-sizing: border-box; padding: 3mm; margin: 0 auto 12px; background: #fff; color: #000; box-shadow: 0 0 0 1px #cbd5e1; font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif; zoom: var(--tsz, 1); }
+    .ts-pp h1 { text-align: center; font-size: 16pt; margin: 0 0 2mm; letter-spacing: 1px; }
+    .ts-meta { display: flex; justify-content: space-between; font-size: 10pt; margin-bottom: 1.5mm; }
+    .ts-tb { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 8.5pt; margin-bottom: 4mm; }
+    .ts-tb th, .ts-tb td { border: 1px solid #000; padding: 0.6mm 0.8mm; text-align: center; vertical-align: middle; overflow: hidden; }
+    .ts-tb thead th { background: #fff; font-weight: bold; }
+    .ts-tb thead tr:nth-child(2) th { font-weight: normal; font-size: 8pt; }
+    .ts-tb .ts-reg { background: #000; color: #fff; font-size: 11pt; }
+    .ts-tb .ts-name { background: #fdf6d8; line-height: 1.25; font-size: 8.5pt; }
+    .ts-tb .ts-name small { display: block; color: #333; }
+    .ts-tb .ts-var { font-size: 7.5pt; line-height: 1.2; color: #222; }
+    .ts-tb .ts-pcs { font-size: 10pt; font-weight: bold; }
+    .ts-tb .ts-sum { background: #ededed; font-weight: bold; font-size: 10pt; }
+    .ts-tb tr.ts-tot th, .ts-tb tr.ts-tot td { background: #ededed; font-weight: bold; }
+    .ts-tb tr.ts-tot th { text-align: left; font-size: 8.5pt; }
+    .ts-tb tr.ts-blank td { height: 8mm; }
+    .ts-tb tr.ts-row td { height: 8mm; }
+    .ts-note { font-size: 9pt; line-height: 1.5; }
+    .ts-opt { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 15px; margin: 0 0 10px; }
+    .ts-opt label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+    .ts-opt input { width: 20px; height: 20px; }
+    @media print {
+      body.ts-printing > *:not(#tsPrintModal) { display: none !important; }
+      body.ts-printing { padding: 0 !important; }
+      body.ts-printing #tsPrintModal { display: block !important; position: static !important; background: none !important; padding: 0 !important; inset: auto !important; }
+      body.ts-printing #tsPrintModal .modal-box { max-width: none !important; width: auto !important; max-height: none !important; overflow: visible !important; box-shadow: none !important; border-radius: 0 !important; padding: 0 !important; }
+      body.ts-printing #tsPrintContent { overflow: visible !important; }
+      body.ts-printing .ts-pp { zoom: 1 !important; width: auto !important; padding: 0 !important; margin: 0 !important; box-shadow: none !important; }
+      body.ts-printing .ts-pp * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    }
+
     /* ===== 💻 電腦版（?pc=1，只給管理員）===== */
     #pcSide, #pcGate { display: none; }
     body.pc { padding: 0 0 0 236px; background: #eef2f6; font-size: 16px; }
@@ -899,6 +933,7 @@
     body.pc #toastEl { left: calc(50% + 118px); }
     body.pc #pcGate { position: fixed; inset: 0; z-index: 20000; background: #eef2f6; align-items: center; justify-content: center; text-align: center; padding: 30px; font-size: 18px; color: #1e293b; }
     body.pc.pc-denied #pcGate { display: flex; }
+    @media print { body.pc #tabDirector, body.pc #pcSide, body.pc #pcGate { display: none !important; } body.pc { padding: 0 !important; background: #fff !important; } }
     @media (max-width: 900px) { body.pc { padding-left: 0; } body.pc #pcSide { position: static; width: auto; } body.pc .px-page { left: 0; } body.pc .modal-backdrop { padding-left: 0; } }
   </style>
 </head>
@@ -1022,6 +1057,23 @@
   </div>
 
   <!-- 🧮 配貨表列印預覽 -->
+
+  <div id="tsPrintModal" class="modal-backdrop">
+    <div class="modal-box" style="max-width:880px;">
+      <div class="no-print" style="display:flex; justify-content:space-between; align-items:center; gap:8px; border-bottom:1px solid #e2e8f0; padding-bottom:8px; margin-bottom:10px; flex-wrap:wrap;">
+        <b style="color:#b91c1c; font-size:16px;">🍅 小番茄收貨統計表</b>
+        <div style="display:flex; gap:6px;">
+          <button type="button" onclick="tsPrint()" style="background:#b91c1c; color:#fff; border:none; border-radius:8px; padding:10px 16px; font-weight:bold; font-size:15px; cursor:pointer;">🖨️ 列印 / 存 PDF</button>
+          <button type="button" onclick="tsClose()" style="background:#e2e8f0; color:#334155; border:none; border-radius:8px; padding:10px 14px; font-weight:bold; font-size:15px; cursor:pointer;">✕ 關閉</button>
+        </div>
+      </div>
+      <div class="ts-opt no-print">
+        <label><input type="checkbox" id="tsAllFarmers" checked onchange="tsRender()"> 列出所有種番茄的農友（當天沒交的留空白）</label>
+        <label><input type="checkbox" id="tsBlankRows" checked onchange="tsRender()"> 每區多留 2 列空白（手寫用）</label>
+      </div>
+      <div id="tsPrintContent" style="overflow-x:auto;"></div>
+    </div>
+  </div>
   <div id="alPrintModal" class="modal-backdrop">
     <div class="modal-box" style="max-width:860px;">
       <div class="no-print" style="display:flex; justify-content:space-between; align-items:center; gap:8px; border-bottom:1px solid #e2e8f0; padding-bottom:8px; margin-bottom:10px; flex-wrap:wrap;">
@@ -1674,6 +1726,7 @@
     <div id="dirView6" style="display:none;">
       <div style="display:flex; gap:6px; margin-bottom:10px;">
         <button type="button" class="btn-dir-settle" style="margin-top:0; flex:1; background:#00695c; font-size:13px;" onclick="copyRegionDailySummary()">📋 複製 LINE 日報</button>
+        <button type="button" class="btn-dir-settle" style="margin-top:0; flex:1; background:#b91c1c; font-size:13px;" onclick="openTomatoSheet()">🖨️ 小番茄收貨統計表</button>
         <button type="button" class="btn-excel" style="flex:1; font-size:13px;" onclick="exportChannelExcel(document.getElementById('dirRegionMode').value, document.getElementById('dirRegionDate').value, this, document.getElementById('dirRegionChannel').value)">📥 匯出通路 Excel／列印</button>
       </div>
 
@@ -5071,6 +5124,145 @@
       html += '<option value="UNASSIGNED">⬜ 未指定通路</option>';
       sel.innerHTML = html;
       sel.value = [...sel.options].some(o => o.value === prev) ? prev : 'ALL';
+    }
+
+
+    // ===== 🖨️ 小番茄收貨統計表（照紙本格式；件數＝每筆交貨扣掉退件後，20 斤 1 件進位）=====
+    const TS_COLS = [
+      { key: 'Y', label: '玉女', hint: '玉女/蜜系' },
+      { key: 'O', label: '橙蜜', hint: '橙蜜/金瑩/麗金' },
+      { key: 'S', label: '聖女', hint: '聖女類' }
+    ];
+    function tsColOf(variety) {
+      const g = getTomatoMeta(variety).groupKey;
+      if (g === 'YUNU' || g === 'MI') return 'Y';
+      if (g === 'YELLOW') return 'O';
+      if (g === 'SHENGNU') return 'S';
+      return '';
+    }
+    function tsSpecOf(r) { return r.spec === '有蒂' ? '有' : '去'; }
+    function tsFarmerOrder(name) {
+      const i = (directorData.farmers || []).indexOf(name);
+      return i < 0 ? 99999 : i;
+    }
+    function openTomatoSheet() {
+      const date = document.getElementById('dirRegionDate').value;
+      if (!date) { showToast('⚠️ 請先選日期'); return; }
+      document.getElementById('tsPrintModal').style.display = 'flex';
+      tsRender();
+    }
+    function tsClose() {
+      document.body.classList.remove('ts-printing');
+      document.getElementById('tsPrintModal').style.display = 'none';
+    }
+    function tsPrint() {
+      document.body.classList.add('ts-printing');
+      const done = () => { document.body.classList.remove('ts-printing'); window.removeEventListener('afterprint', done); };
+      window.addEventListener('afterprint', done);
+      window.print();
+    }
+    function tsBuildData() {
+      const date = document.getElementById('dirRegionDate').value;
+      const ch = document.getElementById('dirRegionChannel')?.value || 'ALL';
+      const chOk = r => ch === 'ALL' || (ch === 'UNASSIGNED' ? !r.channel : r.channel === ch);
+      const recs = (directorData.deliveries || []).filter(r => r.deliveryDate === date && isTomatoCategory(r.category) && chOk(r));
+      const farmers = new Map();   // name -> { name, region, cells:{Y去:{vars:{},pcs,catties}}, pcs, catties }
+      const getF = (name, region) => {
+        if (!farmers.has(name)) farmers.set(name, { name, region: normalizeRegionBucket(region), cells: {}, pcs: 0, catties: 0 });
+        const f = farmers.get(name);
+        if (f.region === '未分類' && region) f.region = normalizeRegionBucket(region);
+        return f;
+      };
+      const others = {};   // 沒有分組的品種
+      let rejCount = 0;
+      recs.forEach(r => {
+        const c = parseFloat(r.catties) || 0;
+        const pcs = calcSingleTomatoPieces(c, r);
+        if (r.isReject) rejCount++;
+        const col = tsColOf(r.variety);
+        const f = getF(r.farmerName, r.region);
+        if (!col) {
+          const k = `${r.farmerName}｜${r.variety}${r.spec ? '(' + r.spec + ')' : ''}`;
+          others[k] = others[k] || { pcs: 0, catties: 0 };
+          others[k].pcs += pcs; others[k].catties += c;
+          return;
+        }
+        const key = col + tsSpecOf(r);
+        const cell = f.cells[key] || (f.cells[key] = { vars: {}, pcs: 0, catties: 0 });
+        cell.vars[r.variety] = (cell.vars[r.variety] || 0) + pcs;
+        cell.pcs += pcs; cell.catties += c;
+        f.pcs += pcs; f.catties += c;
+      });
+      if (document.getElementById('tsAllFarmers')?.checked) {
+        // 最近有交過小番茄的農友都列出來，當天沒交就空白
+        (directorData.deliveries || []).forEach(r => {
+          if (!r.isReject && isTomatoCategory(r.category) && !farmers.has(r.farmerName)) getF(r.farmerName, r.region);
+        });
+      }
+      const list = [...farmers.values()].sort((a, b) => tsFarmerOrder(a.name) - tsFarmerOrder(b.name) || a.name.localeCompare(b.name, 'zh-Hant'));
+      const regions = ['阿蓮', '美濃'];
+      if (list.some(f => f.region === '未分類')) regions.push('未分類');
+      return { date, ch, list, regions, others, rejCount };
+    }
+    function tsNum(v) { return v ? (Math.round(v * 10) / 10).toLocaleString() : ''; }
+    function tsRegionTable(region, farmers, blanks) {
+      const keys = [];
+      TS_COLS.forEach(c => { keys.push(c.key + '去'); keys.push(c.key + '有'); });
+      const tot = {}; keys.forEach(k => tot[k] = { pcs: 0, catties: 0 });
+      let totPcs = 0, totCat = 0;
+      const head1 = `<tr><th class="ts-reg" rowspan="2" style="width:15%;">${escapeHtml(region === '未分類' ? '其他' : region + '區')}</th>${TS_COLS.map(c => `<th colspan="2">${c.label}(去)</th><th colspan="2">${c.label}(有)</th>`).join('')}<th style="width:6.5%;">合計</th></tr>`;
+      const head2 = `<tr>${keys.map(() => '<th style="width:7.5%;">品種</th><th style="width:6.6%;">件數</th>').join('')}<th>件數</th></tr>`;
+      const rows = farmers.map(f => {
+        const [nm, ...nick] = String(f.name).split('@');
+        const cells = keys.map(k => {
+          const c = f.cells[k];
+          if (!c) return '<td></td><td></td>';
+          tot[k].pcs += c.pcs; tot[k].catties += c.catties;
+          const vs = Object.keys(c.vars);
+          const vtxt = vs.length === 1 ? escapeHtml(vs[0]) : vs.map(v => `${escapeHtml(v)} ${c.vars[v]}`).join('<br>');
+          return `<td class="ts-var">${vtxt}</td><td class="ts-pcs">${c.pcs || (c.catties ? 0 : '')}</td>`;
+        }).join('');
+        totPcs += f.pcs; totCat += f.catties;
+        return `<tr class="ts-row"><td class="ts-name">${escapeHtml(nm)}${nick.length ? `<small>@${escapeHtml(nick.join('@'))}</small>` : ''}</td>${cells}<td class="ts-sum">${f.pcs || ''}</td></tr>`;
+      }).join('');
+      const blankRows = Array.from({ length: blanks }, () => `<tr class="ts-blank"><td class="ts-name"></td>${keys.map(() => '<td></td><td></td>').join('')}<td class="ts-sum"></td></tr>`).join('');
+      const totRow1 = `<tr class="ts-tot"><th>合計件數</th>${keys.map(k => `<td colspan="2">${tot[k].pcs || ''}</td>`).join('')}<td>${totPcs || ''}</td></tr>`;
+      const totRow2 = `<tr class="ts-tot"><th>合計斤數</th>${keys.map(k => `<td colspan="2">${tsNum(tot[k].catties)}</td>`).join('')}<td>${tsNum(totCat)}</td></tr>`;
+      return { html: `<table class="ts-tb"><thead>${head1}${head2}</thead><tbody>${rows}${blankRows}${totRow1}${totRow2}</tbody></table>`, tot, totPcs, totCat };
+    }
+    function tsRender() {
+      const d = tsBuildData();
+      const blanks = document.getElementById('tsBlankRows')?.checked ? 2 : 0;
+      const [y, m, dd] = d.date.split('-');
+      const keys = []; TS_COLS.forEach(c => { keys.push(c.key + '去'); keys.push(c.key + '有'); });
+      const all = {}; keys.forEach(k => all[k] = { pcs: 0, catties: 0 });
+      let allPcs = 0, allCat = 0;
+      const tables = d.regions.map(reg => {
+        const t = tsRegionTable(reg, d.list.filter(f => f.region === reg), blanks);
+        keys.forEach(k => { all[k].pcs += t.tot[k].pcs; all[k].catties += t.tot[k].catties; });
+        allPcs += t.totPcs; allCat += t.totCat;
+        return t.html;
+      }).join('');
+      const grand = `<table class="ts-tb"><tbody>
+        <tr class="ts-tot"><th style="width:15%;">兩區總計（件）</th>${keys.map(k => `<td colspan="2" style="width:14.1%;">${all[k].pcs || ''}</td>`).join('')}<td style="width:6.5%;">${allPcs || ''}</td></tr>
+        <tr class="ts-tot"><th>兩區總計（斤）</th>${keys.map(k => `<td colspan="2">${tsNum(all[k].catties)}</td>`).join('')}<td>${tsNum(allCat)}</td></tr>
+      </tbody></table>`;
+      const notes = [];
+      notes.push('件數＝每筆交貨 20 斤 1 件（不足 20 斤算 1 件），斤數為實際驗收斤數。');
+      if (d.rejCount) notes.push(`已扣除當天交貨的退件 ${d.rejCount} 筆。`);
+      const ot = Object.keys(d.others);
+      if (ot.length) notes.push('未分組品種（沒算進上表）：' + ot.map(k => `${escapeHtml(k)} ${d.others[k].pcs} 件／${tsNum(d.others[k].catties)} 斤`).join('、'));
+      if (d.ch !== 'ALL') notes.push('只列通路：' + escapeHtml(d.ch === 'UNASSIGNED' ? '未指定通路' : d.ch));
+      const html = `<div class="ts-pp">
+        <h1>然婕軒農產合作社 收貨統計表</h1>
+        <div class="ts-meta"><span>品項：小番茄${d.ch !== 'ALL' ? `（${escapeHtml(d.ch === 'UNASSIGNED' ? '未指定通路' : d.ch)}）` : ''}</span><span>日期：${y} / ${m} / ${dd}</span></div>
+        ${tables}${grand}
+        <div class="ts-note">備註：${notes.join('<br>')}</div>
+      </div>`;
+      const box = document.getElementById('tsPrintContent');
+      box.innerHTML = html;
+      const z = Math.min(1, Math.max(0.3, (box.clientWidth - 4) / (196 * 96 / 25.4)));
+      box.style.setProperty('--tsz', String(z));
     }
 
     function normalizeRegionBucket(regStr) {
