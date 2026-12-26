@@ -8153,12 +8153,18 @@
     }
 
     // 代辦常是事後補登，所以除了開放日，也能選昨天和今天
-    // 代農友交貨可選的日期：今天、開放交貨日，加上前 10 天（補登用）
-    const PROXY_BACKFILL_DAYS = 10;
+    // 代農友交貨可選的日期：今天、開放交貨日，加上補登（前 10 天用按鈕，更早到前 30 天用日曆）
+    const PROXY_BACKFILL_DAYS = 30;
+    const PROXY_BACKFILL_BUTTONS = 10;
+    function proxyDaysAgo(n) {
+      const y = new Date(getTaiwanToday() + 'T00:00:00Z');
+      y.setUTCDate(y.getUTCDate() - n);
+      return y.toISOString().slice(0, 10);
+    }
     function getProxyBackDates() {
       const today = getTaiwanToday();
       const out = [];
-      for (let i = 1; i <= PROXY_BACKFILL_DAYS; i++) {
+      for (let i = 1; i <= PROXY_BACKFILL_BUTTONS; i++) {
         const y = new Date(today + 'T00:00:00Z');
         y.setUTCDate(y.getUTCDate() - i);
         out.push(y.toISOString().slice(0, 10));
@@ -8168,6 +8174,13 @@
     function getProxyDates() {
       const today = getTaiwanToday();
       return [...new Set([today].concat(openForecastDates || []).concat(getProxyBackDates()))].sort();
+    }
+    function pickProxyOlderDate() {
+      const v = document.getElementById('pxDateOther').value;
+      const min = proxyDaysAgo(PROXY_BACKFILL_DAYS), max = proxyDaysAgo(1);
+      if (!v) { showToast('⚠️ 請先選日期'); return; }
+      if (v < min || v > max) { showToast(`⚠️ 補登只能選 ${formatShortDate(min)} 到 ${formatShortDate(max)}`); return; }
+      pickProxyDate(v);
     }
 
     function proxyBack() {
@@ -8280,8 +8293,14 @@
       const btn = d => `<button type="button" class="pick-btn${d === pxState.date ? ' on' : ''}" aria-pressed="${d === pxState.date}" onclick="pickProxyDate('${escapeHtml(d)}')">${d === today ? '今天 ' : ''}${escapeHtml(formatShortDate(d))}</button>`;
       const ahead = [...new Set([today].concat(openForecastDates || []))].filter(d => d >= today).sort();
       document.getElementById('pxDatePick').innerHTML = ahead.map(btn).join('')
-        + `<div style="grid-column:1 / -1; margin-top:6px; font-size:15px; font-weight:bold; color:#475569;">補登（前 ${PROXY_BACKFILL_DAYS} 天）</div>`
-        + getProxyBackDates().map(btn).join('');
+        + `<div style="grid-column:1 / -1; margin-top:6px; font-size:15px; font-weight:bold; color:#475569;">補登（前 ${PROXY_BACKFILL_BUTTONS} 天）</div>`
+        + getProxyBackDates().map(btn).join('')
+        + `<div style="grid-column:1 / -1; margin-top:8px; font-size:15px; font-weight:bold; color:#475569;">更早的日期（最多前 ${PROXY_BACKFILL_DAYS} 天）</div>
+           <div style="grid-column:1 / -1; display:flex; gap:8px;">
+             <label for="pxDateOther" class="sr-only">選更早的交貨日期</label>
+             <input type="date" id="pxDateOther" min="${proxyDaysAgo(PROXY_BACKFILL_DAYS)}" max="${proxyDaysAgo(PROXY_BACKFILL_BUTTONS + 1)}" value="${pxState.date < proxyDaysAgo(PROXY_BACKFILL_BUTTONS) ? escapeHtml(pxState.date) : ''}" style="flex:1; min-height:54px; font-size:18px; border:2px solid #cbd5e1; border-radius:12px; padding:0 10px; box-sizing:border-box;">
+             <button type="button" class="pick-btn" style="flex:none; padding:0 18px;" onclick="pickProxyOlderDate()">用這天</button>
+           </div>`;
       const n = new Set(proxyDeliveriesOfDay().map(r => r.receiptId)).size;
       const warn = document.getElementById('pxDupWarn');
       warn.style.display = (n > 0 || isBack) ? 'block' : 'none';
