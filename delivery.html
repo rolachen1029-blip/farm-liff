@@ -860,6 +860,46 @@
       body.rp-printing .rp-page:last-child { break-after: auto; page-break-after: auto; }
       body.rp-printing .rp-page * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     }
+
+    /* ===== 💻 電腦版（?pc=1，只給管理員）===== */
+    #pcSide, #pcGate { display: none; }
+    body.pc { padding: 0 0 0 236px; background: #eef2f6; font-size: 16px; }
+    body.pc .top-sticky-header { display: none !important; }
+    body.pc #tabForecast, body.pc #tabDelivery, body.pc #tabRecords { display: none !important; }
+    body.pc #tabDirector { display: block !important; max-width: 1480px; margin: 0 auto; padding: 22px 30px 40px; background: transparent; box-shadow: none; border-radius: 0; }
+    body.pc #pcSide { display: flex; flex-direction: column; position: fixed; left: 0; top: 0; bottom: 0; width: 236px; background: #1e1b4b; color: #e0e7ff; z-index: 80; overflow-y: auto; }
+    .pc-brand { padding: 18px 16px 12px; border-bottom: 1px solid #312e81; }
+    .pc-brand b { display: block; font-size: 18px; color: #fff; }
+    .pc-brand span { font-size: 13px; color: #a5b4fc; }
+    .pc-nav { padding: 8px; display: flex; flex-direction: column; gap: 2px; flex: 1; }
+    .pc-nav .pc-sec { font-size: 12px; color: #818cf8; padding: 12px 10px 4px; font-weight: bold; }
+    .pc-nav button { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; background: none; border: none; color: #e0e7ff; font-size: 15.5px; padding: 10px 12px; border-radius: 9px; cursor: pointer; }
+    .pc-nav button:hover { background: #312e81; }
+    .pc-nav button.on { background: #6d28d9; color: #fff; font-weight: bold; }
+    .pc-nav button .pc-cnt { margin-left: auto; background: #f97316; color: #fff; border-radius: 10px; font-size: 12px; padding: 1px 8px; font-weight: bold; }
+    .pc-nav button .pc-cnt:empty { display: none; }
+    .pc-foot { padding: 12px 14px 16px; border-top: 1px solid #312e81; font-size: 13px; color: #a5b4fc; }
+    .pc-foot button { width: 100%; margin-top: 8px; background: #4338ca; color: #fff; border: none; border-radius: 9px; padding: 10px; font-size: 15px; font-weight: bold; cursor: pointer; }
+    body.pc .admin-back-btn { display: none !important; }
+    body.pc .admin-subpage-header { position: static; background: transparent; box-shadow: none; padding: 0 0 12px; margin: 0; }
+    body.pc .admin-subpage-title { font-size: 24px; color: #1e1b4b; text-align: left; }
+    body.pc .admin-head-action { background: #6d28d9; border-color: #6d28d9; color: #fff; padding: 0 20px; }
+    body.pc .admin-subpage-header { display: flex; justify-content: space-between; align-items: center; }
+    body.pc .admin-tools { top: 0; margin: 0 0 12px; border-radius: 12px; border: 1px solid #dbe1e8; }
+    body.pc #settleConfirmModal { padding: 24px 0 24px 236px !important; align-items: center !important; }
+    body.pc #settleConfirmModal > .modal-box { max-width: 760px !important; height: 92vh !important; border-radius: 14px !important; }
+    body.pc .admin-menu-grid { grid-template-columns: repeat(4, 1fr); }
+    body.pc .admin-menu-grid .func-tile { grid-column: auto !important; }
+    body.pc #dirVerifyList, body.pc #dirFarmerSummaryList { display: grid; grid-template-columns: repeat(auto-fill, minmax(460px, 1fr)); gap: 12px; align-items: start; }
+    body.pc #dirVerifyList > :not(.adm-card), body.pc #dirFarmerSummaryList > :not(.adm-card) { grid-column: 1 / -1; }
+    body.pc #dirVerifyList > .adm-card, body.pc #dirFarmerSummaryList > .adm-card { margin-bottom: 0; }
+    body.pc .px-page { left: 236px; }
+    body.pc .px-box { max-width: 760px; }
+    body.pc .modal-backdrop { padding-left: 236px; box-sizing: border-box; }
+    body.pc #toastEl { left: calc(50% + 118px); }
+    body.pc #pcGate { position: fixed; inset: 0; z-index: 20000; background: #eef2f6; align-items: center; justify-content: center; text-align: center; padding: 30px; font-size: 18px; color: #1e293b; }
+    body.pc.pc-denied #pcGate { display: flex; }
+    @media (max-width: 900px) { body.pc { padding-left: 0; } body.pc #pcSide { position: static; width: auto; } body.pc .px-page { left: 0; } body.pc .modal-backdrop { padding-left: 0; } }
   </style>
 </head>
 <body>
@@ -1137,6 +1177,30 @@
   <div id="toastEl" class="toast-bar"></div>
 
   <!-- 頂部功能切換（管理員專屬身分切換條 ＋ 農友清爽 3 分頁） -->
+
+  <!-- 💻 電腦版左邊選單（手機版不會出現） -->
+  <aside id="pcSide" aria-label="功能選單">
+    <div class="pc-brand"><b>然婕軒合作社</b><span>交貨管理・電腦版</span></div>
+    <nav class="pc-nav">
+      <button type="button" data-pc="0" onclick="pcGo(0)">🏠 今日待辦</button>
+      <div class="pc-sec">每天</div>
+      <button type="button" data-pc="2" onclick="pcGo(2)">🧾 現場驗收・退件<span class="pc-cnt" id="pcCntVerify"></span></button>
+      <button type="button" data-pc="proxy" onclick="pcGo('proxy')">🤝 代農友交貨</button>
+      <button type="button" data-pc="6" onclick="pcGo(6)">📍 今日總計</button>
+      <div class="pc-sec">預報與配貨</div>
+      <button type="button" data-pc="3" onclick="pcGo(3)">📅 預報彙整</button>
+      <button type="button" data-pc="9" onclick="pcGo(9)">🧮 配貨小幫手</button>
+      <button type="button" data-pc="7" onclick="pcGo(7)">⚖️ 預報實交差異</button>
+      <div class="pc-sec">錢與報表</div>
+      <button type="button" data-pc="1" onclick="pcGo(1)">📊 貨款結算・對帳單<span class="pc-cnt" id="pcCntPay"></span></button>
+      <button type="button" data-pc="8" onclick="pcGo(8)">🖨️ 簽收單・清冊</button>
+      <div class="pc-sec">設定</div>
+      <button type="button" data-pc="4" onclick="pcGo(4)">💰 單價與通路</button>
+      <button type="button" data-pc="5" onclick="pcGo(5)">🗓️ 開放交貨日</button>
+    </nav>
+    <div class="pc-foot"><div id="pcWho">讀取中...</div><div id="pcSync"></div><button type="button" onclick="loadDirectorData()">🔄 同步資料</button></div>
+  </aside>
+  <div id="pcGate" role="alert"><div>💻 電腦版只給管理員使用。<br><br>農友請用手機 LINE 開啟交貨管理。</div></div>
   <div class="top-sticky-header">
     <div id="roleSwitchBar" class="role-switch-bar" style="display:none;">
       <button type="button" id="btnRoleFarmer" class="role-switch-btn" onclick="switchRoleMode('farmer')">👨‍🌾 農友模式</button>
@@ -1825,6 +1889,55 @@
   <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
   <script>
     const DELIVERY_LIFF_ID = "2010807836-Wgbg1aMR";
+
+    // ===== 💻 電腦版：網址加上 ?pc=1（或模擬器）就是管理員電腦版 =====
+    const IS_PC = (() => { try { return new URLSearchParams(location.search).get('pc') === '1' || window.SIM_PC === true; } catch (e) { return false; } })();
+    let pcCurrent = 0;
+    let pcLoggedOnce = false;
+    function pcMark(key) {
+      pcCurrent = key;
+      document.querySelectorAll('#pcSide [data-pc]').forEach(b => b.classList.toggle('on', String(b.dataset.pc) === String(key)));
+    }
+    function pcGo(key) {
+      if (!isAdminUser) return;
+      if (typeof closeProxyPageIfOpen === 'function') closeProxyPageIfOpen();
+      if (key === 'proxy') { openProxyPage(); pcMark('proxy'); return; }
+      if (key === 0) openAdminHome(); else openAdminSubPage(key);
+    }
+    function closeProxyPageIfOpen() {
+      const pg = document.getElementById('proxyPage');
+      if (pg && pg.style.display && pg.style.display !== 'none') pg.style.display = 'none';
+    }
+    function pcUpdateSide() {
+      if (!IS_PC) return;
+      const d = directorData.deliveries || [];
+      const wait = d.filter(r => !r.isReject && r.verifyStatus !== '已驗收').length;
+      const unpaidFarmers = new Set(d.filter(r => !isPaidRecord(r) && r.verifyStatus === '已驗收').map(r => r.farmerName)).size;
+      const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v ? String(v) : ''; };
+      set('pcCntVerify', wait); set('pcCntPay', unpaidFarmers);
+      const sy = document.getElementById('pcSync');
+      if (sy) sy.textContent = '更新：' + new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' });
+    }
+    function pcSetup() {
+      if (!IS_PC) return;
+      document.body.classList.add('pc');
+      document.title = '然婕軒 交貨管理（電腦版）';
+      if (!window.SIM_PC) {
+        // 讓 Chrome／Edge 可以「安裝成桌面程式」
+        const m = document.createElement('link'); m.rel = 'manifest'; m.href = 'manifest.json'; document.head.appendChild(m);
+        const ic = document.createElement('link'); ic.rel = 'icon'; ic.href = 'icon-192.png'; document.head.appendChild(ic);
+        if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+      }
+    }
+    function pcAfterLogin() {
+      if (!IS_PC) return;
+      const who = document.getElementById('pcWho');
+      if (who) who.textContent = isAdminUser ? `👤 ${currentUserName}（管理員）` : '';
+      if (!isAdminUser) { document.body.classList.add('pc-denied'); return; }
+      switchRoleMode('admin');
+      openAdminHome();
+    }
+
     const GAS_API_URL = "https://script.google.com/macros/s/AKfycbwq1GZ2BN6j1GlTeXzjtraD0-HKsBwPwZrdF5_tqeavGY8ekDl_vLy_QMdjS_go6pItqw/exec";
 
     const DEFAULT_PRODUCT_CATALOG = [
@@ -2369,10 +2482,11 @@
       } catch (e) {
         isPreviewFrame = !/line/i.test(navigator.userAgent);
       }
+      pcSetup();
       if (!isPreviewFrame && typeof liff !== 'undefined') {
         liff.init({ liffId: DELIVERY_LIFF_ID }).then(() => {
           if (!liff.isLoggedIn()) {
-            liff.login();
+            if (IS_PC) liff.login({ redirectUri: location.href }); else liff.login();
           } else {
             loadInitData();
           }
@@ -2427,6 +2541,7 @@
             document.getElementById('roleSwitchBar').style.display = 'none';
             document.getElementById('farmerNavTabs').style.display = 'flex';
           }
+          if (IS_PC && !pcLoggedOnce) { pcLoggedOnce = true; pcAfterLogin(); }
 
           productPrices = (data.prices && data.prices.length > 0) ? data.prices : DEFAULT_PRODUCT_CATALOG;
           openForecastDates = data.openDates || [];
@@ -2520,6 +2635,7 @@
 
     function openAdminHome() {
       currentAdminSubPage = 0;
+      if (IS_PC) { closeProxyPageIfOpen(); pcMark(0); }
       document.body.classList.remove('admin-sub');
       document.getElementById('adminHomeView').style.display = 'block';
       document.getElementById('adminSubPageHeader').style.display = 'none';
@@ -2533,6 +2649,7 @@
 
     function openAdminSubPage(num) {
       currentAdminSubPage = num;
+      if (IS_PC) { closeProxyPageIfOpen(); pcMark(num); }
       document.body.classList.add('admin-sub');
       const headAction = document.getElementById('adminHeadAction');
       headAction.style.display = (num === 1 || num === 3) ? 'block' : 'none';
@@ -2552,6 +2669,7 @@
 
     // 📊 即時更新管理員大卡片首頁的待辦數字提醒
     function renderAdminHomeBadges() {
+      pcUpdateSide();
       const deliveries = directorData.deliveries || [];
       const forecasts = directorData.forecasts || [];
       const prices = directorData.prices || productPrices || [];
@@ -3122,7 +3240,7 @@
       const start = document.getElementById('dirStartDate')?.value || '';
       const end = document.getElementById('dirEndDate')?.value || '';
       const items = (directorData.deliveries || [])
-        .filter(r => r.farmerName === farmerName && !isPaidRecord(r) && (r.isReject || ((!start || r.deliveryDate >= start) && (!end || r.deliveryDate <= end))))
+        .filter(r => r.farmerName === farmerName && !isPaidRecord(r) && ((r.isReject && rejectParentSettled(r)) || ((!start || r.deliveryDate >= start) && (!end || r.deliveryDate <= end))))
         .slice().sort((a, b) => String(a.deliveryDate || '').localeCompare(String(b.deliveryDate || '')));
       if (items.length === 0) return;
       settleModalState = {
@@ -3142,6 +3260,13 @@
     }
 
     // 退件的原單還沒驗收時，先不預設勾退件（跟原單一起處理）
+    // 原單已經結算過 → 這筆退件是「下次結算扣回」，不管選哪個日期區間都要扣
+    function rejectParentSettled(r) {
+      if (!r.isReject || !r.parentRow) return false;
+      const p = (directorData.deliveries || []).find(x => x.rowIndex === r.parentRow);
+      return !p || isPaidRecord(p);   // 未結算的單一定都有載入；找不到原單＝原單是已結算的舊單
+    }
+
     function rejectParentUnverified(r) {
       if (!r.isReject || !r.parentRow) return false;
       const p = (directorData.deliveries || []).find(x => x.rowIndex === r.parentRow);
@@ -5742,7 +5867,6 @@
 
       const records = (directorData.deliveries || [])
         .filter(r => {
-          if (statusFilter !== 'PAID' && r.isReject && !isPaidRec(r)) return true;   // 待扣回的退件不管日期都要列（跟結算視窗一樣）
           if (start && r.deliveryDate < start) return false;
           if (end && r.deliveryDate > end) return false;
           if (statusFilter === 'UNPAID') return !isPaidRec(r);
