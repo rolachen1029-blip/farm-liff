@@ -2426,11 +2426,41 @@
       renderFlowDates();
     }
 
+    // 在一般瀏覽器（電腦版）裡：舊的登入憑證會留著，過期了要先清掉再登入，否則會一直重複登入
+    function idTokenExpired_(token) {
+      try {
+        let b = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+        while (b.length % 4) b += '=';
+        const c = JSON.parse(decodeURIComponent(escape(atob(b))));
+        return !c.exp || c.exp * 1000 < Date.now() + 60000;
+      } catch (e) { return false; }
+    }
+    function relogin_() {
+      if (typeof liff === 'undefined') return;
+      const inClient = (() => { try { return liff.isInClient(); } catch (e) { return false; } })();
+      if (inClient) { liff.login(); return; }
+      // 同一分鐘內已經重新登入過還是失敗 → 停下來說明，不要一直繞
+      let last = 0;
+      try { last = parseInt(sessionStorage.getItem('reloginAt') || '0', 10) || 0; } catch (e) {}
+      if (Date.now() - last < 60000) {
+        showLoginStuck_();
+        return;
+      }
+      try { sessionStorage.setItem('reloginAt', String(Date.now())); } catch (e) {}
+      try { if (liff.isLoggedIn()) liff.logout(); } catch (e) {}
+      liff.login({ redirectUri: location.href });
+    }
+    function showLoginStuck_() {
+      const msg = '😵 LINE 登入一直沒有成功。\n\n請檢查：\n① 電腦右下角的日期、時間是否正確（時間不對，登入會一直被當成過期）\n② 換一個瀏覽器（Chrome／Edge）試試\n\n檢查完按「確定」再試一次。';
+      try { sessionStorage.removeItem('reloginAt'); } catch (e) {}
+      if (window.confirm(msg)) { try { if (liff.isLoggedIn()) liff.logout(); } catch (e) {} liff.login({ redirectUri: location.href }); }
+    }
     function getValidIdToken() {
       if (typeof liff === 'undefined') return null;
       const token = liff.getIDToken();
-      if (!token) {
-        liff.login();
+      const inClient = (() => { try { return liff.isInClient(); } catch (e) { return true; } })();
+      if (!token || (!inClient && idTokenExpired_(token))) {
+        relogin_();
         return null;
       }
       return token;
@@ -2439,7 +2469,7 @@
     function handleAuthError(resObj) {
       if (resObj && resObj.status === 'auth_error') {
         showToast('登入憑證已過期，正在重新驗證 LINE 身分...');
-        if (typeof liff !== 'undefined') liff.login();
+        relogin_();
         return true;
       }
       if (resObj && resObj.status === 'disabled') {
@@ -2488,6 +2518,9 @@
           if (!liff.isLoggedIn()) {
             if (IS_PC) liff.login({ redirectUri: location.href }); else liff.login();
           } else {
+            const tk = liff.getIDToken();
+            const inClient = (() => { try { return liff.isInClient(); } catch (e) { return true; } })();
+            if (!inClient && (!tk || idTokenExpired_(tk))) { relogin_(); return; }
             loadInitData();
           }
         }).catch(err => {
