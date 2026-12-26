@@ -581,6 +581,44 @@
     .vf-main { flex: 1; min-width: 0; min-height: 56px; border: none; background: none; padding: 0; text-align: left; cursor: pointer; color: #1e293b; font-size: 15px; line-height: 1.45; }
     .vf-ok { width: 76px; height: 52px; border: none; border-radius: 10px; background: #2e7d32; color: #fff; font-size: 17px; font-weight: bold; cursor: pointer; flex-shrink: 0; }
     .vf-panel { border-top: 1px solid #e2e8f0; padding: 12px; }
+    .just-ok { display: flex; align-items: center; gap: 8px; justify-content: space-between; background: #ecfdf5; border: 2px solid #34d399; border-radius: 12px; padding: 8px 10px; margin: 8px 0; font-size: 15px; color: #065f46; }
+    .just-ok button { flex: none; min-height: 46px; padding: 0 12px; border: 2px solid #b45309; background: #fff; color: #92400e; border-radius: 10px; font-size: 15px; font-weight: bold; cursor: pointer; }
+    .vf-search { width: 100%; min-height: 48px; box-sizing: border-box; border: 2px solid #cbd5e1; border-radius: 12px; padding: 0 12px; font-size: 17px; margin-bottom: 8px; }
+    .rej-q { margin-top: 6px; background: #fef2f2; border: 1px solid #fca5a5; border-radius: 8px; padding: 6px 8px; color: #991b1b; font-size: 14px; display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+    .rej-q.done { background: #f1f5f9; border-color: #cbd5e1; color: #475569; }
+    .rej-q.wait { background: #f8fafc; border-color: #cbd5e1; color: #334155; }
+    .rej-q.wait button { border-color: #2563eb; color: #1d4ed8; }
+    .rej-q.ok { background: #f0fdf4; border-color: #86efac; color: #166534; }
+    .rej-act { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+    .rej-act button.ok { border: none; background: #16a34a; color: #fff; }
+    .rej-q button { flex: none; min-height: 40px; padding: 0 10px; border: 1px solid #16a34a; background: #fff; color: #166534; border-radius: 8px; font-weight: bold; cursor: pointer; }
+    .dash-rej-banner { background: #fffbeb; border: 2px solid #f59e0b; border-radius: 14px; padding: 12px; margin-bottom: 12px; }
+    .dash-rej-banner h4 { margin: 0 0 6px; font-size: 17px; color: #92400e; }
+    .dash-rej-banner .amt { float: right; color: #b45309; font-size: 18px; }
+    .dash-rej-item { background: #fff; border-radius: 10px; padding: 8px 10px; margin-top: 6px; font-size: 14px; color: #78350f; }
+    .dash-rej-item button, .hist-rej button { margin-top: 6px; min-height: 40px; padding: 0 10px; border: 1px solid #b45309; background: #fff; color: #92400e; border-radius: 8px; font-weight: bold; cursor: pointer; }
+    .pend-deduct { background: #fff7ed; border: 2px solid #fdba74; border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; }
+    .pend-deduct summary { cursor: pointer; font-size: 16px; font-weight: bold; color: #9a3412; list-style: none; }
+    .pend-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #fff; border-radius: 10px; padding: 8px 10px; margin-top: 6px; font-size: 14px; }
+    .pend-row button { flex: none; min-height: 44px; padding: 0 12px; border: none; background: #4a148c; color: #fff; border-radius: 10px; font-weight: bold; cursor: pointer; }
+    .vf-rej-btn { width: 100%; min-height: 48px; margin-top: 10px; border: 2px dashed #f59e0b; background: #fffbeb; color: #92400e; border-radius: 12px; font-size: 17px; font-weight: bold; cursor: pointer; }
+    .vf-rej { margin-top: 10px; border: 2px solid #fcd34d; background: #fffbeb; border-radius: 12px; padding: 10px 12px; }
+    .vf-rej-h { font-size: 16px; font-weight: bold; color: #92400e; margin-bottom: 8px; }
+    .vf-rej-h small { display: block; font-size: 13px; font-weight: normal; color: #b45309; margin-top: 2px; }
+    .vf-rej label { margin-top: 0; }
+    .rej-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+    .rej-chips button { min-height: 44px; padding: 0 12px; border: 2px solid #fcd34d; background: #fff; color: #92400e; border-radius: 10px; font-size: 16px; font-weight: bold; cursor: pointer; }
+    .rej-chips button[aria-pressed="true"] { background: #b45309; border-color: #b45309; color: #fff; }
+    .rej-notify { display: flex !important; align-items: center; gap: 8px; font-size: 15px; color: #334155; }
+    .rej-notify input { width: 22px; height: 22px; }
+    .rej-line { display: flex; align-items: center; gap: 8px; justify-content: space-between; background: #fff; border: 1px solid #fde68a; border-radius: 10px; padding: 8px 10px; margin-top: 6px; font-size: 15px; color: #78350f; }
+    .rej-line small { display: block; font-size: 12px; color: #92400e; }
+    .rej-line button { flex: none; min-height: 40px; padding: 0 10px; border: 1px solid #fca5a5; background: #fff; color: #b91c1c; border-radius: 8px; font-weight: bold; cursor: pointer; }
+    .tag-rej { display: inline-block; background: #fef3c7; color: #92400e; border-radius: 6px; padding: 1px 7px; font-size: 13px; font-weight: bold; }
+    .tag-deduct { display: inline-block; background: #b45309; color: #fff; border-radius: 6px; padding: 1px 7px; font-size: 13px; font-weight: bold; }
+    .hist-rej { margin-top: 6px; background: #fef3c7; border-radius: 8px; padding: 6px 10px; font-size: 14px; color: #78350f; }
+    .hist-rej b.amt { color: #b45309; float: right; }
+    .hist-rej small { display: block; color: #92400e; font-size: 12px; }
     .vf-spec { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
     .vf-spec > span { font-size: 14px; color: #1e293b; font-weight: bold; }
     .vf-spec button { flex: 1; min-width: 90px; min-height: 48px; border: 2px solid #cbd5e1; background: #fff; color: #334155; border-radius: 10px; font-size: 18px; font-weight: bold; cursor: pointer; }
@@ -721,6 +759,8 @@
     .rp-foot-s { margin-top: 1mm; color: #334155; }
     .rp-warn, .rp-diff { color: #b91c1c; font-weight: bold; }
     .rp-warn { margin-top: 0.5mm; }
+    .rp-rej { font-size: 7.5pt; color: #92400e; margin-top: 0.4mm; line-height: 1.3; font-weight: normal; }
+    tr.rp-rejrow td { background: #fffbeb; color: #92400e; }
     .rp-list-title { font-size: 15pt; font-weight: bold; text-align: center; margin-bottom: 2mm; }
     .rp-list-meta { display: flex; flex-wrap: wrap; gap: 1mm 8mm; font-size: 10pt; border-bottom: 1.5px solid #0f172a; padding-bottom: 2mm; margin-bottom: 3mm; }
     .rp-lt { font-size: 9pt; }
@@ -1344,6 +1384,7 @@
       </select>
     </div>
 
+    <div id="dashRejectBanner"></div>
     <div class="kpi-grid">
       <div class="kpi-card blue">
         <div class="kpi-label">⚖️ 實際交貨總斤數</div>
@@ -1446,6 +1487,7 @@
       </div>
 
       <div id="dirEarlierUnpaid" style="display:none;"></div>
+      <div id="dirPendingDeduct"></div>
       <div id="dirFarmerSummaryList">⏳ 讀取中...</div>
 
       <details class="adm-details">
@@ -1462,7 +1504,12 @@
 
     <!-- 子分頁 2：驗收簽名（含方案 A 疑似重複偵測與備份刪除） -->
     <div id="dirView2" style="display:none;">
-      <div class="admin-tools"><div id="verifyChips" class="chip-row"></div></div>
+      <div class="admin-tools">
+        <label for="verifySearch" class="sr-only">找農友名字或回執編號</label>
+        <input type="search" id="verifySearch" class="vf-search" placeholder="🔍 找農友名字或回執編號（會找全部的單）" oninput="openVerifyRow = null; renderDirectorVerifyList()">
+        <div id="verifyChips" class="chip-row"></div>
+      </div>
+      <div id="dirJustVerified"></div>
       <div id="dirDupBanner" class="dup-alert-banner" style="display:none;"></div>
       <div id="dirVerifyList">⏳ 讀取中...</div>
       <div id="dirDeletedLogSection" class="deleted-log-box" style="display:none;">
@@ -1566,6 +1613,7 @@
         <button type="button" class="btn-excel" style="flex:1; font-size:13px;" onclick="exportChannelExcel(document.getElementById('dirRegionMode').value, document.getElementById('dirRegionDate').value, this, document.getElementById('dirRegionChannel').value)">📥 匯出通路 Excel／列印</button>
       </div>
 
+      <div id="dirRegRejectNote"></div>
       <div class="dash-filter-bar">
         <input type="date" id="dirRegionDate" onchange="renderDirectorRegionSummary()">
         <select id="dirRegionMode" onchange="renderDirectorRegionSummary()">
@@ -1845,6 +1893,9 @@
     };
 
     let verifyFilter = 'WAIT';
+    let keepOpenRow = null;             // 重新載入後要維持打開的卡片
+    let justVerified = null;            // 剛驗收的那筆：提示「要登記退件」
+    const recentVerified = new Set();   // 剛驗收的單先留在「待驗收」清單，方便發現要退件
     let openVerifyRow = null;
     let verifyDrafts = {};           // 尚未送出的斤數／單價／通路修改，重新整理清單時保留
     let selectedForecastDate = null; // null＝自動選最近的交貨日
@@ -1870,6 +1921,7 @@
 
     function openVerifyWith(filter) {
       verifyFilter = filter;
+      const sb = document.getElementById('verifySearch'); if (sb) sb.value = '';
       renderDirectorVerifyList();
       openAdminSubPage(2);
     }
@@ -1960,10 +2012,29 @@
     // 2. 拆開算：每筆紀錄各自進位後再加總（小數點不相加：90斤[5件]+90斤[5件]=10件）
     // 3. 顯示方式 A：單筆顯示「90 斤（4 件 10 斤，計 5 件）」、彙總顯示「180 斤（共 10 件）」
     // =========================================================
-    function calcSingleTomatoPieces(catties) {
+    function calcSingleTomatoPieces(catties, rec) {
+      if (rec && rec.isReject) return -(rec.pcsAdj || 0);
       const qty = Math.round((parseFloat(catties) || 0) * 10) / 10;
       if (qty <= 0) return 0;
       return Math.ceil((qty - 1e-6) / 20);
+    }
+
+    // 每筆退件分到的「少掉的件數」：依登記順序，算交貨扣掉前面退件後、再扣這筆的差
+    function annotateRejectPieces(list) {
+      const byRow = new Map((list || []).map(r => [r.rowIndex, r]));
+      (list || []).forEach(p => {
+        if (!p.rejects || !p.rejects.length || !isTomatoCategory(p.category)) return;
+        let left = parseFloat(p.catties) || 0;
+        p.rejects.slice().sort((a, b) => a.rowIndex - b.rowIndex).forEach(x => {
+          const before = calcSingleTomatoPieces(left);
+          left = Math.max(0, Math.round((left - x.catties) * 10) / 10);
+          const adj = before - calcSingleTomatoPieces(left);
+          x.pcsAdj = adj;
+          const row = byRow.get(x.rowIndex);
+          if (row) row.pcsAdj = adj;
+        });
+      });
+      return list;
     }
 
     function formatSingleTomatoDetail(catties) {
@@ -2106,8 +2177,8 @@
       (records || []).forEach(r => {
         if (!isTomatoCategory(r.category)) return;
         const catties = parseFloat(r.catties) || 0;
-        if (catties <= 0) return;
-        const pcs = calcSingleTomatoPieces(catties);
+        if (catties <= 0 && !r.isReject) return;
+        const pcs = calcSingleTomatoPieces(catties, r);
         const meta = getTomatoMeta(r.variety);
         const bucket = stats[meta.groupKey];
         bucket.total += catties;
@@ -2359,7 +2430,7 @@
 
           productPrices = (data.prices && data.prices.length > 0) ? data.prices : DEFAULT_PRODUCT_CATALOG;
           openForecastDates = data.openDates || [];
-          allMyDeliveries = data.myDeliveries || [];
+          allMyDeliveries = annotateRejectPieces(data.myDeliveries || []);
           allMyForecasts = data.myForecasts || [];
 
           renderFarmerForecastDateDropdown();
@@ -2503,7 +2574,7 @@
       // 未結算（與貨款結算頁同一日期區間）
       const start = document.getElementById('dirStartDate')?.value || '';
       const end = document.getElementById('dirEndDate')?.value || '';
-      const unpaid = deliveries.filter(r => (!start || r.deliveryDate >= start) && (!end || r.deliveryDate <= end) && !isPaidRecord(r));
+      const unpaid = deliveries.filter(r => !isPaidRecord(r) && (r.isReject || ((!start || r.deliveryDate >= start) && (!end || r.deliveryDate <= end))));
       const unpaidTotal = unpaid.reduce((s, r) => s + (parseFloat(r.totalPrice) || 0), 0);
       const unpaidNames = new Set(unpaid.map(r => r.farmerName)).size;
 
@@ -2521,6 +2592,10 @@
       if (dupCount > 0) html += row('danger', dupCount, '筆', '疑似重複交貨', '同一天、同農友、同品種、同斤數', "openVerifyWith('DUP')");
       const disputeCount = deliveries.filter(isProxyDispute).length;
       if (disputeCount > 0) html += row('danger', disputeCount, '筆', '農友說斤數不對', '請聯絡農友核對，處理完才能結清', "openVerifyWith('DISPUTE')");
+      const rejQ = deliveries.filter(r => r.isReject && isOpenQuestion(r.rejectQuestion)).length;
+      const rejWait = deliveries.filter(r => r.isReject && !isPaidRecord(r) && ['wait', 'done'].includes(rejState(r.rejectQuestion))).length;
+      if (rejWait > 0) html += row('warn', rejWait, '筆', '退件等農友確認', '農友在 LINE 按確認後就會消失', "openVerifyWith('REJW')");
+      if (rejQ > 0) html += row('danger', rejQ, '筆', '農友對退件有疑問', '請聯絡農友說明，處理完按「已處理」', "openVerifyWith('REJQ')");
       html += unpaidTotal > 0
         ? row('pay', unpaidNames, '位', '貨款還沒結', `合計 $${Math.round(unpaidTotal).toLocaleString()}（${getSettlementDateRangeLabel().replace(/\d{4}-(\d{2})-(\d{2})/g, '$1/$2')}）`, 'openAdminSubPage(1)')
         : row('done', '✓', '', '區間貨款皆已結清', getSettlementDateRangeLabel(), 'openAdminSubPage(1)');
@@ -2878,7 +2953,7 @@
           }
 
           directorData = {
-            deliveries: data.deliveries || [],
+            deliveries: annotateRejectPieces(data.deliveries || []),
             forecasts: data.forecasts || [],
             prices: data.prices || [],
             channels: data.channels || [],
@@ -2894,7 +2969,8 @@
           if (directorData.prices.length > 0) productPrices = directorData.prices;
           openForecastDates = directorData.openDates || [];
           verifyDrafts = {};   // 列號可能已變動，清除舊的暫存修改
-          openVerifyRow = null;
+          openVerifyRow = (keepOpenRow && directorData.deliveries.some(r => r.rowIndex === keepOpenRow)) ? keepOpenRow : null;
+          keepOpenRow = null;
 
           const callbacks = directorPending ? directorPending.callbacks : [];
           directorPending = null;
@@ -2951,7 +3027,8 @@
       document.getElementById('dirKpiUnpaid').innerText = `$${Math.round(totalUnpaid).toLocaleString()}`;
 
       const farmerMap = {};
-      filteredDel.forEach(r => {
+      const pendingRejects = (directorData.deliveries || []).filter(r => r.isReject && !isPaidRecord(r) && !filteredDel.includes(r));
+      filteredDel.concat(pendingRejects).forEach(r => {
         const g = farmerMap[r.farmerName] || (farmerMap[r.farmerName] = { name: r.farmerName, region: r.region || '未分類', catties: 0, totalPay: 0, unpaid: 0, count: 0, unpaidCount: 0, waitCount: 0 });
         g.catties += (parseFloat(r.catties) || 0);
         g.totalPay += (parseFloat(r.totalPrice) || 0);
@@ -2970,7 +3047,7 @@
       document.getElementById('btnPayRange').innerText = (start || end) ? `📅 ${shortMd(start) || '最早'} – ${shortMd(end) || '最新'}` : '📅 全部日期';
 
       // 起始日之前若還有未結算的單，主動提醒，避免漏結
-      const earlier = start ? (directorData.deliveries || []).filter(r => r.deliveryDate && r.deliveryDate < start && !isPaidRecord(r)) : [];
+      const earlier = start ? (directorData.deliveries || []).filter(r => r.deliveryDate && r.deliveryDate < start && !isPaidRecord(r) && !r.isReject) : [];
       const earlierEl = document.getElementById('dirEarlierUnpaid');
       earlierEl.style.display = earlier.length > 0 ? 'block' : 'none';
       if (earlier.length > 0) {
@@ -2982,6 +3059,7 @@
         </div>`;
       }
 
+      renderPendingDeducts();
       const container = document.getElementById('dirFarmerSummaryList');
       if (all.length === 0) {
         container.innerHTML = '<p style="text-align:center; color:#555; padding:16px 0;">此日期區間尚無交貨紀錄</p>';
@@ -3044,14 +3122,14 @@
       const start = document.getElementById('dirStartDate')?.value || '';
       const end = document.getElementById('dirEndDate')?.value || '';
       const items = (directorData.deliveries || [])
-        .filter(r => r.farmerName === farmerName && !isPaidRecord(r) && (!start || r.deliveryDate >= start) && (!end || r.deliveryDate <= end))
+        .filter(r => r.farmerName === farmerName && !isPaidRecord(r) && (r.isReject || ((!start || r.deliveryDate >= start) && (!end || r.deliveryDate <= end))))
         .slice().sort((a, b) => String(a.deliveryDate || '').localeCompare(String(b.deliveryDate || '')));
       if (items.length === 0) return;
       settleModalState = {
         farmerName: farmerName,
         dateRange: getSettlementDateRangeLabel(),
         items: items,
-        selected: new Set(items.filter(r => r.verifyStatus === '已驗收' && !isProxyDispute(r)).map(r => r.rowIndex))
+        selected: new Set(items.filter(r => r.verifyStatus === '已驗收' && !isProxyDispute(r) && !rejectParentUnverified(r) && !(r.isReject && isOpenQuestion(r.rejectQuestion))).map(r => r.rowIndex))
       };
       document.getElementById('settleTitle').innerText = `結清：${farmerName}`;
       document.getElementById('settleRangeText').innerText = `對帳區間：${settleModalState.dateRange}`;
@@ -3063,10 +3141,17 @@
       document.getElementById('settleConfirmModal').style.display = 'flex';
     }
 
+    // 退件的原單還沒驗收時，先不預設勾退件（跟原單一起處理）
+    function rejectParentUnverified(r) {
+      if (!r.isReject || !r.parentRow) return false;
+      const p = (directorData.deliveries || []).find(x => x.rowIndex === r.parentRow);
+      return !!p && p.verifyStatus !== '已驗收' && !isPaidRecord(p);
+    }
+
     function quickSelectSettle(mode) {
       if (!settleModalState) return;
       settleModalState.selected = new Set(settleModalState.items
-        .filter(r => !isProxyDispute(r) && (mode === 'ALL' || (mode === 'OK' && r.verifyStatus === '已驗收'))).map(r => r.rowIndex));
+        .filter(r => !isProxyDispute(r) && !(r.isReject && isOpenQuestion(r.rejectQuestion)) && (mode === 'ALL' || (mode === 'OK' && r.verifyStatus === '已驗收'))).map(r => r.rowIndex));
       renderSettleModal();
     }
 
@@ -3097,6 +3182,17 @@
       document.getElementById('settleItems').innerHTML = st.items.map(r => {
         const on = st.selected.has(r.rowIndex);
         const isDispute = isProxyDispute(r);
+        const rejAsk = r.isReject && isOpenQuestion(r.rejectQuestion);
+        if (r.isReject) return `
+          <label class="st-row${on ? ' on' : ''}" style="background:${rejAsk ? '#fef2f2' : '#fffbeb'};">
+            <input type="checkbox" ${on ? 'checked' : ''} ${rejAsk ? 'disabled' : ''} onchange="toggleSettleItem(${r.rowIndex}, this.checked)">
+            <span style="flex:1; min-width:0;">
+              <b>${escapeHtml((r.deliveryDate || '').slice(5).replace('-', '/'))}　<span class="tag-deduct">↩️ 退件</span> ${escapeHtml(r.category)}－${escapeHtml(r.variety)}</b>
+              <span class="adm-sub" style="display:block;">${Math.abs(r.catties)} 斤 × $${r.unitPrice}（${escapeHtml(r.rejectReason || '')}）・原單 #${escapeHtml(r.rejectOf || '')}</span>
+              <span class="adm-sub" style="display:block; color:${rejAsk ? '#b91c1c' : rejState(r.rejectQuestion) === 'ok' ? '#166534' : '#64748b'};">${rejAsk ? '❓ 農友有疑問，處理完才能結' : rejState(r.rejectQuestion) === 'ok' ? '✅ 農友已確認' : '⏳ 農友還沒確認'}</span>
+            </span>
+            <b style="white-space:nowrap; color:#b45309;">−$${Math.abs(Math.round(r.totalPrice || 0)).toLocaleString()}</b>
+          </label>`;
         return `
           <label class="st-row${on ? ' on' : ''}" ${isDispute ? 'style="background:#fef2f2;"' : ''}>
             <input type="checkbox" ${on ? 'checked' : ''} ${isDispute ? 'disabled' : ''} onchange="toggleSettleItem(${r.rowIndex}, this.checked)">
@@ -3118,6 +3214,35 @@
       updateSettleConfirmBtnText();
     }
 
+    // ↩️ 待扣回：已付款後才退回的退件，要等農友下次結算才扣得到，列出來免得忘記
+    function rejectRegDays(at) {
+      const m = String(at || '').match(/^(\d\d)\/(\d\d)/);
+      if (!m) return 0;
+      const today = getTaiwanToday();
+      let y = Number(today.slice(0, 4));
+      if (`${m[1]}-${m[2]}` > today.slice(5)) y -= 1;
+      return Math.max(0, Math.round((new Date(today + 'T00:00:00Z') - new Date(`${y}-${m[1]}-${m[2]}T00:00:00Z`)) / 86400000));
+    }
+    function renderPendingDeducts() {
+      const el = document.getElementById('dirPendingDeduct');
+      if (!el) return;
+      const all = directorData.deliveries || [];
+      const byRow = new Map(all.map(r => [r.rowIndex, r]));
+      const items = all.filter(r => r.isReject && !isPaidRecord(r) && (!r.parentRow || !byRow.get(r.parentRow) || isPaidRecord(byRow.get(r.parentRow))));
+      if (!items.length) { el.innerHTML = ''; return; }
+      const g = {};
+      items.forEach(r => {
+        const x = g[r.farmerName] || (g[r.farmerName] = { name: r.farmerName, amt: 0, n: 0, days: 0 });
+        x.amt += Math.abs(r.totalPrice); x.n += 1; x.days = Math.max(x.days, rejectRegDays(r.rejectAt));
+      });
+      const list = Object.values(g).sort((a, b) => b.days - a.days);
+      const total = list.reduce((s2, x) => s2 + x.amt, 0);
+      el.innerHTML = `<details class="pend-deduct"${list.some(x => x.days >= 14) ? ' open' : ''}>
+          <summary>↩️ 待扣回 ${list.length} 位・$${Math.round(total).toLocaleString()} ▾<span class="adm-sub" style="display:block; font-weight:normal;">已經付款後才退回的，要等農友下次結算才扣得到</span></summary>
+          ${list.map(x => `<div class="pend-row"><span><b>${escapeHtml(x.name)}</b>　−$${Math.round(x.amt).toLocaleString()}（${x.n} 筆）<br><span class="adm-sub" style="${x.days >= 14 ? 'color:#b91c1c; font-weight:bold;' : ''}">已掛 ${x.days} 天${x.days >= 14 ? '，太久沒扣到，請聯絡農友' : ''}</span></span><button type="button" onclick='openSettleModal(${JSON.stringify(x.name)})'>結清</button></div>`).join('')}
+        </details>`;
+    }
+
     function getSettlementDateRangeLabel() {
       const start = document.getElementById('dirStartDate')?.value || '';
       const end = document.getElementById('dirEndDate')?.value || '';
@@ -3131,9 +3256,12 @@
       const { picked, total } = getSettleSelection();
       const sendLine = document.getElementById('chkSettleSendLine')?.checked;
       const btn = document.getElementById('btnConfirmSettleSubmit');
-      btn.disabled = picked.length === 0;
-      btn.style.background = picked.length === 0 ? '#64748b' : '#4a148c';
-      btn.innerText = picked.length === 0 ? '請先勾選要結的單' : `確認結清 ${picked.length} 筆　$${total.toLocaleString()}${sendLine ? '' : '（不傳 LINE）'}`;
+      const neg = picked.length > 0 && total < 0;
+      btn.disabled = picked.length === 0 || neg;
+      btn.style.background = (picked.length === 0 || neg) ? '#64748b' : '#4a148c';
+      btn.innerText = picked.length === 0 ? '請先勾選要結的單'
+        : neg ? `合計 −$${Math.abs(total).toLocaleString()}，退件比貨款多，請等下次交貨再一起結`
+        : `確認結清 ${picked.length} 筆　$${total.toLocaleString()}${sendLine ? '' : '（不傳 LINE）'}`;
     }
 
     function closeSettleConfirmModal() {
@@ -3256,7 +3384,7 @@
         totalCatties += c;
         totalAmount += amt;
         if (isPaidRec(r)) paidAmount += amt; else unpaidAmount += amt;
-        if (isTomatoCategory(r.category) && c > 0) totalTomatoPieces += calcSingleTomatoPieces(c);
+        if (isTomatoCategory(r.category) && (c > 0 || r.isReject)) totalTomatoPieces += calcSingleTomatoPieces(c, r);
       });
 
       return {
@@ -3336,7 +3464,7 @@
             </table>
           </div>
           <div class="stmt-summary-bar">
-            <div>⚖️ 交貨總量：<b>${stmt.totalCatties} 斤</b>（共 ${stmt.items.length} 筆${stmt.totalTomatoPieces > 0 ? `・🍅 小番茄共 ${stmt.totalTomatoPieces} 件` : ''}）</div>
+            <div>⚖️ 交貨總量：<b>${stmt.totalCatties} 斤</b>（共 ${stmt.items.filter(it => !it.isReject).length} 筆${stmt.items.some(it => it.isReject) ? `・退件 ${stmt.items.filter(it => it.isReject).length} 筆` : ''}${stmt.totalTomatoPieces > 0 ? `・🍅 小番茄共 ${stmt.totalTomatoPieces} 件` : ''}）</div>
             <div style="font-size:15.5px; margin-top:2px;">💰 對帳總金額：<b style="color:#bf360c;">$${stmt.totalAmount.toLocaleString()} 元</b></div>
             ${scope === 'ALL' ? `<div style="font-size:12px; color:#334155;">✅ 已結算 $${stmt.paidAmount.toLocaleString()} 元 ｜ ⏳ 未結算 $${stmt.unpaidAmount.toLocaleString()} 元</div>` : ''}
           </div>
@@ -3356,7 +3484,7 @@
           return `• ${(r.deliveryDate || '').slice(5)} ${r.category}－${r.variety}${specTxt}｜${qtyDisp} × $${r.unitPrice} ＝ $${Math.round(r.totalPrice).toLocaleString()} 元【${isPaid ? '已結算' : '未結算'}】`;
         }),
         '━━━━━━━━━━',
-        `⚖️ 總交貨量：${stmt.totalCatties} 斤（共 ${stmt.items.length} 筆${stmt.totalTomatoPieces > 0 ? `・小番茄共 ${stmt.totalTomatoPieces} 件` : ''}）`,
+        `⚖️ 總交貨量：${stmt.totalCatties} 斤（共 ${stmt.items.filter(it => !it.isReject).length} 筆${stmt.items.some(it => it.isReject) ? `・退件 ${stmt.items.filter(it => it.isReject).length} 筆` : ''}${stmt.totalTomatoPieces > 0 ? `・小番茄共 ${stmt.totalTomatoPieces} 件` : ''}）`,
         `💰 對帳總金額：$${stmt.totalAmount.toLocaleString()} 元`
       ];
       lastStatementText = lines.join('\n');
@@ -3521,7 +3649,7 @@
       c.fillStyle = '#065f46';
       c.font = 'bold 19px sans-serif';
       const tomTxt = stmt.totalTomatoPieces > 0 ? `（小番茄共 ${stmt.totalTomatoPieces} 件）` : '';
-      c.fillText(`總交貨量：${stmt.totalCatties} 斤・共 ${stmt.items.length} 筆${tomTxt}`, 46, y + 30);
+      c.fillText(`總交貨量：${stmt.totalCatties} 斤・共 ${stmt.items.filter(it => !it.isReject).length} 筆${stmt.items.some(it => it.isReject) ? `・退件 ${stmt.items.filter(it => it.isReject).length} 筆` : ''}${tomTxt}`, 46, y + 30);
 
       c.fillStyle = '#bf360c';
       c.font = 'bold 24px sans-serif';
@@ -3623,6 +3751,7 @@
     function getDuplicateDeliveryRowSet() {
       const buckets = {};
       (directorData.deliveries || []).forEach(r => {
+        if (r.isReject) return;   // 退件不算重複交貨
         const key = `${r.deliveryDate}|||${r.farmerName}|||${r.category}|||${r.variety}|||${r.spec || ''}|||${r.channel || ''}|||${Math.round((parseFloat(r.catties) || 0) * 10)}`;
         if (!buckets[key]) buckets[key] = [];
         buckets[key].push(r.rowIndex);
@@ -3645,8 +3774,11 @@
       const chipsEl = document.getElementById('verifyChips');
       if (chipsEl) {
         const keepScroll = chipsEl.scrollLeft;
+        const rejQCount = all.filter(r => (r.rejects || []).some(x => isOpenQuestion(x.question))).length;
         chipsEl.innerHTML = [['WAIT', `待驗收 ${waitCount}`], ['TODAY', '今天'], ['DUP', `疑似重複 ${dupSet.size}`], ['OK', '已驗收'], ['ALL', '全部']]
           .concat((disputeCount > 0 || filter === 'DISPUTE') ? [['DISPUTE', `農友有疑問 ${disputeCount}`]] : [])
+          .concat((rejQCount > 0 || filter === 'REJQ') ? [['REJQ', `退件有疑問 ${rejQCount}`]] : [])
+          .concat(filter === 'REJW' ? [['REJW', '退件等確認']] : [])
           .map(c => buildChipHtml(c[1], filter === c[0], `setVerifyFilter('${c[0]}')`)).join('');
         chipsEl.scrollLeft = keepScroll;
       }
@@ -3657,8 +3789,19 @@
         dupBanner.innerHTML = `⚠️ 這 <b>${dupSet.size} 筆</b>的日期、農友、品種和斤數都相同。請核對後，點開多餘的那一筆按「刪除」。`;
       }
 
+      const rowsInData = new Set(all.map(r => r.rowIndex));
+      const kw = (document.getElementById('verifySearch')?.value || '').trim().replace(/^#/, '').toLowerCase();
+      const jv = document.getElementById('dirJustVerified');
+      if (jv) {
+        const jr = justVerified && all.find(r => r.rowIndex === justVerified.rowIndex && r.receiptId === justVerified.receiptId);
+        jv.innerHTML = jr ? `<div class="just-ok" role="status"><span>✅ 剛驗收：<b>${escapeHtml(jr.farmerName)}</b> ${escapeHtml(jr.variety)} ${jr.catties} 斤</span><button type="button" onclick="openRejectFor(${jr.rowIndex})">↩️ 要登記退件</button></div>` : '';
+      }
       const list = all.filter(r => {
-        if (filter === 'WAIT') return r.verifyStatus !== '已驗收';
+        if (r.isReject && r.parentRow && rowsInData.has(r.parentRow)) return false; // 收在原單卡片裡
+        if (kw) return [r.farmerName, String(r.receiptId || '').replace(/^#/, ''), r.variety, r.category].some(v => String(v || '').toLowerCase().includes(kw));
+        if (filter === 'REJQ') return (r.rejects || []).some(x => isOpenQuestion(x.question));
+        if (filter === 'REJW') return (r.rejects || []).some(x => !isPaidRecord(x) && ['wait', 'done'].includes(rejState(x.question)));
+        if (filter === 'WAIT') return r.verifyStatus !== '已驗收' || recentVerified.has(r.rowIndex);
         if (filter === 'TODAY') return r.deliveryDate === today;
         if (filter === 'DUP') return dupSet.has(r.rowIndex);
         if (filter === 'DISPUTE') return isProxyDispute(r);
@@ -3670,7 +3813,7 @@
       if (!container) return;
       const olderNotice = (filter === 'ALL' || filter === 'OK') ? buildOlderDataNoticeHtml() : '';
       if (list.length === 0) {
-        container.innerHTML = olderNotice + `<p style="text-align:center; color:#555; padding:20px 0;">${filter === 'WAIT' ? '✅ 全部都驗收完了' : '目前沒有符合條件的交貨單'}</p>`;
+        container.innerHTML = olderNotice + `<p style="text-align:center; color:#555; padding:20px 0;">${kw ? `找不到「${escapeHtml(kw)}」。太舊的單可能還沒載入，請到「全部」按「載入更早的資料」。` : filter === 'WAIT' ? '✅ 全部都驗收完了' : '目前沒有符合條件的交貨單'}</p>`;
         return;
       }
 
@@ -3692,7 +3835,7 @@
         const photos = String(r.photoUrl || '').split(/\s+/).filter(u => u.startsWith('https://'));
         photos.forEach((u, i) => proofs.push(`<button type="button" style="border:1px solid #93c5fd; background:#eff6ff; color:#1e40af;" data-url="${escapeHtml(u)}" data-title="📷 現場照片${photos.length > 1 ? ' ' + (i + 1) : ''}" onclick="openProtectedImage(this)">📷 照片${photos.length > 1 ? ' ' + (i + 1) : ''}</button>`));
         const actions = isSettled ? '' : `
-          <button type="button" style="border:1px solid #94a3b8; background:#fff; color:#334155;" onclick="openSplitModal(${r.rowIndex})">✂️ 拆單</button>
+          ${r.isReject || (r.rejects && r.rejects.length) ? '' : `<button type="button" style="border:1px solid #94a3b8; background:#fff; color:#334155;" onclick="openSplitModal(${r.rowIndex})">✂️ 拆單</button>`}
           <button type="button" style="border:1px solid #fca5a5; background:#fff; color:#b91c1c;" data-row="${r.rowIndex}" data-receipt="${escapeHtml(r.receiptId)}" data-farmer="${escapeHtml(r.farmerName)}" data-cat="${escapeHtml(r.category)}" data-var="${escapeHtml(r.variety)}" data-spec="${escapeHtml(r.spec || '')}" data-date="${escapeHtml(r.deliveryDate)}" data-catties="${r.catties}" data-chan="${escapeHtml(r.channel || '')}" data-total="${r.totalPrice}" onclick="deleteDeliveryRecord(this)">🗑️ 刪除</button>`;
 
         return `
@@ -3700,7 +3843,7 @@
             <div class="vf-head">
               <button type="button" class="vf-main" aria-expanded="${isOpen}" onclick="toggleVerifyCard(${r.rowIndex})">
                 <b style="font-size:17px;">${escapeHtml(r.farmerName)}</b> <span class="adm-sub">${escapeHtml(dayText)}・${escapeHtml(r.region || '未分類')}</span>${isDup ? ' <span class="tag-dup">疑似重複</span>' : ''}<br>
-                ${escapeHtml(r.category)}－${escapeHtml(r.variety)}${r.spec ? `・${escapeHtml(r.spec)}` : ''}<b id="verifyQty_${r.rowIndex}" style="display:block; font-size:16px; color:#0f172a;"></b>
+                ${r.isReject ? '<span class="tag-deduct">↩️ 退件</span> ' : ''}${escapeHtml(r.category)}－${escapeHtml(r.variety)}${r.spec ? `・${escapeHtml(r.spec)}` : ''}${rejectSum(r) > 0 ? ` <span class="tag-rej">退件 ${rejectSum(r)} 斤</span>` : ''}<b id="verifyQty_${r.rowIndex}" style="display:block; font-size:16px; color:#0f172a;"></b>
                 <span id="verifySum_${r.rowIndex}" class="adm-sub"></span>${r.proxyBy ? `<br><span class="tag-proxy">${escapeHtml(r.proxyBy)}代辦</span> ${buildProxyTagHtml(r)}` : ''}
               </button>
               ${isVerified
@@ -3708,6 +3851,7 @@
                 : `<button type="button" class="vf-ok" ${dis} onclick="verifyOneRecord(${r.rowIndex}, this)">驗收</button>`}
             </div>
             <div class="vf-panel" id="verifyPanel_${r.rowIndex}" style="display:${isOpen ? 'block' : 'none'};">
+              ${r.isReject ? buildRejectRowPanelHtml(r) + `${actions ? `<div class="vf-btns">${actions}</div>` : ''}` : `
               ${isTomatoCategory(r.category) ? `<div class="vf-spec" id="verifySpec_${r.rowIndex}" data-spec="${escapeHtml(specNow)}" role="group" aria-label="規格（去蒂或有蒂）"><span>規格</span>${['去蒂', '有蒂'].map(sp => `<button type="button" aria-pressed="${specNow === sp}" onclick="onVerifySpec(${r.rowIndex}, '${sp}')" ${dis}>${sp}</button>`).join('')}${r.spec ? (specNow !== r.spec ? `<small>農友原本填「${escapeHtml(r.spec)}」，驗收後改成「${escapeHtml(specNow)}」</small>` : '') : '<small>農友沒填規格，請幫忙選</small>'}</div>` : ''}
               <label>通路
                 <select id="verifyChan_${r.rowIndex}" onchange="onVerifyChannelChange(${r.rowIndex})" ${dis}>${buildChannelSelectOptionsHtml(r.category, r.variety, chan, r.unitPrice)}</select>
@@ -3717,10 +3861,11 @@
                 <div><label>單價（元/斤）<input type="number" id="verifyPrice_${r.rowIndex}" value="${escapeHtml(price)}" oninput="onVerifyInputChange(${r.rowIndex})" ${dis}></label></div>
               </div>
               <div id="verifyPreview_${r.rowIndex}" class="verify-calc-preview" style="margin-top:10px; font-size:14px;"></div>
+              ${buildRejectSectionHtml(r, isSettled, isVerified)}
               ${buildProxyPanelHtml(r)}
               ${(proofs.length > 0 || actions) ? `<div class="vf-btns">${proofs.join('')}${actions}</div>` : ''}
               ${isVerified && !isSettled ? `<button type="button" class="btn-dir-verify" style="width:100%; min-height:46px; margin-top:10px; font-size:16px;" onclick="verifyOneRecord(${r.rowIndex}, this)">儲存修改</button>` : ''}
-              <div class="adm-sub" style="margin-top:8px;">原始 ${formatSingleRecordCatties(r.catties, r.category)} × $${r.unitPrice} ＝ $${Math.round(r.totalPrice).toLocaleString()}・回執 ${escapeHtml(r.receiptId)}・${escapeHtml(r.payStatus)}${r.verifiedBy ? `・驗收人 ${escapeHtml(r.verifiedBy)}` : ''}</div>
+              <div class="adm-sub" style="margin-top:8px;">原始 ${formatSingleRecordCatties(r.catties, r.category)} × $${r.unitPrice} ＝ $${Math.round(r.totalPrice).toLocaleString()}・回執 ${escapeHtml(r.receiptId)}・${escapeHtml(r.payStatus)}${r.verifiedBy ? `・驗收人 ${escapeHtml(r.verifiedBy)}` : ''}</div>`}
             </div>
           </div>`;
       }).join('');
@@ -3730,11 +3875,167 @@
     function setVerifyFilter(filter) {
       verifyFilter = filter;
       openVerifyRow = null;
+      recentVerified.clear();
+      const sb = document.getElementById('verifySearch'); if (sb) sb.value = '';
       renderDirectorVerifyList();
       window.scrollTo(0, 0);
     }
 
     // 一次只展開一張；收合時保留已輸入的內容
+    // =========================================================
+    // ↩️ 退件：交貨一行、退件另一行（負數）。任何狀態都能登記，日期算回原交貨日
+    // =========================================================
+    const REJECT_REASONS = ['裂果', '過熟', '尺寸不符', '病蟲害', '碰傷', '其他'];
+    function rejectSum(r) { return Math.round((r.rejects || []).reduce((s, x) => s + (x.catties || 0), 0) * 10) / 10; }
+    function rejPayText(x, parentSettled) {
+      if (isPaidRecord(x)) return '已在結算扣除';
+      return parentSettled ? '下次結算扣回' : '這次結算一起扣';
+    }
+    function rejectDeleteBtnHtml(rowIndex) {
+      const x = (directorData.deliveries || []).find(d => d.rowIndex === rowIndex);
+      if (!x || isPaidRecord(x)) return '';
+      return `<button type="button" data-row="${x.rowIndex}" data-receipt="${escapeHtml(x.receiptId)}" data-farmer="${escapeHtml(x.farmerName)}" data-cat="${escapeHtml(x.category)}" data-var="${escapeHtml(x.variety)}" data-spec="${escapeHtml(x.spec || '')}" data-date="${escapeHtml(x.deliveryDate)}" data-catties="${x.catties}" data-chan="${escapeHtml(x.channel || '')}" data-total="${x.totalPrice}" onclick="deleteDeliveryRecord(this)">刪除</button>`;
+    }
+    function buildRejectSectionHtml(r, isSettled, isVerified) {
+      const lines = (r.rejects || []).map(x => `<div class="rej-line"><span>↩️ 退件 <b>−${x.catties} 斤</b>（${escapeHtml(x.reason || '')}）−$${Math.round(x.totalPrice).toLocaleString()}<small>${escapeHtml(x.at || '')}・${rejPayText(x, isSettled)}</small></span>${rejectDeleteBtnHtml(x.rowIndex)}</div>${rejQuestionHtml(x)}`).join('');
+      const label = isSettled ? '↩️ 登記退件（下次結算扣回）' : '↩️ 登記退件';
+      const hint = isSettled ? '這筆已經結算付款，退件會在農友下次結算時扣掉' : '交貨斤數不用改，退件另外記一行，結算時一起扣掉';
+      const left = Math.round(((r.catties || 0) - rejectSum(r)) * 10) / 10;
+      return `${lines ? `<div style="margin-top:10px;"><b style="color:#92400e;">已登記的退件</b>${lines}</div>` : ''}
+        <button type="button" class="vf-rej-btn" id="rejBtn_${r.rowIndex}" onclick="toggleRejectBox(${r.rowIndex})">${label}</button>
+        <div class="vf-rej" id="rejBox_${r.rowIndex}" data-reason="" style="display:none;">
+          <div class="vf-rej-h">↩️ 登記退件<small>${hint}</small></div>
+          <label>退件幾斤（最多 ${left} 斤）<input type="number" inputmode="decimal" id="rejQty_${r.rowIndex}" oninput="updateRejectPreview(${r.rowIndex})"></label>
+          <div class="rej-chips" role="group" aria-label="退件原因">${REJECT_REASONS.map(x => `<button type="button" aria-pressed="false" onclick="onRejectReason(${r.rowIndex}, '${x}')">${x}</button>`).join('')}</div>
+          <label id="rejNoteWrap_${r.rowIndex}" style="display:none; margin-bottom:8px;">備註（選「其他」請寫原因）<input type="text" id="rejNote_${r.rowIndex}" maxlength="30" placeholder="例如：顏色不均、包裝破損"></label>
+          <label class="rej-notify"><input type="checkbox" id="rejNotify_${r.rowIndex}" ${rejNotifyPref() ? 'checked' : ''} onchange="setRejNotifyPref(this.checked)"> LINE 通知農友</label>
+          <div style="font-size:12px; color:#64748b; margin:2px 0 0 30px; line-height:1.4;">每則會用掉 LINE 官方帳號的訊息則數；不通知的話，結算對帳單也會列出退件</div>
+          <button type="button" class="btn-dir-verify" id="rejSubmit_${r.rowIndex}" style="width:100%; min-height:48px; margin-top:8px; font-size:16px; background:#b45309;" onclick="submitReject(${r.rowIndex}, this)">登記退件</button>
+        </div>`;
+    }
+    function isOpenQuestion(q) { return String(q || '').indexOf('農友有疑問') === 0; }
+    function rejState(q) {
+      q = String(q || '');
+      if (q.indexOf('農友已確認') === 0) return 'ok';
+      if (q.indexOf('農友有疑問') === 0) return 'ask';
+      if (q.indexOf('✓') === 0) return 'done';
+      return 'wait';
+    }
+    function remindReject(rowIndex, btn) {
+      const x = (directorData.deliveries || []).find(d => d.rowIndex === rowIndex);
+      const idToken = getValidIdToken();
+      if (!x || !idToken) return;
+      btn.disabled = true; btn.innerText = '傳送中…';
+      fetch(GAS_API_URL, { method: 'POST', body: JSON.stringify({ action: 'remindReject', idToken: idToken, rowIndex: rowIndex, receiptId: x.receiptId }) })
+        .then(res => res.json()).then(data => {
+          btn.disabled = false; btn.innerText = '再傳 LINE';
+          if (handleAuthError(data)) return;
+          showToast(data.status === 'success' ? '✅ 已再傳 LINE 請農友確認' : '⚠️ ' + (data.message || '失敗'));
+        }).catch(() => { btn.disabled = false; btn.innerText = '再傳 LINE'; showToast('⚠️ 網路不穩，請再試一次'); });
+    }
+    function openRejectFor(rowIndex) {
+      openVerifyRow = rowIndex;
+      renderDirectorVerifyList();
+      const box = document.getElementById(`rejBox_${rowIndex}`);
+      if (box && box.style.display === 'none') toggleRejectBox(rowIndex);
+      document.getElementById(`verifyCard_${rowIndex}`)?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    }
+    function rejNotifyPref() { try { return localStorage.getItem('rejNotify') !== '0'; } catch (e) { return true; } }
+    function setRejNotifyPref(on) { try { localStorage.setItem('rejNotify', on ? '1' : '0'); } catch (e) {} }
+    function rejQuestionHtml(x) {
+      const q = String(x.question || ''), st = rejState(q), parts = q.split('｜');
+      if (st === 'ok') return `<div class="rej-q ok">✅ ${escapeHtml(q)}</div>`;
+      if (st === 'ask') return `<div class="rej-q"><span>❓ ${escapeHtml(parts[0])}：「${escapeHtml(parts.slice(1).join('｜'))}」<br><small>請聯絡農友，處理好再按「已處理」；處理前這筆不能結算</small></span><button type="button" onclick="resolveRejectQuestion(${x.rowIndex}, this)">已處理</button></div>`;
+      const paid = String(x.payStatus || '').includes('已結算') || String(x.payStatus || '').includes('已撥款');
+      if (st === 'done') return `<div class="rej-q done"><span>✓ 農友疑問已處理：「${escapeHtml(parts[parts.length - 1])}」<br><small>等農友再確認</small></span>${paid ? '' : `<button type="button" onclick="remindReject(${x.rowIndex}, this)">再傳 LINE</button>`}</div>`;
+      return `<div class="rej-q wait"><span>⏳ 待農友在 LINE 確認</span>${paid ? '' : `<button type="button" onclick="remindReject(${x.rowIndex}, this)">再傳 LINE</button>`}</div>`;
+    }
+    function resolveRejectQuestion(rowIndex, btn) {
+      const x = (directorData.deliveries || []).find(d => d.rowIndex === rowIndex);
+      const idToken = getValidIdToken();
+      if (!x || !idToken) return;
+      btn.disabled = true;
+      fetch(GAS_API_URL, { method: 'POST', body: JSON.stringify({ action: 'resolveRejectQuestion', idToken: idToken, rowIndex: rowIndex, receiptId: x.receiptId }) })
+        .then(res => res.json()).then(data => {
+          btn.disabled = false;
+          if (handleAuthError(data)) return;
+          if (data.status !== 'success') { showToast('⚠️ ' + (data.message || '失敗')); return; }
+          showToast('✅ 已標記處理完成');
+          loadDirectorData();
+        }).catch(() => { btn.disabled = false; showToast('⚠️ 網路不穩，請再試一次'); });
+    }
+
+    function toggleRejectBox(rowIndex) {
+      const box = document.getElementById(`rejBox_${rowIndex}`), btn = document.getElementById(`rejBtn_${rowIndex}`);
+      if (!box) return;
+      const open = box.style.display === 'none';
+      box.style.display = open ? 'block' : 'none';
+      if (!btn.dataset.label) btn.dataset.label = btn.innerText;
+      btn.innerText = open ? '✕ 取消登記退件' : btn.dataset.label;
+      if (open) document.getElementById(`rejQty_${rowIndex}`)?.focus();
+    }
+    function onRejectReason(rowIndex, reason) {
+      const box = document.getElementById(`rejBox_${rowIndex}`);
+      if (!box) return;
+      box.dataset.reason = reason;
+      box.querySelectorAll('.rej-chips button').forEach(b => b.setAttribute('aria-pressed', String(b.innerText.trim() === reason)));
+      const wrap = document.getElementById(`rejNoteWrap_${rowIndex}`);
+      if (wrap) {
+        wrap.style.display = reason === '其他' ? 'block' : 'none';
+        if (reason === '其他') document.getElementById(`rejNote_${rowIndex}`)?.focus();
+      }
+    }
+    function updateRejectPreview(rowIndex) {
+      const rec = (directorData.deliveries || []).find(r => r.rowIndex === rowIndex);
+      const q = parseFloat(document.getElementById(`rejQty_${rowIndex}`)?.value) || 0;
+      const btn = document.getElementById(`rejSubmit_${rowIndex}`);
+      const price = parseFloat(document.getElementById(`verifyPrice_${rowIndex}`)?.value) || (rec ? rec.unitPrice : 0);
+      if (btn) btn.innerText = q > 0 ? `登記退件 ${q} 斤　−$${Math.round(q * price).toLocaleString()}` : '登記退件';
+    }
+    function submitReject(rowIndex, btn) {
+      const rec = (directorData.deliveries || []).find(r => r.rowIndex === rowIndex);
+      const box = document.getElementById(`rejBox_${rowIndex}`);
+      if (!rec || !box) return;
+      const q = Math.round((parseFloat(document.getElementById(`rejQty_${rowIndex}`)?.value) || 0) * 10) / 10;
+      const left = Math.round(((rec.catties || 0) - rejectSum(rec)) * 10) / 10;
+      if (q <= 0) { showToast('⚠️ 請填退件幾斤'); return; }
+      if (q > left) { showToast(`⚠️ 最多只能再退 ${left} 斤`); return; }
+      if (!box.dataset.reason) { showToast('⚠️ 請選退件原因'); return; }
+      const note = (document.getElementById(`rejNote_${rowIndex}`)?.value || '').trim();
+      if (box.dataset.reason === '其他' && !note) { showToast('⚠️ 選「其他」請在備註寫原因'); document.getElementById(`rejNote_${rowIndex}`)?.focus(); return; }
+      const reasonText = box.dataset.reason === '其他' ? `其他：${note}` : box.dataset.reason;
+      const settled = isPaidRecord(rec);
+      const amt = Math.round(q * rec.unitPrice);
+      openConfirmModal(`${rec.farmerName}　${rec.category}－${rec.variety}\n${formatShortDate(rec.deliveryDate)} 交 ${rec.catties} 斤，退件 ${q} 斤（${reasonText}）\n\n會另外記一行「退件 −$${amt.toLocaleString()}」，${settled ? '在他下次結算時扣掉' : '結算時一起扣掉'}。確定嗎？`, () => {
+        const idToken = getValidIdToken();
+        if (!idToken) return;
+        btn.disabled = true; btn.innerText = '處理中…';
+        fetch(GAS_API_URL, { method: 'POST', body: JSON.stringify({
+          action: 'registerReject', idToken: idToken, rowIndex: rowIndex, receiptId: rec.receiptId, farmerName: rec.farmerName,
+          rejectCatties: q, reason: reasonText, notifyFarmer: !!document.getElementById(`rejNotify_${rowIndex}`)?.checked
+        }) })
+          .then(res => res.json())
+          .then(data => {
+            btn.disabled = false; updateRejectPreview(rowIndex);
+            if (handleAuthError(data)) return;
+            if (data.status !== 'success') { showToast('⚠️ ' + (data.message || '登記失敗')); return; }
+            showToast(`✅ 已登記退件 −$${Math.abs(data.amount).toLocaleString()}（實收 ${data.net} 斤）${data.notified ? '・已通知農友' : ''}`);
+            keepOpenRow = rowIndex;
+            loadDirectorData();
+          })
+          .catch(() => { btn.disabled = false; updateRejectPreview(rowIndex); showToast('⚠️ 網路不穩，請同步資料確認是否已登記'); });
+      });
+    }
+    // 找不到原單時（例如原單太舊沒載入），退件行自己顯示
+    function buildRejectRowPanelHtml(r) {
+      return `<div class="vf-rej">
+          <div class="vf-rej-h">↩️ 退件</div>
+          <div style="font-size:16px; line-height:1.7;">退件 <b>${Math.abs(r.catties)} 斤</b>（${escapeHtml(r.rejectReason || '')}）× $${r.unitPrice}<br>
+          扣款 <b style="color:#b45309;">−$${Math.abs(Math.round(r.totalPrice)).toLocaleString()}</b>　${isPaidRecord(r) ? '已在結算扣除' : '結算時扣除'}<br>
+          <span class="adm-sub">原單 #${escapeHtml(r.rejectOf || '')}・${escapeHtml(r.rejectAt || '')}</span></div>
+        </div>`;
+    }
+
     function toggleVerifyCard(rowIndex) {
       const prev = openVerifyRow;
       openVerifyRow = (prev === rowIndex) ? null : rowIndex;
@@ -3789,6 +4090,12 @@
     function updateVerifyPreview(rowIndex) {
       const rec = (directorData.deliveries || []).find(r => r.rowIndex === rowIndex);
       if (!rec) return;
+      if (rec.isReject) {
+        const q = document.getElementById(`verifyQty_${rowIndex}`), sm = document.getElementById(`verifySum_${rowIndex}`);
+        if (q) q.innerText = `退件 ${Math.abs(rec.catties)} 斤　−$${Math.abs(Math.round(rec.totalPrice)).toLocaleString()}`;
+        if (sm) sm.innerText = `${rec.rejectReason || ''}・原單 #${rec.rejectOf || ''}`;
+        return;
+      }
       const selChan = document.getElementById(`verifyChan_${rowIndex}`)?.value || '';
       const newCat = parseFloat(document.getElementById(`verifyCat_${rowIndex}`)?.value) || 0;
       const rawPrice = parseFloat(document.getElementById(`verifyPrice_${rowIndex}`)?.value);
@@ -3800,7 +4107,11 @@
       const sumEl = document.getElementById(`verifySum_${rowIndex}`);
       if (sumEl) sumEl.innerHTML = `${specChanged ? `<b style="color:#9a3412;">改成${escapeHtml(specNow)}</b>・` : ''}${selChan ? escapeHtml(selChan) : '未指定通路'}・$${effPrice}/斤・共 $${newTotal.toLocaleString()}${isChanged || specChanged ? ' <b style="color:#9a3412;">（已修改）</b>' : ''}`;
       const qtyEl = document.getElementById(`verifyQty_${rowIndex}`);
-      if (qtyEl) qtyEl.innerText = formatSingleRecordCatties(newCat, rec.category); // 小番茄同時顯示件數（1 件＝20 斤）
+      const rs = rejectSum(rec);
+      if (rs > 0 && sumEl) sumEl.innerHTML += `・<b style="color:#b45309;">扣退件後 $${Math.round(effPrice * (newCat - rs)).toLocaleString()}</b>`;
+      if (qtyEl) qtyEl.innerText = rs > 0
+        ? `交貨 ${newCat} 斤・退件 −${rs}・實收 ${formatSingleRecordCatties(Math.round((newCat - rs) * 10) / 10, rec.category)}`
+        : formatSingleRecordCatties(newCat, rec.category); // 小番茄同時顯示件數（1 件＝20 斤）
       const previewEl = document.getElementById(`verifyPreview_${rowIndex}`);
       if (previewEl) {
         const pieceTag = (isTomatoCategory(rec.category) && newCat > 0) ? `（${formatSingleTomatoDetail(newCat)}）` : '';
@@ -3856,6 +4167,8 @@
           const current = (directorData.deliveries || []).find(r => r.rowIndex === rowIndex && r.receiptId === rec.receiptId);
           delete verifyDrafts[rowIndex];
           if (openVerifyRow === rowIndex) openVerifyRow = null;
+          justVerified = { rowIndex: rowIndex, receiptId: rec.receiptId };
+          recentVerified.add(rowIndex);
           if (current) {
             Object.assign(current, {
               catties: newCat,
@@ -4619,7 +4932,7 @@
         if (!itemMap[key]) itemMap[key] = { category: r.category, variety: r.variety, spec: r.spec || '', catties: 0, pieces: 0, farmers: [] };
         const qty = parseFloat(r.catties) || 0;
         itemMap[key].catties += qty;
-        if (isTomatoCategory(r.category)) itemMap[key].pieces += calcSingleTomatoPieces(qty);
+        if (isTomatoCategory(r.category)) itemMap[key].pieces += calcSingleTomatoPieces(qty, r);
         const chanTag = r.channel ? `[${r.channel}]` : '';
         itemMap[key].farmers.push(`${r.farmerName} ${formatSingleRecordCatties(qty, r.category)}${chanTag}`);
       });
@@ -4668,6 +4981,16 @@
             return true;
           });
 
+      // 退件算回交貨日：之後才登記的退件會讓這天的數字變少，標示出來
+      const noteEl = document.getElementById('dirRegRejectNote');
+      if (noteEl) {
+        const md = targetDate ? targetDate.slice(5).replace('-', '/') : '';
+        const later = mode === 'FORECAST' ? [] : sourceList.filter(r => r.isReject && md && String(r.rejectAt || '').slice(0, 5) !== md);
+        const kg = Math.round(later.reduce((s2, r) => s2 + Math.abs(r.catties), 0) * 10) / 10;
+        const days = [...new Set(later.map(r => String(r.rejectAt || '').slice(0, 5)))].join('、');
+        noteEl.innerHTML = later.length ? `<div style="background:#fffbeb; border:1.5px solid #fcd34d; border-radius:10px; padding:8px 12px; margin-bottom:8px; font-size:14px; color:#92400e;">↩️ 這天的數字已扣掉<b>之後才登記的退件 −${kg} 斤</b>（${escapeHtml(days)} 登記）。如果跟當天印的日報不同，就是這個原因。</div>` : '';
+      }
+
       const alianRecs = [], meinongRecs = [], otherRecs = [];
       sourceList.forEach(r => {
         const bucket = normalizeRegionBucket(r.region);
@@ -4683,9 +5006,9 @@
       const grandTotal = Math.round((alianTotal + meinongTotal + otherTotal) * 10) / 10;
 
       document.getElementById('dirRegAlianCatties').innerText = `${alianTotal} 斤`;
-      document.getElementById('dirRegAlianCount').innerText = `共 ${alianRecs.length} 筆`;
+      document.getElementById('dirRegAlianCount').innerText = `共 ${alianRecs.filter(r => !r.isReject).length} 筆`;
       document.getElementById('dirRegMeinongCatties').innerText = `${meinongTotal} 斤`;
-      document.getElementById('dirRegMeinongCount').innerText = `共 ${meinongRecs.length} 筆`;
+      document.getElementById('dirRegMeinongCount').innerText = `共 ${meinongRecs.filter(r => !r.isReject).length} 筆`;
 
       const allTomato = computeTomatoStats(sourceList);
       document.getElementById('dirRegGrandTotal').innerText = allTomato.grandTotal > 0
@@ -4725,7 +5048,7 @@
           const chName = r.channel || '未指定通路';
           if (!chanGroups[chName]) chanGroups[chName] = { total: 0, tomatoPieces: 0, count: 0, items: {} };
           const qty = parseFloat(r.catties) || 0;
-          const pcs = isTomatoCategory(r.category) ? calcSingleTomatoPieces(qty) : 0;
+          const pcs = isTomatoCategory(r.category) ? calcSingleTomatoPieces(qty, r) : 0;
           chanGroups[chName].total += qty;
           chanGroups[chName].tomatoPieces += pcs;
           chanGroups[chName].count += 1;
@@ -4814,9 +5137,9 @@
           if (!map[k]) map[k] = { category: r.category, catties: 0, pieces: 0 };
           const qty = parseFloat(r.catties) || 0;
           map[k].catties += qty;
-          if (isTomatoCategory(r.category)) map[k].pieces += calcSingleTomatoPieces(qty);
+          if (isTomatoCategory(r.category)) map[k].pieces += calcSingleTomatoPieces(qty, r);
         });
-        const lines = [`${title}：${total} 斤（${recs.length} 筆）`];
+        const lines = [`${title}：${total} 斤（${recs.filter(r => !r.isReject).length} 筆）`];
         Object.entries(map).forEach(([k, info]) => {
           lines.push(`• ${k}：${formatAggregatedCatties(info.catties, info.pieces, info.category)}`);
         });
@@ -4955,7 +5278,7 @@
 
       foreList.forEach(r => {
         const qty = parseFloat(r.catties) || 0;
-        const pcs = isTomatoCategory(r.category) ? calcSingleTomatoPieces(qty) : 0;
+        const pcs = isTomatoCategory(r.category) ? calcSingleTomatoPieces(qty, r) : 0;
         const fObj = ensureFarmer(r.farmerName, r.region);
         fObj.foreTotal += qty;
         fObj.foreTomatoPieces += pcs;
@@ -4966,7 +5289,7 @@
 
       delList.forEach(r => {
         const qty = parseFloat(r.catties) || 0;
-        const pcs = isTomatoCategory(r.category) ? calcSingleTomatoPieces(qty) : 0;
+        const pcs = isTomatoCategory(r.category) ? calcSingleTomatoPieces(qty, r) : 0;
         const fObj = ensureFarmer(r.farmerName, r.region);
         fObj.actTotal += qty;
         fObj.actTomatoPieces += pcs;
@@ -5328,6 +5651,8 @@
       return String(name || '未命名').replace(/[\\/?*[\]:]/g, '_').slice(0, 31) || '工作表';
     }
 
+    function rejExportTag(r) { return `↩️ 退件（${r.rejectReason || ''}）原單 #${r.rejectOf || ''}`; }
+
     function buildSingleChannelSheetBundle(chName, recs, dateLabel) {
       const round1 = n => Math.round(n * 10) / 10;
       const header = ['項次', '日期', '農友名', '地區', '品項', '番茄分類', '品種', '規格', '斤數(斤)', '件數換算明細', '計件數(20斤=1件進位)'];
@@ -5338,8 +5663,8 @@
         const qty = round1(parseFloat(r.catties) || 0);
         const isTom = isTomatoCategory(r.category);
         const cls = isTom ? getTomatoMeta(r.variety).plainLabel : '-';
-        const detailTxt = isTom ? formatSingleTomatoDetail(qty) : '-';
-        const pcs = isTom ? calcSingleTomatoPieces(qty) : 0;
+        const detailTxt = r.isReject ? rejExportTag(r) : (isTom ? formatSingleTomatoDetail(qty) : '-');
+        const pcs = isTom ? calcSingleTomatoPieces(qty, r) : 0;
         sumCatties += qty;
         if (isTom) sumTomatoPieces += pcs;
         return [idx + 1, r.deliveryDate, r.farmerName, r.region || '-', r.category, cls, r.variety, r.spec || '-', qty, detailTxt, isTom ? pcs : '-'];
@@ -5417,6 +5742,7 @@
 
       const records = (directorData.deliveries || [])
         .filter(r => {
+          if (statusFilter !== 'PAID' && r.isReject && !isPaidRec(r)) return true;   // 待扣回的退件不管日期都要列（跟結算視窗一樣）
           if (start && r.deliveryDate < start) return false;
           if (end && r.deliveryDate > end) return false;
           if (statusFilter === 'UNPAID') return !isPaidRec(r);
@@ -5445,12 +5771,12 @@
           };
         }
         const qty = parseFloat(r.catties) || 0;
-        const pcs = isTomatoCategory(r.category) ? calcSingleTomatoPieces(qty) : 0;
+        const pcs = isTomatoCategory(r.category) ? calcSingleTomatoPieces(qty, r) : 0;
         const amt = Math.round(parseFloat(r.totalPrice) || (qty * (parseFloat(r.unitPrice) || 0)));
         const paid = isPaidRec(r);
 
         const g = farmerAgg[fname];
-        g.count += 1; g.catties += qty; g.tomatoPieces += pcs; g.totalPay += amt;
+        if (!r.isReject) g.count += 1; g.catties += qty; g.tomatoPieces += pcs; g.totalPay += amt;
         if (paid) g.paidPay += amt; else g.unpaidPay += amt;
         g.items.push(r);
 
@@ -5471,7 +5797,7 @@
           g.tomatoPieces > 0 ? g.tomatoPieces : '-',
           Math.round(g.totalPay), Math.round(g.paidPay), Math.round(g.unpaidPay)
         ]),
-        ['全社合計', '', records.length, round1(grandCatties), grandPieces > 0 ? grandPieces : '-', Math.round(grandPay), Math.round(grandPaid), Math.round(grandUnpaid)]
+        ['全社合計', '', records.filter(r => !r.isReject).length, round1(grandCatties), grandPieces > 0 ? grandPieces : '-', Math.round(grandPay), Math.round(grandPaid), Math.round(grandUnpaid)]
       ];
 
       const sheet2Header = ['交貨日期', '農友姓名', '地區', '品項', '品種', '規格', '通路', '交貨斤數(斤)', '小番茄計件數', '單價(元/斤)', '小計金額(元)', '驗收狀態', '貨款狀態', '回執編號'];
@@ -5479,12 +5805,12 @@
         sheet2Header,
         ...records.map(r => {
           const qty = round1(parseFloat(r.catties) || 0);
-          const pcs = isTomatoCategory(r.category) ? calcSingleTomatoPieces(qty) : 0;
+          const pcs = isTomatoCategory(r.category) ? calcSingleTomatoPieces(qty, r) : 0;
           const amt = Math.round(parseFloat(r.totalPrice) || (qty * (parseFloat(r.unitPrice) || 0)));
           return [
             r.deliveryDate, r.farmerName, r.region || '-', r.category, r.variety, r.spec || '-', r.channel || '-',
-            qty, pcs > 0 ? pcs : '-', parseFloat(r.unitPrice) || 0, amt,
-            r.verifyStatus || '待管理員驗收', r.payStatus || '未結算', r.receiptId || '-'
+            qty, pcs !== 0 ? pcs : '-', parseFloat(r.unitPrice) || 0, amt,
+            r.isReject ? rejExportTag(r) : (r.verifyStatus || '待管理員驗收'), r.payStatus || '未結算', r.receiptId || '-'
           ];
         }),
         ['數量金額總計', `共 ${records.length} 筆`, '', '', '', '', '', round1(grandCatties), grandPieces > 0 ? grandPieces : '-', '', Math.round(grandPay), `已結 $${Math.round(grandPaid).toLocaleString()}`, `未結 $${Math.round(grandUnpaid).toLocaleString()}`, '']
@@ -5499,7 +5825,7 @@
             const q = round1(parseFloat(it.catties) || 0);
             const a = Math.round(parseFloat(it.totalPrice) || 0);
             fCat += q; fAmt += a;
-            return [it.deliveryDate, `${it.category}－${it.variety}`, it.spec || '-', it.channel || '-', q, isTomatoCategory(it.category) ? formatSingleTomatoDetail(q) : '-', parseFloat(it.unitPrice) || 0, a, it.verifyStatus, it.payStatus];
+            return [it.deliveryDate, `${it.isReject ? '↩️ 退件：' : ''}${it.category}－${it.variety}`, it.spec || '-', it.channel || '-', q, it.isReject ? rejExportTag(it) : (isTomatoCategory(it.category) ? formatSingleTomatoDetail(q) : '-'), parseFloat(it.unitPrice) || 0, a, it.verifyStatus, it.payStatus];
           }),
           ['合計', `共 ${g.items.length} 筆`, '', '', round1(fCat), '', '', Math.round(fAmt), '', '']
         ];
@@ -5730,7 +6056,7 @@
           const bucket = normalizeRegionBucket(r.region);
           const al = bucket === '阿蓮' ? qty : 0;
           const mn = bucket === '美濃' ? qty : 0;
-          const pcs = isTom ? calcSingleTomatoPieces(qty) : 0;
+          const pcs = isTom ? calcSingleTomatoPieces(qty, r) : 0;
           sumAl += al; sumMn += mn; sumAll += qty; sumTomPcs += pcs;
           return [r.forecastDate, r.farmerName, r.category, cls, r.variety, r.spec || '-', al, mn, qty, isTom ? formatSingleTomatoDetail(qty) : '-', isTom ? pcs : '-'];
         });
@@ -5769,9 +6095,9 @@
             const bucket = normalizeRegionBucket(r.region);
             const al = bucket === '阿蓮' ? qty : 0;
             const mn = bucket === '美濃' ? qty : 0;
-            const pcs = isTom ? calcSingleTomatoPieces(qty) : 0;
+            const pcs = isTom ? calcSingleTomatoPieces(qty, r) : 0;
             cAl += al; cMn += mn; cAll += qty; cPcs += pcs;
-            allRows.push([chName, r.deliveryDate, r.farmerName, r.category, cls, r.variety, r.spec || '-', al, mn, qty, isTom ? formatSingleTomatoDetail(qty) : '-', isTom ? pcs : '-']);
+            allRows.push([chName, r.deliveryDate, r.farmerName, r.category, cls, r.variety, r.spec || '-', al, mn, qty, r.isReject ? rejExportTag(r) : (isTom ? formatSingleTomatoDetail(qty) : '-'), isTom ? pcs : '-']);
           });
           allRows.push([`【${chName} 小計】`, '', `共 ${recs.length} 筆`, '', '', '', '', round1(cAl), round1(cMn), round1(cAll), cPcs > 0 ? '逐筆進位小計' : '-', cPcs > 0 ? cPcs : '-']);
           grandAl += cAl; grandMn += cMn; grandAll += cAll; grandTomPcs += cPcs;
@@ -5796,7 +6122,7 @@
         if (bucket === '阿蓮') tMap[k].alian += qty;
         else if (bucket === '美濃') tMap[k].meinong += qty;
         tMap[k].total += qty;
-        tMap[k].pieces += calcSingleTomatoPieces(qty);
+        tMap[k].pieces += calcSingleTomatoPieces(qty, r);
       });
 
       const sheet2Header = ['小番茄分類', '規格', '阿蓮(斤)', '美濃(斤)', '合計總斤數(斤)', '計件數(逐筆進位加總)'];
@@ -6083,8 +6409,8 @@
     const RP_BATCH = 6;
     const rp = { rows: [], range: '', start: '', end: '', truncated: false, img: {}, sig: {}, failed: {}, token: 0, previewToken: 0 };
     const rpVal = id => document.getElementById(id).value;
-    const rpNum = n => (Math.round((parseFloat(n) || 0) * 10) / 10).toLocaleString();
-    const rpMoney = n => '$' + Math.round(parseFloat(n) || 0).toLocaleString();
+    const rpNum = n => { const v = Math.round((parseFloat(n) || 0) * 10) / 10; return (v < 0 ? '−' : '') + Math.abs(v).toLocaleString(); };
+    const rpMoney = n => { const v = Math.round(parseFloat(n) || 0); return (v < 0 ? '−$' : '$') + Math.abs(v).toLocaleString(); };
     const rpPaid = r => /已結算|已撥款/.test(r.settle || '');
     const rpVerified = r => r.status === '已驗收';
     const rpMode = () => (document.querySelector('#dirView8 .rp-mode.on') || {}).dataset.mode || 'sheet';
@@ -6166,8 +6492,8 @@
     function rpGroups(rows) {
       const map = new Map();
       rows.forEach(r => {
-        const key = r.sigId ? ['S', r.sigId, r.date, r.name].join('|') : ['R', r.date, r.receiptId, r.name].join('|');
-        if (!map.has(key)) map.set(key, { key: key, sigId: r.sigId, date: r.date, name: r.name, region: r.region, rows: [] });
+        const key = r.isReject ? ['J', r.date, r.receiptId, r.name].join('|') : r.sigId ? ['S', r.sigId, r.date, r.name].join('|') : ['R', r.date, r.receiptId, r.name].join('|');
+        if (!map.has(key)) map.set(key, { key: key, sigId: r.isReject ? '' : r.sigId, date: r.date, name: r.name, region: r.region, isReject: !!r.isReject, rows: [] });
         map.get(key).rows.push(r);
       });
       const list = [...map.values()];
@@ -6182,7 +6508,7 @@
       const farmers = new Set(rows.map(r => r.name)).size;
       const noSig = groups.filter(g => !g.sigId).length;
       let html = groups.length
-        ? `共 <b>${groups.length}</b> 張簽收單（${rows.length} 筆品項）、<b>${farmers}</b> 位農友`
+        ? `共 <b>${groups.filter(g => !g.isReject).length}</b> 張簽收單（${rows.filter(r => !r.isReject).length} 筆品項${rows.some(r => r.isReject) ? `、${rows.filter(r => r.isReject).length} 筆退件` : ''}）、<b>${farmers}</b> 位農友`
         : '這個條件沒有交貨紀錄';
       if (groups.length) html += `<br>驗收後總斤數 ${rpNum(rows.reduce((s, r) => s + (r.catties || 0), 0))} 斤，金額 ${rpMoney(rows.reduce((s, r) => s + (r.amount || 0), 0))}`;
       if (rpMode() === 'list' && farmers) html += `<br>簽收清冊約 ${farmers} 頁（每位農友一頁起）`;
@@ -6270,9 +6596,20 @@
       return '這筆沒有簽收圖檔';
     }
 
-    function rpItemName(r) { return `${r.category}－${r.variety}${r.spec ? `（${r.spec}）` : ''}`; }
+    function rpItemName(r) { return `${r.isReject ? '↩️ 退件：' : ''}${r.category}－${r.variety}${r.spec ? `（${r.spec}）` : ''}`; }
+    function rpRejConfirmText(r) {
+      const q = String(r.rejectConfirm || ''), st = rejState(q);
+      if (st === 'ok') return `✅ 農友已在 LINE 確認${q.replace('農友已確認', '').trim() ? '（' + q.replace('農友已確認', '').trim() + '）' : ''}`;
+      if (st === 'ask') return '❓ 農友有疑問，處理中';
+      if (st === 'done') return '✓ 疑問已處理，待農友確認';
+      return '⏳ 待農友在 LINE 確認';
+    }
+    function rpRejHtml(r) {
+      if (!r.isReject) return '';
+      return `<div class="rp-rej">原單 #${escapeHtml(r.rejectOf || '')}・原因：${escapeHtml(r.rejectReason || '')}・${escapeHtml(String(r.rejectAt || '').slice(0, 5))} 登記・${rpPaid(r) ? '已扣' : '結算時扣'}</div>`;
+    }
     function rpDeclared(r) { return r.unit && r.unit !== '斤' ? `${rpNum(r.declared)} ${r.unit}` : rpNum(r.declared); }
-    function rpIsDiff(r) { return (!r.unit || r.unit === '斤') && Math.abs((r.declared || 0) - (r.catties || 0)) > 0.05; }
+    function rpIsDiff(r) { return !r.isReject && (!r.unit || r.unit === '斤') && Math.abs((r.declared || 0) - (r.catties || 0)) > 0.05; }
 
     function rpStateText(rows) {
       const v = rows.filter(rpVerified).length, p = rows.filter(rpPaid).length;
@@ -6289,7 +6626,7 @@
       const settleNote = [...new Set(rows.filter(rpPaid).map(r => r.settle))].join('、');
       const verifiers = [...new Set(rows.map(r => r.verifiedBy).filter(Boolean))].join('、');
       const diff = rows.some(rpIsDiff);
-      const body = rows.map(r => `<tr><td>${escapeHtml(rpItemName(r))}</td><td${rpIsDiff(r) ? ' class="rp-diff"' : ''}>${escapeHtml(rpDeclared(r))}</td><td${rpIsDiff(r) ? ' class="rp-diff"' : ''}>${rpNum(r.catties)}</td><td>${rpMoney(r.price)}</td><td>${rpMoney(r.amount)}</td><td>${escapeHtml(r.channel || '—')}</td></tr>`).join('');
+      const body = rows.map(r => `<tr${r.isReject ? ' class="rp-rejrow"' : ''}><td>${escapeHtml(rpItemName(r))}${rpRejHtml(r)}</td><td${rpIsDiff(r) ? ' class="rp-diff"' : ''}>${escapeHtml(rpDeclared(r))}</td><td${rpIsDiff(r) ? ' class="rp-diff"' : ''}>${rpNum(r.catties)}</td><td>${rpMoney(r.price)}</td><td>${rpMoney(r.amount)}</td><td>${escapeHtml(r.channel || '—')}</td></tr>`).join('');
       return `<div class="rp-foot">
         <div class="rp-foot-t">合作社驗收結果<span>${escapeHtml(g.date)}　${escapeHtml(g.name)}${g.region ? `（${escapeHtml(g.region)}）` : ''}${ids ? `　回執 ${escapeHtml(ids)}` : ''}</span></div>
         <table class="rp-t"><thead><tr><th>品項／品種</th><th>申報</th><th>驗收(斤)</th><th>單價</th><th>金額</th><th>通路</th></tr></thead>
@@ -6308,7 +6645,7 @@
         <div class="rp-page-head"><b>然婕軒合作社｜交貨簽收單</b><span>列印日期 ${printed}　第 ${pi + 1} / ${pages.length} 頁</span></div>
         <div class="rp-grid">${pg.map(g => {
           const src = g.sigId ? rp.img[g.sigId] : '';
-          const pic = src ? `<img class="rp-img" src="${src}" alt="簽收單 ${escapeHtml(g.name)} ${escapeHtml(g.date)}">`
+          const pic = g.isReject ? `<div class="rp-noimg"><b>↩️ 退件單</b><span>${escapeHtml(g.rows.map(rpRejConfirmText).filter((v, i, a) => a.indexOf(v) === i).join('、'))}・原因寫在下面的品項欄</span></div>` : src ? `<img class="rp-img" src="${src}" alt="簽收單 ${escapeHtml(g.name)} ${escapeHtml(g.date)}">`
             : `<div class="rp-noimg"><b>${g.sigId ? '簽收圖讀取失敗，請關閉後再試一次' : '沒有手寫簽收圖'}</b><span>${escapeHtml(rpConfirmText(g))}</span></div>`;
           return `<div class="rp-cell">${pic}${rpFootHtml(g)}</div>`;
         }).join('')}</div></div>`).join('');
@@ -6334,18 +6671,18 @@
         const body = gs.map(g => g.rows.map((r, i) => {
           const span = g.rows.length;
           const sigSrc = g.sigId ? rp.sig[g.sigId] : '';
-          const sig = sigSrc ? `<img class="rp-sigimg" src="${sigSrc}" alt="${escapeHtml(name)} 簽名">`
+          const sig = g.isReject ? `<div class="rp-sigtxt">${escapeHtml(g.rows.map(rpRejConfirmText).filter((v, i, a) => a.indexOf(v) === i).join('、'))}</div>` : sigSrc ? `<img class="rp-sigimg" src="${sigSrc}" alt="${escapeHtml(name)} 簽名">`
             : `<div class="rp-sigtxt">${escapeHtml(g.sigId ? '簽名讀取失敗' : rpConfirmText(g))}</div>`;
           const head = i === 0 ? `<td rowspan="${span}">${escapeHtml(g.date)}</td><td rowspan="${span}">${escapeHtml([...new Set(g.rows.map(x => x.receiptId).filter(Boolean))].join('、'))}</td>` : '';
           const tail = i === 0 ? `<td rowspan="${span}">${sig}</td>` : '';
-          return `<tr>${head}<td>${escapeHtml(rpItemName(r))}</td><td class="n${rpIsDiff(r) ? ' rp-diff' : ''}">${escapeHtml(rpDeclared(r))}</td><td class="n${rpIsDiff(r) ? ' rp-diff' : ''}">${rpNum(r.catties)}</td><td class="n">${rpMoney(r.price)}</td><td class="n">${rpMoney(r.amount)}</td><td>${escapeHtml(r.channel || '—')}</td><td>${rpVerified(r) ? '已驗收' : '待驗收'}<br>${rpPaid(r) ? '已結算' : '未結算'}</td>${tail}</tr>`;
+          return `<tr${r.isReject ? ' class="rp-rejrow"' : ''}>${head}<td>${escapeHtml(rpItemName(r))}${rpRejHtml(r)}</td><td class="n${rpIsDiff(r) ? ' rp-diff' : ''}">${escapeHtml(rpDeclared(r))}</td><td class="n${rpIsDiff(r) ? ' rp-diff' : ''}">${rpNum(r.catties)}</td><td class="n">${rpMoney(r.price)}</td><td class="n">${rpMoney(r.amount)}</td><td>${escapeHtml(r.channel || '—')}</td><td>${rpVerified(r) ? '已驗收' : '待驗收'}<br>${rpPaid(r) ? '已結算' : '未結算'}</td>${tail}</tr>`;
         }).join('')).join('');
         return `<div class="rp-page rp-list">
           <div class="rp-list-title">然婕軒合作社｜交貨簽收清冊</div>
           <div class="rp-list-meta"><span>農友：<b>${escapeHtml(name)}</b></span><span>地區：${escapeHtml(region || '—')}</span><span>期間：${escapeHtml(rp.start)} ～ ${escapeHtml(rp.end)}</span><span>列印日期：${printed}</span></div>
           <table class="rp-lt"><thead><tr><th>交貨日期</th><th>回執</th><th>品項／品種</th><th>申報</th><th>驗收(斤)</th><th>單價</th><th>金額</th><th>通路</th><th>狀態</th><th>農友簽名</th></tr></thead>
           <tbody>${body}</tbody>
-          <tfoot><tr><td colspan="4">合計 ${gs.length} 張簽收單、${all.length} 筆品項</td><td class="n">${rpNum(tot)}</td><td></td><td class="n">${rpMoney(amt)}</td><td colspan="3">已結算 ${rpMoney(paid)}／未結算 ${rpMoney(amt - paid)}</td></tr></tfoot></table>
+          <tfoot><tr><td colspan="4">合計 ${gs.filter(g => !g.isReject).length} 張簽收單、${all.filter(r => !r.isReject).length} 筆品項${all.some(r => r.isReject) ? `、${all.filter(r => r.isReject).length} 筆退件` : ''}</td><td class="n">${rpNum(tot)}</td><td></td><td class="n">${rpMoney(amt)}</td><td colspan="3">已結算 ${rpMoney(paid)}／${amt - paid < 0 ? `待扣回 −${rpMoney(paid - amt)}` : `未結算 ${rpMoney(amt - paid)}`}</td></tr></tfoot></table>
           ${all.some(rpIsDiff) ? '<div class="rp-warn" style="margin-top:2mm; font-size:9pt;">紅字為驗收斤數與申報不同的品項，貨款以驗收斤數計算。</div>' : ''}
           <div class="rp-sign"><p>以上交貨明細經雙方核對無誤。</p><span>農友簽名：＿＿＿＿＿＿＿＿</span><span>合作社：＿＿＿＿＿＿＿＿</span><span>日期：＿＿＿＿＿＿</span></div>
         </div>`;
@@ -7223,7 +7560,7 @@
         const g = groups.get(key);
         const qty = parseFloat(r.catties) || 0;
         g.catties += qty;
-        if (isTomatoCategory(r.category)) g.pieces += calcSingleTomatoPieces(qty);
+        if (isTomatoCategory(r.category)) g.pieces += calcSingleTomatoPieces(qty, r);
         g.farmers.add(r.farmerName);
         g.recs.push({ rec: r, itemName: itemName });
       });
@@ -7350,7 +7687,87 @@
       document.getElementById('btnSubForecast').classList.toggle('active', sub === 'forecast');
     }
 
+    // ↩️ 結算時會扣的退件：不管選哪個月份，都固定顯示在看板最上面
+    function farmerRejQHtml(x) {
+      const q = String(x.question !== undefined ? x.question : (x.rejectQuestion || '')), st = rejState(q);
+      const paid = String(x.payStatus || '').includes('已結算') || String(x.payStatus || '').includes('已撥款');
+      if (st === 'ok') return `<small style="color:#166534;">✅ 你已確認這筆退件</small>`;
+      if (st === 'ask') return `<small style="color:#b91c1c;">❓ 你已經提出疑問，管理員會跟你聯絡</small>`;
+      return `${st === 'done' ? '<small>✓ 你的疑問管理員已處理，沒問題請按確認</small>' : '<small style="color:#b45309; font-weight:bold;">請確認這筆退件</small>'}
+        <div class="rej-act"><button type="button" class="ok" onclick="confirmRejectFarmer(${x.rowIndex}, this)">✅ 確認退件</button>${paid ? '' : `<button type="button" onclick="askRejectQuestion(${x.rowIndex})">有疑問</button>`}</div>`;
+    }
+    function confirmRejectFarmer(rowIndex, btn) {
+      const r = (allMyDeliveries || []).find(x => x.rowIndex === rowIndex);
+      const idToken = getValidIdToken();
+      if (!r || !idToken) return;
+      btn.disabled = true; btn.innerText = '送出中…';
+      fetch(GAS_API_URL, { method: 'POST', body: JSON.stringify({ action: 'confirmReject', idToken: idToken, rowIndex: rowIndex, receiptId: r.receiptId, catties: Math.abs(r.catties) }) })
+        .then(res => res.json()).then(data => {
+          if (handleAuthError(data)) return;
+          if (data.status !== 'success') { btn.disabled = false; btn.innerText = '✅ 確認退件'; showToast('⚠️ ' + (data.message || '確認失敗')); if (data.reload) loadInitData(); return; }
+          const v = '農友已確認';
+          r.rejectQuestion = v;
+          (allMyDeliveries || []).forEach(p => (p.rejects || []).forEach(x => { if (x.rowIndex === rowIndex) x.question = v; }));
+          renderFarmerDashboard();
+          showToast('✅ 已確認，謝謝！');
+        }).catch(() => { btn.disabled = false; btn.innerText = '✅ 確認退件'; showToast('⚠️ 網路不穩，請再試一次'); });
+    }
+    function renderFarmerRejectBanner() {
+      const el = document.getElementById('dashRejectBanner');
+      if (!el) return;
+      const paid = r => r.payStatus.includes('已結算') || r.payStatus.includes('已撥款');
+      const items = (allMyDeliveries || []).filter(r => r.isReject && !paid(r)).sort((a, b) => String(a.deliveryDate).localeCompare(String(b.deliveryDate)));
+      if (!items.length) { el.innerHTML = ''; return; }
+      const total = items.reduce((s2, r) => s2 + Math.abs(r.totalPrice), 0);
+      const needOk = (allMyDeliveries || []).filter(r => r.isReject && ['wait', 'done'].includes(rejState(r.rejectQuestion))).length;
+      el.innerHTML = `<div class="dash-rej-banner"><h4>↩️ 結算時會扣掉的退件 <b class="amt">−$${Math.round(total).toLocaleString()}</b></h4>${needOk ? `<div style="font-size:14px; color:#b45309; font-weight:bold;">有 ${needOk} 筆退件等你確認</div>` : ''}
+        ${items.map(r => `<div class="dash-rej-item">${escapeHtml(formatShortDate(r.deliveryDate))} 交的 ${escapeHtml(r.category)}－${escapeHtml(r.variety)}，退件 <b>${Math.abs(r.catties)} 斤</b>（${escapeHtml(r.rejectReason || '')}）<b style="float:right;">−$${Math.abs(Math.round(r.totalPrice)).toLocaleString()}</b><br>${farmerRejQHtml(r)}</div>`).join('')}
+      </div>`;
+    }
+    function askRejectQuestion(rowIndex) {
+      const r = (allMyDeliveries || []).find(x => x.rowIndex === rowIndex);
+      if (!r) return;
+      let m = document.getElementById('rejAskModal');
+      if (!m) {
+        m = document.createElement('div'); m.id = 'rejAskModal'; m.className = 'modal-backdrop';
+        m.innerHTML = `<div class="modal-box" role="dialog" aria-labelledby="rejAskTitle" style="max-width:420px;">
+            <h3 id="rejAskTitle" style="margin:0 0 6px; color:#92400e;">對這筆退件有疑問</h3>
+            <div id="rejAskInfo" style="font-size:15px; color:#334155; line-height:1.6;"></div>
+            <label for="rejAskText" style="display:block; margin-top:10px; font-weight:bold;">想跟管理員說什麼？</label>
+            <textarea id="rejAskText" maxlength="100" rows="3" style="width:100%; box-sizing:border-box; font-size:17px; border:2px solid #cbd5e1; border-radius:10px; padding:8px;" placeholder="例如：我交的時候沒有裂果"></textarea>
+            <div style="display:flex; gap:8px; margin-top:10px;">
+              <button type="button" id="rejAskSend" style="flex:2; min-height:52px; border:none; border-radius:12px; background:#b45309; color:#fff; font-size:17px; font-weight:bold;">送出給管理員</button>
+              <button type="button" onclick="document.getElementById('rejAskModal').style.display='none'" style="flex:1; min-height:52px; border:1px solid #cbd5e1; border-radius:12px; background:#fff; font-size:17px; font-weight:bold;">取消</button>
+            </div></div>`;
+        document.body.appendChild(m);
+      }
+      document.getElementById('rejAskInfo').innerText = `${formatShortDate(r.deliveryDate)} ${r.category}－${r.variety}，退件 ${Math.abs(r.catties)} 斤（${r.rejectReason || ''}）`;
+      document.getElementById('rejAskText').value = '';
+      const send = document.getElementById('rejAskSend');
+      send.onclick = () => {
+        const msg = document.getElementById('rejAskText').value.trim();
+        if (!msg) { showToast('⚠️ 請寫下你的疑問'); return; }
+        const idToken = getValidIdToken();
+        if (!idToken) return;
+        send.disabled = true; send.innerText = '送出中…';
+        fetch(GAS_API_URL, { method: 'POST', body: JSON.stringify({ action: 'askReject', idToken: idToken, rowIndex: r.rowIndex, receiptId: r.receiptId, message: msg }) })
+          .then(res => res.json()).then(data => {
+            send.disabled = false; send.innerText = '送出給管理員';
+            if (handleAuthError(data)) return;
+            if (data.status !== 'success') { showToast('⚠️ ' + (data.message || '送出失敗')); return; }
+            m.style.display = 'none';
+            r.rejectQuestion = '農友有疑問｜' + msg;
+            (allMyDeliveries || []).forEach(p => (p.rejects || []).forEach(x => { if (x.rowIndex === r.rowIndex) x.question = r.rejectQuestion; }));
+            renderFarmerDashboard();
+            showToast('✅ 已送出，管理員會跟你聯絡');
+          }).catch(() => { send.disabled = false; send.innerText = '送出給管理員'; showToast('⚠️ 網路不穩，請再試一次'); });
+      };
+      m.style.display = 'flex';
+      setTimeout(() => document.getElementById('rejAskText').focus(), 50);
+    }
+
     function renderFarmerDashboard() {
+      renderFarmerRejectBanner();
       const selMonth = document.getElementById('dashFilterMonth').value;
       const selCat = document.getElementById('dashFilterCat').value;
       const selPay = document.getElementById('dashFilterPay').value;
@@ -7383,11 +7800,14 @@
       const achieveRate = forecastCatties > 0 ? Math.round((totalCatties / forecastCatties) * 100) + '%' : '無同期預報';
 
       document.getElementById('kpiTotalCatties').innerText = `${Math.round(totalCatties * 10) / 10} 斤`;
-      document.getElementById('kpiDeliveryCount').innerText = `共 ${filteredDeliveries.length} 筆交貨`;
+      document.getElementById('kpiDeliveryCount').innerText = `共 ${filteredDeliveries.filter(r => !r.isReject).length} 筆交貨`;
       document.getElementById('kpiTotalAmount').innerText = `$${Math.round(totalAmount).toLocaleString()}`;
       document.getElementById('kpiAvgPrice').innerText = `平均單價 $${avgPrice}/斤`;
       document.getElementById('kpiPaidAmount').innerText = `$${Math.round(paidAmount).toLocaleString()}`;
       document.getElementById('kpiUnpaidAmount').innerText = `$${Math.round(unpaidAmount).toLocaleString()}`;
+      const pendingRej = filteredDeliveries.filter(r => r.isReject && !(r.payStatus.includes('已結算') || r.payStatus.includes('已撥款'))).reduce((s, r) => s + Math.abs(r.totalPrice), 0);
+      const unpaidSub = document.querySelector('#kpiUnpaidAmount + .kpi-sub');
+      if (unpaidSub) unpaidSub.innerText = pendingRej > 0 ? `已扣掉退件 $${Math.round(pendingRej).toLocaleString()}` : '待管理員驗收結算';
       document.getElementById('kpiForecastCatties').innerText = `${Math.round(forecastCatties * 10) / 10} 斤`;
       document.getElementById('kpiAchieveRate').innerText = achieveRate;
 
@@ -7395,8 +7815,19 @@
       if (filteredDeliveries.length === 0) {
         delContainer.innerHTML = '<p style="text-align:center; color:#777; padding:20px 0;">此篩選條件下尚無交貨紀錄</p>';
       } else {
-        delContainer.innerHTML = filteredDeliveries.map(r => {
+        const shownRows = new Set(filteredDeliveries.map(r => r.rowIndex));
+        delContainer.innerHTML = filteredDeliveries.filter(r => !(r.isReject && r.parentRow && shownRows.has(r.parentRow))).map(r => {
           const isPaid = r.payStatus.includes('已結算') || r.payStatus.includes('已撥款');
+          const rejStatus = x => (x.payStatus.includes('已結算') || x.payStatus.includes('已撥款')) ? '已在結算扣除' : (isPaid ? '下次結算扣除' : '這次結算一起扣');
+          if (r.isReject) return `
+            <div class="hist-item" style="background:#fffbeb; border-color:#fcd34d;">
+              <b>📅 ${escapeHtml(r.deliveryDate)} ｜ <span class="tag-deduct">↩️ 退件</span> ${escapeHtml(r.category)}－${escapeHtml(r.variety)}</b>
+              <div style="font-size:14px; color:#334155; margin-top:6px;">退件 <b>${Math.abs(r.catties)} 斤</b>（${escapeHtml(r.rejectReason || '')}）× $${r.unitPrice}</div>
+              <div style="display:flex; justify-content:space-between; margin-top:4px;"><span style="font-size:16px; color:#b45309; font-weight:bold;">扣款：−$${Math.abs(r.totalPrice).toLocaleString()} 元</span><span class="badge-wait">${rejStatus(r)}</span></div>
+              <div style="font-size:12px; color:#64748b; margin-top:4px;">原單 #${escapeHtml(r.rejectOf || '')}・${escapeHtml(r.rejectAt || '')} 登記</div>
+            </div>`;
+          const rejHtml = (r.rejects || []).map(x => `<div class="hist-rej">↩️ 退件 <b>−${x.catties} 斤</b>（${escapeHtml(x.reason || '')}）<b class="amt">−$${Math.round(x.totalPrice).toLocaleString()}</b><small>${escapeHtml(String(x.at || '').slice(0, 5))} 登記・${rejStatus(x)}</small>${farmerRejQHtml(x)}</div>`).join('');
+          const rejNet = (r.rejects || []).reduce((s2, x) => s2 + x.catties, 0);
           const sigLink = (r.signatureUrl && r.signatureUrl.startsWith('https://'))
             ? `<button type="button" class="proof-link" data-url="${escapeHtml(r.signatureUrl)}" data-title="✍️ 電子簽收單圖檔" onclick="openProtectedImage(this)">✍️ 電子簽收單圖檔</button>` : '';
           const photoLink = buildPhotoLinksHtml(r.photoUrl);
@@ -7412,6 +7843,7 @@
                 <span style="font-size:16px; color:#bf360c; font-weight:bold;">小計：$${r.totalPrice.toLocaleString()} 元</span>
                 <span class="${isPaid ? 'badge-paid' : 'badge-wait'}">${escapeHtml(r.payStatus)}</span>
               </div>
+              ${rejHtml ? rejHtml + `<div style="font-size:14px; color:#334155; margin-top:6px;">實收 <b>${Math.round((r.catties - rejNet) * 10) / 10} 斤</b>・扣掉退件後 <b>$${Math.round(r.totalPrice - (r.rejects || []).reduce((s2, x) => s2 + x.totalPrice, 0)).toLocaleString()}</b></div>` : ''}
               <div style="font-size:12px; color:#64748b; margin-top:4px;">回執 ${escapeHtml(r.receiptId)}</div>
               ${r.proxyBy ? `<div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:6px;"><span class="tag-proxy">管理員 ${escapeHtml(r.proxyBy)} 代為登記</span>${buildProxyTagHtml(r)}${canAnswerProxy(r) ? `<button type="button" class="flow-mini" style="width:100%; border-color:#166534; color:#166534;" data-receipt="${escapeHtml(r.receiptId)}" onclick="openProxyConfirm(this.getAttribute('data-receipt'))">查看並確認這張單</button>` : ''}</div>` : ''}
               ${(sigLink || photoLink) ? `<div class="proof-links">${sigLink}${photoLink}</div>` : ''}
