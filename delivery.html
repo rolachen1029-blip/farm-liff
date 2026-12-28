@@ -862,6 +862,123 @@
     }
 
 
+
+    /* ===== 🧾 農民收據（列印）===== */
+    .fr-coop { margin-top: 10px; background: #fff7ed; border: 1px solid #fdba74; border-radius: 10px; padding: 10px 12px; font-size: 14px; color: #7c2d12; line-height: 1.6; }
+    .fr-coop button { border: 1px solid #c2410c; color: #c2410c; background: #fff; border-radius: 8px; padding: 6px 10px; font-size: 13.5px; cursor: pointer; margin-top: 6px; }
+    .fr-b { display: flex; align-items: center; gap: 8px; padding: 10px 8px; border: 1px solid #e2e8f0; border-radius: 10px; margin-bottom: 6px; background: #fff; }
+    .fr-b b { font-size: 15.5px; } .fr-b small { display: block; font-size: 12.5px; color: #64748b; }
+    .fr-b button { flex: 0 0 auto; border: none; background: #7c2d12; color: #fff; border-radius: 8px; padding: 9px 14px; font-size: 14.5px; font-weight: bold; cursor: pointer; }
+    .fr-warn { background: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; border-radius: 10px; padding: 8px 12px; font-size: 14px; margin: 8px 0; line-height: 1.6; }
+    @page frA4 { size: A4 portrait; margin: 8mm 10mm; }
+    .fr-page { page: frA4; width: 190mm; box-sizing: border-box; background: #fff; color: #000; margin: 10px auto; padding: 2mm 0; box-shadow: 0 0 0 1px #cbd5e1; zoom: var(--frz, 1); font-family: "BiauKai", "DFKai-SB", "標楷體", "Noto Serif TC", "Noto Sans TC", serif; }
+    .fr-copy { height: 136mm; overflow: hidden; box-sizing: border-box; padding: 0 1mm; position: relative; }
+    .fr-cut { border-top: 1px dashed #64748b; margin: 1.5mm 0 3mm; position: relative; height: 0; }
+    .fr-cut span { position: absolute; left: 50%; top: -2.2mm; transform: translateX(-50%); background: #fff; padding: 0 3mm; font-size: 8pt; color: #64748b; font-family: sans-serif; }
+    .fr-title { text-align: center; font-size: 15.5pt; font-weight: bold; letter-spacing: 1px; margin: 0; }
+    .fr-copylbl { position: absolute; right: 1mm; top: 0; border: 1.2px solid #000; padding: 0.5mm 2mm; font-size: 10pt; font-weight: bold; }
+    .fr-no { position: absolute; right: 1mm; top: 7.5mm; font-size: 8pt; font-family: sans-serif; }
+    .fr-date { text-align: center; font-size: 10.5pt; margin: 0.6mm 0 1mm; letter-spacing: 1px; }
+    .fr-tb { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 10.5pt; margin-top: -1px; }
+    .fr-tb td, .fr-tb th { border: 1px solid #000; padding: 0.4mm 1.2mm; vertical-align: middle; font-weight: normal; }
+    .fr-tb .lbl { text-align: center; letter-spacing: 2px; white-space: nowrap; }
+    .fr-tb .coopname { font-size: 11.5pt; font-weight: bold; line-height: 1.2; }
+    .fr-tb .vert { text-align: center; width: 5%; line-height: 1.35; }
+    .fr-tb .num { text-align: right; font-family: "Noto Sans TC", sans-serif; }
+    .fr-tb .dec { text-align: center; font-size: 8.5pt; font-family: sans-serif; }
+    .fr-tb tr.it td { height: 7.4mm; }
+    .fr-tb .small { font-size: 8.5pt; line-height: 1.25; }
+    .fr-taxbox { display: flex; height: 6mm; margin: -0.6mm -1.2mm; }
+    .fr-taxbox span { flex: 1; border-left: 1px solid #000; display: flex; align-items: center; justify-content: center; font-size: 11pt; font-family: "Noto Sans TC", sans-serif; }
+    .fr-taxbox span:first-child { border-left: none; }
+    .fr-cap { display: flex; align-items: center; justify-content: space-around; font-size: 10.5pt; }
+    .fr-cap b { font-weight: bold; font-size: 12pt; min-width: 5mm; text-align: center; display: inline-block; }
+    .fr-big { font-size: 12.5pt; font-weight: bold; }
+    .fr-note { font-size: 8.8pt; line-height: 1.35; }
+    @media print {
+      body.fr-printing > *:not(#frPrintModal) { display: none !important; }
+      body.fr-printing.pc #tabDirector, body.fr-printing #pcSide { display: none !important; }
+      body.fr-printing { padding: 0 !important; background: #fff !important; }
+      body.fr-printing #frPrintModal { display: block !important; position: static !important; background: none !important; padding: 0 !important; inset: auto !important; }
+      body.fr-printing #frPrintModal .modal-box { max-width: none !important; width: auto !important; max-height: none !important; overflow: visible !important; box-shadow: none !important; border-radius: 0 !important; padding: 0 !important; }
+      body.fr-printing #frContent { overflow: visible !important; }
+      body.fr-printing .fr-page { zoom: 1 !important; box-shadow: none !important; margin: 0 !important; padding: 0 !important; break-after: page; }
+      body.fr-printing .fr-page:last-child { break-after: auto; }
+    }
+    /* ===== 🧾 農民收據資料 ===== */
+    .ri-label { display: block; font-size: 14px; font-weight: bold; color: #334155; margin: 12px 0 5px; }
+    .ri-input { width: 100%; box-sizing: border-box; padding: 12px; font-size: 17px; border: 1px solid #cbd5e1; border-radius: 10px; }
+    .ri-banner { background: #fff7ed; border: 2px solid #fb923c; border-radius: 12px; padding: 12px; margin-bottom: 12px; }
+    .ri-banner b { color: #9a3412; font-size: 16px; }
+    .ri-banner button { margin-top: 8px; width: 100%; padding: 12px; border: none; border-radius: 10px; background: #ea580c; color: #fff; font-size: 16px; font-weight: bold; cursor: pointer; }
+    .ri-ok { font-size: 13.5px; color: #475569; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; background: #f8fafc; border-radius: 10px; padding: 8px 12px; }
+    .ri-ok button { border: 1px solid #cbd5e1; background: #fff; border-radius: 8px; padding: 6px 10px; font-size: 13.5px; cursor: pointer; }
+    .ri-row { display: flex; align-items: center; gap: 8px; padding: 10px 8px; border: 1px solid #e2e8f0; border-radius: 10px; margin-bottom: 6px; background: #fff; }
+    .ri-row b { font-size: 15.5px; } .ri-row small { display: block; font-size: 12.5px; color: #64748b; }
+    .ri-row button { flex: 0 0 auto; border: 1px solid #1e40af; color: #1e40af; background: #fff; border-radius: 8px; padding: 7px 12px; font-size: 14px; cursor: pointer; }
+    /* ===== 💵 收支記帳 ===== */
+    #confirmModal { z-index: 10050; }
+    .lg-top { display: flex; gap: 8px; align-items: center; justify-content: center; margin: 4px 0 12px; }
+    .lg-top button { width: 46px; height: 46px; border-radius: 10px; border: 1px solid #cbd5e1; background: #fff; font-size: 18px; cursor: pointer; }
+    .lg-top input { font-size: 18px; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 10px; font-weight: bold; color: #1e293b; }
+    .lg-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .lg-kpi { border-radius: 12px; padding: 10px 8px; text-align: center; border: 1px solid; }
+    .lg-kpi small { display: block; font-size: 13px; color: #475569; }
+    .lg-kpi b { font-size: 19px; }
+    .lg-kpi.in { background: #f0fdf4; border-color: #86efac; } .lg-kpi.in b { color: #15803d; }
+    .lg-kpi.out { background: #fef2f2; border-color: #fca5a5; } .lg-kpi.out b { color: #b91c1c; }
+    .lg-kpi.bal { background: #f8fafc; border-color: #cbd5e1; } .lg-kpi.bal b { color: #1e293b; }
+    .lg-add { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .lg-add button { padding: 15px 8px; border: none; border-radius: 12px; color: #fff; font-size: 17px; font-weight: bold; cursor: pointer; }
+    .lg-btn-in { background: #15803d; } .lg-btn-out { background: #b91c1c; }
+    .lg-filter { display: flex; gap: 6px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
+    .lg-filter button { border: 1px solid #cbd5e1; background: #fff; border-radius: 20px; padding: 7px 14px; font-size: 14px; cursor: pointer; }
+    .lg-filter button.on { background: #1e293b; color: #fff; border-color: #1e293b; }
+    .lg-filter input { flex: 1; min-width: 140px; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 15px; }
+    .lg-day { display: flex; justify-content: space-between; font-size: 13.5px; color: #475569; font-weight: bold; padding: 10px 4px 4px; border-bottom: 1px solid #e2e8f0; }
+    .lg-row { display: flex; align-items: center; gap: 10px; padding: 11px 6px; border-bottom: 1px solid #f1f5f9; cursor: pointer; background: #fff; }
+    .lg-row:hover { background: #f8fafc; }
+    .lg-cat { flex: 0 0 auto; font-size: 13px; font-weight: bold; border-radius: 8px; padding: 4px 8px; }
+    .lg-cat.in { background: #dcfce7; color: #166534; } .lg-cat.out { background: #fee2e2; color: #991b1b; }
+    .lg-mid { flex: 1; min-width: 0; }
+    .lg-mid b { display: block; font-size: 15px; color: #1e293b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .lg-mid small { font-size: 12.5px; color: #64748b; }
+    .lg-amt { font-size: 17px; font-weight: bold; white-space: nowrap; }
+    .lg-amt.in { color: #15803d; } .lg-amt.out { color: #b91c1c; }
+    .lg-row.void { opacity: 0.55; } .lg-row.void .lg-amt, .lg-row.void .lg-mid b { text-decoration: line-through; }
+    .lg-void-tag { background: #64748b; color: #fff; border-radius: 6px; font-size: 11px; padding: 1px 6px; margin-left: 4px; }
+    .lg-empty { text-align: center; color: #94a3b8; padding: 30px 0; font-size: 15px; }
+    .lg-sum { margin-top: 14px; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px 12px; background: #fff; }
+    .lg-sum summary { font-weight: bold; cursor: pointer; font-size: 15px; }
+    .lg-sum table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 14px; }
+    .lg-sum td { padding: 6px 4px; border-bottom: 1px solid #f1f5f9; }
+    .lg-sum td:last-child { text-align: right; font-weight: bold; }
+    .lg-foot { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; align-items: center; }
+    .lg-foot select { padding: 11px; border-radius: 10px; border: 1px solid #cbd5e1; font-size: 15px; }
+    .lg-foot button { flex: 1; padding: 13px; border: none; border-radius: 10px; background: #1e40af; color: #fff; font-size: 16px; font-weight: bold; cursor: pointer; }
+    .lg-note { font-size: 12.5px; color: #64748b; margin-top: 10px; line-height: 1.6; }
+    #lgModal label { display: block; font-size: 14px; font-weight: bold; color: #334155; margin: 12px 0 5px; }
+    #lgModal input[type=text], #lgModal input[type=date], #lgModal input:not([type]) { width: 100%; box-sizing: border-box; padding: 11px; font-size: 16px; border: 1px solid #cbd5e1; border-radius: 10px; }
+    #lgModal .lg-amt-in { font-size: 24px !important; font-weight: bold; text-align: right; }
+    .lg-type { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .lg-type button { padding: 12px; font-size: 17px; font-weight: bold; border-radius: 10px; border: 2px solid #cbd5e1; background: #fff; color: #475569; cursor: pointer; }
+    .lg-type button.on[data-t="收入"] { background: #15803d; border-color: #15803d; color: #fff; }
+    .lg-type button.on[data-t="支出"] { background: #b91c1c; border-color: #b91c1c; color: #fff; }
+    .lg-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .lg-chips button { padding: 9px 13px; font-size: 15px; border-radius: 20px; border: 1px solid #cbd5e1; background: #fff; cursor: pointer; color: #334155; }
+    .lg-chips button.on { background: #1e293b; color: #fff; border-color: #1e293b; }
+    .lg-log { margin-top: 12px; background: #f8fafc; border-radius: 10px; padding: 8px 10px; font-size: 12.5px; color: #475569; white-space: pre-line; }
+    .lg-save { width: 100%; margin-top: 16px; padding: 15px; border: none; border-radius: 12px; background: #1e293b; color: #fff; font-size: 18px; font-weight: bold; cursor: pointer; }
+    .lg-void-btn { width: 100%; margin-top: 8px; padding: 11px; border: 1px solid #fca5a5; border-radius: 12px; background: #fff; color: #b91c1c; font-size: 15px; cursor: pointer; }
+    #lgPartiesModal label, #lgPartyModal label { display: block; font-size: 14px; font-weight: bold; color: #334155; margin: 12px 0 5px; }
+    #lgPartyModal input:not([type=checkbox]) { width: 100%; box-sizing: border-box; padding: 11px; font-size: 16px; border: 1px solid #cbd5e1; border-radius: 10px; }
+    .lgp-sec { font-size: 13px; font-weight: bold; color: #64748b; margin: 10px 0 4px; }
+    .lgp-row { display: flex; align-items: center; gap: 8px; padding: 10px 8px; border: 1px solid #e2e8f0; border-radius: 10px; margin-bottom: 6px; cursor: pointer; background: #fff; }
+    .lgp-row:hover { background: #f8fafc; }
+    .lgp-row b { font-size: 15.5px; } .lgp-row small { display: block; font-size: 12.5px; color: #64748b; }
+    .lgp-row.off { opacity: 0.5; }
+    body.pc #lgList { background: #fff; border-radius: 12px; border: 1px solid #e2e8f0; padding: 0 12px 6px; }
+
     /* ===== 🖨️ 小番茄收貨統計表 ===== */
     @page tsA4 { size: A4 portrait; margin: 7mm; }
     .ts-pp { page: tsA4; width: 196mm; box-sizing: border-box; padding: 3mm; margin: 0 auto 12px; background: #fff; color: #000; box-shadow: 0 0 0 1px #cbd5e1; font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif; zoom: var(--tsz, 1); }
@@ -1058,6 +1175,145 @@
 
   <!-- 🧮 配貨表列印預覽 -->
 
+
+  <div id="lgModal" class="modal-backdrop">
+    <div class="modal-box" style="max-width:480px;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <b id="lgMTitle" style="font-size:18px;">記一筆</b>
+        <button type="button" onclick="lgClose()" style="background:#e2e8f0; border:none; border-radius:8px; padding:8px 12px; font-size:15px; cursor:pointer;">✕ 關閉</button>
+      </div>
+      <div id="lgMId" style="font-size:12.5px; color:#64748b; margin-top:2px;"></div>
+      <label>收入還是支出？</label>
+      <div class="lg-type"><button type="button" data-t="收入" onclick="lgPickType('收入')">💰 收入</button><button type="button" data-t="支出" onclick="lgPickType('支出')">💸 支出</button></div>
+      <label for="lgDate">日期</label><input type="date" id="lgDate">
+      <label for="lgAmt">金額（元）</label><input id="lgAmt" class="lg-amt-in" inputmode="numeric" autocomplete="off" placeholder="0">
+      <label>科目</label><div id="lgCats" class="lg-chips"></div>
+      <label for="lgPartySel" id="lgPartyLabel">對象</label>
+      <div style="display:flex; gap:6px;"><select id="lgPartySel" style="flex:1; min-width:0; padding:11px; font-size:16px; border:1px solid #cbd5e1; border-radius:10px; background:#fff;"></select>
+        <button type="button" onclick="lgPartyNew(true)" style="flex:0 0 auto; border:1px solid #1e40af; color:#1e40af; background:#fff; border-radius:10px; padding:0 12px; font-size:15px; font-weight:bold; cursor:pointer;">＋ 新增</button></div>
+      <label for="lgMemo">摘要（寫清楚是什麼）</label><input id="lgMemo" maxlength="120" autocomplete="off" placeholder="例：紙箱 200 個、12 月電費">
+      <label>付款方式</label><div id="lgPays" class="lg-chips"></div>
+      <label>收據／發票照片（可以不拍）</label>
+      <input type="file" id="lgPhoto" accept="image/*" onchange="lgPhotoPick(this)" style="font-size:15px;">
+      <div id="lgPhotoWrap" style="display:none; margin-top:8px;"><img id="lgPhotoPrev" alt="憑證預覽" style="max-width:100%; max-height:180px; border-radius:8px; border:1px solid #e2e8f0;"><button type="button" onclick="lgPhotoClear()" style="margin-left:8px; border:none; background:#fee2e2; color:#991b1b; border-radius:8px; padding:6px 10px; cursor:pointer;">移除</button></div>
+      <div id="lgOldPhoto" style="margin-top:6px;"></div>
+      <div id="lgLog" class="lg-log" style="display:none;"></div>
+      <button type="button" id="lgSaveBtn" class="lg-save" onclick="lgSave()">💾 存檔</button>
+      <button type="button" id="lgVoidBtn" class="lg-void-btn" onclick="lgVoid()" style="display:none;">🚫 作廢這筆（不會刪除，會留紀錄）</button>
+    </div>
+  </div>
+  <div id="frListModal" class="modal-backdrop">
+    <div class="modal-box" style="max-width:640px;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <b style="font-size:18px;">🖨️ 農民收據</b>
+        <button type="button" onclick="document.getElementById('frListModal').style.display='none'" style="background:#e2e8f0; border:none; border-radius:8px; padding:8px 12px; font-size:15px; cursor:pointer;">✕ 關閉</button>
+      </div>
+      <div id="frCoopBox" class="fr-coop"></div>
+      <div class="lg-filter" style="margin:10px 0 8px;">
+        <button type="button" data-fm="N" class="on" onclick="frMode('N')">開新收據</button>
+        <button type="button" data-fm="O" onclick="frMode('O')">已開的收據（重印）</button>
+      </div>
+      <div id="frModeN">
+        <div style="display:grid; grid-template-columns:2fr 1fr 1fr; gap:6px;">
+          <div><label class="ri-label" for="frFarmer" style="margin-top:0;">農友</label><select id="frFarmer" class="ri-input" onchange="frSel.clear(); frDelivRender()"></select></div>
+          <div><label class="ri-label" for="frFrom" style="margin-top:0;">交貨日 從</label><input type="date" id="frFrom" class="ri-input" onchange="frDelivRender()" style="font-size:14px; padding:10px 6px;"></div>
+          <div><label class="ri-label" for="frTo" style="margin-top:0;">到</label><input type="date" id="frTo" class="ri-input" onchange="frDelivRender()" style="font-size:14px; padding:10px 6px;"></div>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin:10px 0 4px; font-size:13.5px; color:#475569;">
+          <span>勾選要開在同一張的交貨，或按「只開這筆」</span>
+          <button type="button" onclick="frSelectAll()" style="border:1px solid #cbd5e1; background:#fff; border-radius:8px; padding:6px 10px; font-size:13.5px; cursor:pointer;">全選未開的</button>
+        </div>
+        <div id="frDelivList"></div>
+        <button type="button" id="frMakeBtn" class="lg-save" onclick="frMakeSelected()" style="position:sticky; bottom:0;">請先勾選交貨</button>
+      </div>
+      <div id="frModeO" style="display:none;">
+        <input id="frOldSearch" placeholder="🔍 找收據編號、農友" oninput="frOldRender()" style="width:100%; box-sizing:border-box; padding:10px; font-size:15px; border:1px solid #cbd5e1; border-radius:10px; margin-bottom:8px;">
+        <div id="frOldList"><div class="lg-empty">讀取中...</div></div>
+      </div>
+    </div>
+  </div>
+  <div id="frPrintModal" class="modal-backdrop" style="z-index:10020;">
+    <div class="modal-box" style="max-width:860px;">
+      <div class="no-print" style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; border-bottom:1px solid #e2e8f0; padding-bottom:8px;">
+        <b style="color:#7c2d12; font-size:16px;">🧾 農民收據（A4 二聯）</b>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <label style="font-size:14px;">開立日期 <input type="date" id="frDate" onchange="frReload()" style="padding:7px; font-size:14px; border:1px solid #cbd5e1; border-radius:8px;"></label>
+          <button type="button" id="frPrintBtn" onclick="frPrint()" style="background:#7c2d12; color:#fff; border:none; border-radius:8px; padding:10px 16px; font-weight:bold; font-size:15px; cursor:pointer;">🖨️ 列印</button>
+          <button type="button" onclick="frClose()" style="background:#e2e8f0; color:#334155; border:none; border-radius:8px; padding:10px 14px; font-weight:bold; font-size:15px; cursor:pointer;">✕</button>
+        </div>
+      </div>
+      <div id="frWarn" class="no-print"></div>
+      <div id="frContent" style="overflow-x:auto;"></div>
+    </div>
+  </div>
+  <div id="rinfoModal" class="modal-backdrop" style="z-index:10030;">
+    <div class="modal-box" style="max-width:460px;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <b id="rinfoTitle" style="font-size:18px;">🧾 農民收據資料</b>
+        <button type="button" onclick="rinfoClose()" style="background:#e2e8f0; border:none; border-radius:8px; padding:8px 12px; font-size:15px; cursor:pointer;">✕</button>
+      </div>
+      <div id="rinfoWho" style="font-size:14px; color:#475569; margin-top:4px;"></div>
+      <div style="background:#eff6ff; border-radius:10px; padding:10px 12px; font-size:14px; color:#1e3a8a; line-height:1.6; margin-top:10px;">付貨款時要開「農民出售農產品收據」給會計師，收據上一定要有農友的<b>身分證字號和住址</b>。每位農友填一次就好，之後印收據會自動帶入。</div>
+      <label for="rinfoId" class="ri-label">身分證字號</label>
+      <input id="rinfoId" class="ri-input" maxlength="10" autocomplete="off" autocapitalize="characters" placeholder="例：A123456789" style="text-transform:uppercase; letter-spacing:1px;">
+      <div id="rinfoIdHint" style="font-size:13px; color:#64748b; margin-top:4px;"></div>
+      <label for="rinfoAddr" class="ri-label">住址（和身分證或戶籍一樣）</label>
+      <input id="rinfoAddr" class="ri-input" maxlength="100" autocomplete="off" placeholder="例：高雄市阿蓮區中正路 100 號">
+      <label for="rinfoPhone" class="ri-label">電話（可以不填）</label>
+      <input id="rinfoPhone" class="ri-input" maxlength="20" inputmode="tel" autocomplete="off">
+      <div style="margin-top:14px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:10px 12px; font-size:13px; color:#475569; line-height:1.6;">
+        <b>填之前請先跟農友說明</b><br>・用途：只用來開立農民出售農產品收據、記帳和報稅。<br>・誰看得到：合作社管理員和合作社的會計師。<br>・畫面上只顯示部分字號，完整字號只印在收據上。<br>・農友可以隨時要求修改，或請合作社停止使用。
+      </div>
+      <label style="display:flex; gap:8px; align-items:center; font-size:15px; margin-top:12px; cursor:pointer;"><input type="checkbox" id="rinfoConsent" style="width:22px; height:22px;"> 已向農友說明，農友同意</label>
+      <button type="button" id="rinfoSave" class="lg-save" onclick="rinfoSave()">💾 存檔</button>
+    </div>
+  </div>
+  <div id="rinfoAdminModal" class="modal-backdrop">
+    <div class="modal-box" style="max-width:560px;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <b style="font-size:18px;">🧾 農民收據資料</b>
+        <button type="button" onclick="document.getElementById('rinfoAdminModal').style.display='none'" style="background:#e2e8f0; border:none; border-radius:8px; padding:8px 12px; font-size:15px; cursor:pointer;">✕ 關閉</button>
+      </div>
+      <div id="rinfoAdminSum" style="margin:10px 0; font-size:15px;"></div>
+      <div class="lg-filter" style="margin-bottom:8px;">
+        <button type="button" data-rf="TODO" class="on" onclick="rinfoAdminFilter('TODO')">還沒填</button>
+        <button type="button" data-rf="ALL" onclick="rinfoAdminFilter('ALL')">全部</button>
+      </div>
+      <div id="rinfoAdminList"><div class="lg-empty">讀取中...</div></div>
+      <div class="lg-note">・由管理員幫農友填寫（農友不用自己填），會記錄是哪位管理員填的。<br>・字號只顯示前 3 碼和後 3 碼；完整字號只會印在農民收據上。</div>
+    </div>
+  </div>
+  <div id="lgPartiesModal" class="modal-backdrop">
+    <div class="modal-box" style="max-width:560px;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <b style="font-size:18px;">👥 客戶／廠商清單</b>
+        <button type="button" onclick="document.getElementById('lgPartiesModal').style.display='none'" style="background:#e2e8f0; border:none; border-radius:8px; padding:8px 12px; font-size:15px; cursor:pointer;">✕ 關閉</button>
+      </div>
+      <div style="display:flex; gap:6px; margin:12px 0 6px;">
+        <input id="lgPartySearch" placeholder="🔍 找名稱、統編、電話" oninput="lgPartiesRender()" style="flex:1; min-width:0; padding:10px; font-size:15px; border:1px solid #cbd5e1; border-radius:10px;">
+        <button type="button" onclick="lgPartyNew(false)" style="flex:0 0 auto; border:none; background:#1e40af; color:#fff; border-radius:10px; padding:0 14px; font-size:15px; font-weight:bold; cursor:pointer;">＋ 新增</button>
+      </div>
+      <label style="font-size:14px; color:#475569; display:flex; gap:6px; align-items:center; margin-bottom:6px;"><input type="checkbox" id="lgPartyShowOff" onchange="lgPartiesRender()"> 也顯示已停用的</label>
+      <div id="lgPartiesList"></div>
+      <div class="lg-note">・農友不用建在這裡，記「農友貨款」時會直接從綁定名冊選。<br>・不再往來的請改成「停用」，以前的帳不受影響。</div>
+    </div>
+  </div>
+  <div id="lgPartyModal" class="modal-backdrop" style="z-index:10030;">
+    <div class="modal-box" style="max-width:440px;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <b id="lgPTitle" style="font-size:18px;">新增客戶／廠商</b>
+        <button type="button" onclick="lgPartyClose()" style="background:#e2e8f0; border:none; border-radius:8px; padding:8px 12px; font-size:15px; cursor:pointer;">✕</button>
+      </div>
+      <label>類別</label><div id="lgPTypes" class="lg-chips"></div>
+      <label for="lgPName">名稱 <span style="color:#b91c1c;">*</span></label><input id="lgPName" maxlength="40" autocomplete="off" placeholder="例：大發紙器行">
+      <label for="lgPTax">統一編號（沒有可空白）</label><input id="lgPTax" inputmode="numeric" maxlength="8" autocomplete="off">
+      <label for="lgPContact">聯絡人</label><input id="lgPContact" maxlength="20" autocomplete="off">
+      <label for="lgPPhone">電話</label><input id="lgPPhone" inputmode="tel" maxlength="20" autocomplete="off">
+      <label for="lgPNote">備註</label><input id="lgPNote" maxlength="60" autocomplete="off">
+      <div id="lgPStatusWrap" style="display:none; margin-top:12px;"><label style="display:flex; gap:8px; align-items:center; font-size:15px;"><input type="checkbox" id="lgPOff" style="width:20px; height:20px;"> 停用（不再出現在記帳選單）</label></div>
+      <button type="button" id="lgPSave" class="lg-save" onclick="lgPartySave()">💾 存檔</button>
+    </div>
+  </div>
   <div id="tsPrintModal" class="modal-backdrop">
     <div class="modal-box" style="max-width:880px;">
       <div class="no-print" style="display:flex; justify-content:space-between; align-items:center; gap:8px; border-bottom:1px solid #e2e8f0; padding-bottom:8px; margin-bottom:10px; flex-wrap:wrap;">
@@ -1246,6 +1502,7 @@
       <div class="pc-sec">錢與報表</div>
       <button type="button" data-pc="1" onclick="pcGo(1)">📊 貨款結算・對帳單<span class="pc-cnt" id="pcCntPay"></span></button>
       <button type="button" data-pc="8" onclick="pcGo(8)">🖨️ 簽收單・清冊</button>
+      <button type="button" data-pc="10" onclick="pcGo(10)">💵 收支記帳</button>
       <div class="pc-sec">設定</div>
       <button type="button" data-pc="4" onclick="pcGo(4)">💰 單價與通路</button>
       <button type="button" data-pc="5" onclick="pcGo(5)">🗓️ 開放交貨日</button>
@@ -1562,6 +1819,7 @@
         <button type="button" class="func-tile" onclick="openAdminSubPage(7)">⚖️ 預報實交差異<span id="homeBadgeForecastDiff">預報與實交對照</span></button>
         <button type="button" class="func-tile" style="grid-column: span 2; border-color:#0f766e;" onclick="openAdminSubPage(9)">🧮 配貨小幫手<span>通路需求扣掉預報，算缺口、產生群組訊息</span></button>
         <button type="button" class="func-tile" style="grid-column: span 2; border-color:#1e40af;" onclick="openAdminSubPage(8)">🖨️ 列印簽收單<span>整張簽收單或簽收清冊，可存 PDF</span></button>
+        <button type="button" class="func-tile" style="grid-column: span 2; border-color:#15803d;" onclick="openAdminSubPage(10)">💵 收支記帳<span>記錄合作社的收入與支出，匯出給會計師</span></button>
         <button type="button" class="func-tile" style="grid-column: span 2;" onclick="openAdminSubPage(5)">🗓️ 開放交貨日<span id="homeBadgeOpenDates">未來 14 天逐天開關</span></button>
       </div>
     </div>
@@ -1602,6 +1860,8 @@
         </div>
       </div>
 
+      <button type="button" id="frListBtn" onclick="frListOpen()" style="width:100%; margin:0 0 8px; padding:13px; border:none; color:#fff; background:#7c2d12; border-radius:12px; font-size:16px; font-weight:bold; cursor:pointer;">🖨️ 農民收據（印給農友蓋章）</button>
+      <button type="button" id="rinfoAdminBtn" onclick="rinfoAdminOpen()" style="width:100%; margin:0 0 10px; padding:12px; border:1px solid #1e40af; color:#1e40af; background:#fff; border-radius:12px; font-size:15.5px; font-weight:bold; cursor:pointer;">🧾 農民收據資料（身分證、住址）</button>
       <div id="dirEarlierUnpaid" style="display:none;"></div>
       <div id="dirPendingDeduct"></div>
       <div id="dirFarmerSummaryList">⏳ 讀取中...</div>
@@ -1779,6 +2039,37 @@
     </div>
 
     <!-- 子分頁 9：🧮 配貨小幫手（看板版；不改農友的預報） -->
+
+    <div id="dirView10" style="display:none;">
+      <div class="lg-top">
+        <button type="button" onclick="lgShiftMonth(-1)" aria-label="上個月">◀</button>
+        <input type="month" id="lgMonth" onchange="lgLoad()" aria-label="月份">
+        <button type="button" onclick="lgShiftMonth(1)" aria-label="下個月">▶</button>
+      </div>
+      <div class="lg-kpis">
+        <div class="lg-kpi in"><small>本月收入</small><b id="lgIn">$0</b></div>
+        <div class="lg-kpi out"><small>本月支出</small><b id="lgOut">$0</b></div>
+        <div class="lg-kpi bal"><small>收入 − 支出</small><b id="lgBal">$0</b></div>
+      </div>
+      <div class="lg-add">
+        <button type="button" class="lg-btn-in" onclick="lgOpen('收入')">＋ 記一筆收入</button>
+        <button type="button" class="lg-btn-out" onclick="lgOpen('支出')">＋ 記一筆支出</button>
+      </div>
+      <button type="button" onclick="lgPartiesOpen()" style="width:100%; margin-bottom:12px; padding:12px; border:1px solid #1e40af; color:#1e40af; background:#fff; border-radius:12px; font-size:16px; font-weight:bold; cursor:pointer;">👥 客戶／廠商清單</button>
+      <div class="lg-filter">
+        <button type="button" data-f="ALL" class="on" onclick="lgSetFilter('ALL')">全部</button>
+        <button type="button" data-f="收入" onclick="lgSetFilter('收入')">收入</button>
+        <button type="button" data-f="支出" onclick="lgSetFilter('支出')">支出</button>
+        <input id="lgSearch" placeholder="🔍 找摘要、對象、科目" oninput="lgRender()">
+      </div>
+      <div id="lgList"><div class="lg-empty">讀取中...</div></div>
+      <details class="lg-sum" open><summary>📊 本月科目小計</summary><div id="lgSum"></div></details>
+      <div class="lg-foot">
+        <select id="lgExportRange" aria-label="匯出範圍"><option value="MONTH">這個月</option><option value="YEAR">今年整年</option></select>
+        <button type="button" onclick="lgExport(this)">📤 匯出 Excel 給會計師</button>
+      </div>
+      <div class="lg-note">・帳記錯了可以點開修改，系統會留下修改紀錄。<br>・不需要的帳請按「作廢」，不會真的刪掉，會計師和監事都查得到。<br>・憑證照片存在雲端硬碟「然婕軒合作社_財務貨款報表」資料夾，只有管理員看得到；要給會計師看，請把這個資料夾分享給會計師。</div>
+    </div>
     <div id="dirView9" style="display:none;">
       <div class="al-card">
         <div class="al-row">
@@ -2055,7 +2346,8 @@
       9: '配貨小幫手',
       5: '開放交貨日',
       6: '今日兩區總計',
-      7: '預報實交差異'
+      7: '預報實交差異',
+      10: '收支記帳'
     };
 
     let verifyFilter = 'WAIT';
@@ -2725,7 +3017,7 @@
       document.body.classList.remove('admin-sub');
       document.getElementById('adminHomeView').style.display = 'block';
       document.getElementById('adminSubPageHeader').style.display = 'none';
-      [1, 2, 3, 4, 5, 6, 7, 8, 9].forEach(i => {
+      [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].forEach(i => {
         const el = document.getElementById(`dirView${i}`);
         if (el) el.style.display = 'none';
       });
@@ -2743,13 +3035,14 @@
       document.getElementById('adminHomeView').style.display = 'none';
       document.getElementById('adminSubPageHeader').style.display = 'flex';
       document.getElementById('adminSubPageTitle').innerText = ADMIN_SUBPAGE_TITLES[num] || '管理功能';
-      [1, 2, 3, 4, 5, 6, 7, 8, 9].forEach(i => {
+      [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].forEach(i => {
         const el = document.getElementById(`dirView${i}`);
         if (el) el.style.display = (i === num) ? 'block' : 'none';
       });
       if (num === 7) renderDirectorForecastDiff();
       if (num === 8) rpInit();
       if (num === 9) alInit();
+      if (num === 10) lgInit();
       window.scrollTo(0, 0);
     }
 
@@ -3554,6 +3847,7 @@
           }
           loadDirectorData();
           loadInitData();
+          if (data.rowIndices && data.rowIndices.length) setTimeout(() => frOfferAfterSettle(data.rowIndices, farmerName), 1500);
         } else {
           showToast('結算失敗：' + (data.message || '未知錯誤'));
         }
@@ -5126,6 +5420,687 @@
       sel.value = [...sel.options].some(o => o.value === prev) ? prev : 'ALL';
     }
 
+
+
+    // ===== 🖨️ 農民收據（A4 二聯）=====
+    const fr = { coop: null, old: [], cur: null, data: null, editingCoop: false };
+    function frRoc(d) { const [y, m, dd] = d.split('-').map(Number); return { y: y - 1911, m, d: dd }; }
+    // 合計新台幣大寫：拾萬 萬 仟 佰 拾 元 角 分（每格都填，0 填「零」，防止被加字）
+    function frCapDigits(total) {
+      const D = '零壹貳參肆伍陸柒捌玖';
+      const cents = Math.round(Math.abs(total) * 100);
+      if (cents >= 100000000) return null;
+      const s = String(cents).padStart(8, '0');
+      return s.split('').map(ch => D[Number(ch)]);
+    }
+    function frCapText(total) {
+      const D = '零壹貳參肆伍陸柒捌玖', U = ['', '拾', '佰', '仟'];
+      const n = Math.round(total);
+      const four = x => { let out = '', zero = false; for (let i = 3; i >= 0; i--) { const d = Math.floor(x / Math.pow(10, i)) % 10; if (d) { if (zero) out += '零'; out += D[d] + U[i]; zero = false; } else if (out) zero = true; } return out; };
+      const yi = Math.floor(n / 1e8), wan = Math.floor(n / 1e4) % 1e4, rest = n % 1e4;
+      let t = (yi ? four(yi) + '億' : '') + (wan ? four(wan) + '萬' : (yi && rest ? '零' : '')) + (rest ? ((yi || wan) && rest < 1000 ? '零' : '') + four(rest) : '');
+      return (t || '零') + '元整';
+    }
+    function frMoney(n) { return Math.round(n).toLocaleString(); }
+    function frSplit(n) {
+      const v = Math.round(Math.abs(n) * 100), sign = n < 0 ? '−' : '';
+      const i = Math.floor(v / 100), dc = v % 100;
+      return [sign + i.toLocaleString(), dc ? String(dc).padStart(2, '0') : ''];
+    }
+    function frCopyHtml(d, items, total, label, part) {
+      const c = d.coop || {}, f = d.farmer || {};
+      const r = frRoc(d.date);
+      const tax = String(c.taxId || '').padEnd(8, ' ').slice(0, 8).split('');
+      const rows = items.slice();
+      while (rows.length < 5) rows.push(null);
+      const cap = frCapDigits(total);
+      const capCells = cap ? ['拾', '萬', '仟', '佰', '拾', '元', '角', '分'].map((u, i) => `<span><b>${cap[i]}</b>${u}</span>`).join('') : `<span class="fr-big">新臺幣 ${escapeHtml(frCapText(total))}</span>`;
+      return `<div class="fr-copy">
+        <div class="fr-no">收據編號：${escapeHtml(d.receiptNo || '（列印時給號）')}${part}</div>
+        <div class="fr-copylbl">${label}</div>
+        <div class="fr-title">農（漁、牧）民出售農（漁、牧）產品收據</div>
+        <div class="fr-date">中華民國　${r.y}　年　${r.m}　月　${r.d}　日</div>
+        <table class="fr-tb"><colgroup><col style="width:15%"><col style="width:35%"><col style="width:5%"><col style="width:45%"></colgroup>
+          <tr><td class="lbl">購貨商號名稱</td><td class="coopname">${escapeHtml(c.name || '')}</td><td class="vert" rowspan="2">住<br>址</td><td rowspan="2">${escapeHtml(c.address || '')}</td></tr>
+          <tr><td class="lbl">統一編號</td><td><div class="fr-taxbox">${tax.map(x => `<span>${escapeHtml(x.trim())}</span>`).join('')}</div></td></tr>
+        </table>
+        <table class="fr-tb"><colgroup><col style="width:25%"><col style="width:15%"><col style="width:11%"><col style="width:8.5%"><col style="width:3%"><col style="width:10%"><col style="width:3%"><col style="width:24.5%"></colgroup>
+          <tr><td class="lbl">品　　名</td><td class="lbl">規　格</td><td class="lbl">數　量</td><td class="lbl" colspan="2">單　價</td><td class="lbl" colspan="2">金　額</td><td class="lbl">備　　註</td></tr>
+          ${rows.map(it => {
+            if (!it) return '<tr class="it"><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>';
+            const p = frSplit(it.price), a = frSplit(it.amount);
+            return `<tr class="it"><td>${escapeHtml(it.name)}</td><td>${escapeHtml(it.spec || '')}</td><td class="num">${escapeHtml(String(it.qty))} ${escapeHtml(it.unit || '')}</td><td class="num">${p[0]}</td><td class="dec">${p[1]}</td><td class="num">${a[0]}</td><td class="dec">${a[1]}</td><td class="small">${escapeHtml(it.note || '')}</td></tr>`;
+          }).join('')}
+        </table>
+        <table class="fr-tb"><colgroup><col style="width:25%"><col style="width:75%"></colgroup>
+          <tr><td style="white-space:nowrap;">合計新台幣(中文大寫)：</td><td><div class="fr-cap">${capCells}</div></td></tr>
+        </table>
+        <table class="fr-tb"><colgroup><col style="width:25%"><col style="width:5%"><col style="width:40%"><col style="width:30%"></colgroup>
+          <tr><td class="small">農（漁、牧）民姓名<div class="fr-big" style="text-align:center; font-size:13pt;">${escapeHtml(f.name || '')}</div></td><td class="vert" rowspan="2">住<br>址</td><td rowspan="2">${escapeHtml(f.address || '')}</td><td class="lbl small">國民統一身分證編號</td></tr>
+          <tr><td style="height:15mm; text-align:right; vertical-align:bottom;">蓋章</td><td style="text-align:center; font-size:13pt; letter-spacing:2px; font-family:'Noto Sans TC',sans-serif;">${escapeHtml(f.idNo || '')}</td></tr>
+          <tr><td colspan="4" style="text-align:center;">本收據之農民身分確實無誤，若有不實者願依法受罰。</td></tr>
+        </table>
+        <table class="fr-tb"><colgroup><col style="width:15%"><col style="width:85%"></colgroup>
+          <tr><td class="lbl">附<br>註</td><td class="fr-note">依據財政部 68.11.2 台財稅第三七六六五號函：自 68 年 11 月 16 日起，凡農民出售其本身所生產、補獲或畜養之農林漁牧產品所出具之收據，一律免納印花稅，農民資格之鑑定標準，依農業發展條例第三條第三款及該條例施行細則第二條第一款規定係指直接操作或經營農業生產之自然人。</td></tr>
+        </table>
+      </div>`;
+    }
+    function frRender() {
+      const d = fr.data;
+      const box = document.getElementById('frContent');
+      if (!d) { box.innerHTML = ''; return; }
+      const chunks = [];
+      for (let i = 0; i < d.items.length; i += 5) chunks.push(d.items.slice(i, i + 5));
+      if (!chunks.length) chunks.push([]);
+      box.innerHTML = chunks.map((ch, i) => {
+        const sub = ch.reduce((a, b) => a + b.amount, 0);
+        const part = chunks.length > 1 ? `（共 ${chunks.length} 張之 ${i + 1}）` : '';
+        return `<div class="fr-page">${frCopyHtml(d, ch, sub, '第一聯：存根聯', part)}<div class="fr-cut"><span>✂ 沿虛線剪開</span></div>${frCopyHtml(d, ch, sub, '第二聯：收執聯', part)}</div>`;
+      }).join('');
+      const z = Math.min(1, Math.max(0.3, (box.clientWidth - 6) / (190 * 96 / 25.4)));
+      box.style.setProperty('--frz', String(z));
+      const w = [];
+      if (!d.coop || !d.coop.name) w.push('合作社資料還沒填（購貨商號名稱、統一編號、住址），請先到「🖨️ 農民收據」上方填寫。');
+      if (!d.farmer.idNo || !d.farmer.address) w.push(`${escapeHtml(d.farmer.name)} 還沒填身分證字號或住址：可以先印，請農友手寫補上；或到「🧾 農民收據資料」填好後再印。`);
+      if (d.total <= 0) w.push('這次的金額不是正數（退件比貨款多），不能開收據。');
+      if (d.items.length > 5) w.push(`品項超過 5 行，分成 ${chunks.length} 張，每張各自合計。`);
+      if (d.printCount) w.push(`這張已經印過 ${d.printCount} 次（${escapeHtml(d.receiptNo)}）；重印會沿用同一個收據編號和開立日期。`);
+      if ((d.rowIndices || []).length > (fr.cur.rowIndices || []).length && !d.receiptNo) w.push('這些交貨有退件，已自動一起扣掉。');
+      document.getElementById('frWarn').innerHTML = w.length ? `<div class="fr-warn">${w.map(x => '・' + x).join('<br>')}</div>` : '';
+      document.getElementById('frPrintBtn').disabled = d.total <= 0;
+    }
+    function frParams() {
+      const p = Object.assign({}, fr.cur);
+      const dt = document.getElementById('frDate').value;
+      if (dt) p.date = dt;
+      return p;
+    }
+    function frOpen(cur) {
+      fr.cur = cur; fr.data = null;
+      document.getElementById('frDate').value = '';
+      document.getElementById('frPrintModal').style.display = 'flex';
+      document.getElementById('frContent').innerHTML = '<div class="lg-empty">⏳ 產生收據中...</div>';
+      document.getElementById('frWarn').innerHTML = '';
+      frReload(true);
+    }
+    function frReload(first) {
+      const idToken = getValidIdToken();
+      if (!idToken) return;
+      fetchFromGas('getFarmerReceipt', idToken, first ? fr.cur : frParams()).then(r => r.json()).then(d => {
+        if (handleAuthError(d)) return;
+        if (d.status !== 'success') { document.getElementById('frContent').innerHTML = `<div class="lg-empty">⚠️ ${escapeHtml(d.message || '產生失敗')}</div>`; return; }
+        fr.data = d;
+        if (first) document.getElementById('frDate').value = d.date;
+        document.getElementById('frDate').disabled = !!d.receiptNo;
+        frRender();
+      }).catch(() => { document.getElementById('frContent').innerHTML = '<div class="lg-empty">⚠️ 連線失敗</div>'; });
+    }
+    function frClose() { document.body.classList.remove('fr-printing'); document.getElementById('frPrintModal').style.display = 'none'; }
+    function frPrint() {
+      const idToken = getValidIdToken();
+      if (!idToken || !fr.data) return;
+      const btn = document.getElementById('frPrintBtn'); btn.disabled = true; btn.textContent = '⏳ 準備中...';
+      fetch(GAS_API_URL, { method: 'POST', body: JSON.stringify(Object.assign({ action: 'markFarmerReceiptPrinted', idToken }, frParams())) })
+        .then(r => r.json()).then(d => {
+          btn.disabled = false; btn.textContent = '🖨️ 列印';
+          if (handleAuthError(d)) return;
+          if (d.status !== 'success') { showToast('⚠️ ' + (d.message || '無法列印')); return; }
+          fr.data = d; frRender();
+          (d.rowIndices || []).forEach(n => { const r = (directorData.deliveries || []).find(x => x.rowIndex === n); if (r) r.frNo = d.receiptNo; frSel.delete(n); });
+          if (document.getElementById('frListModal').style.display === 'flex') frDelivRender();
+          document.body.classList.add('fr-printing');
+          const done = () => { document.body.classList.remove('fr-printing'); window.removeEventListener('afterprint', done); };
+          window.addEventListener('afterprint', done);
+          setTimeout(() => window.print(), 50);
+          frListRefresh();
+        }).catch(() => { btn.disabled = false; btn.textContent = '🖨️ 列印'; showToast('⚠️ 連線失敗'); });
+    }
+    const frSel = new Set();
+    function frOfferAfterSettle(rowIndices, farmerName) {
+      const rows = (rowIndices || []).filter(n => { const r = (directorData.deliveries || []).find(x => x.rowIndex === n); return !r || !r.frNo; });
+      if (!rows.length) return;
+      openConfirmModal(`✅ 已結清 ${String(farmerName).split('@')[0]}。\n\n要現在開這次結算的「農民收據」給農友蓋章嗎？\n（也可以之後在「🖨️ 農民收據」挑交貨再開）`, () => frOpen({ rowIndices: rows }));
+    }
+    function frListOpen() {
+      document.getElementById('frListModal').style.display = 'flex';
+      const farmers = new Map();
+      (directorData.deliveries || []).forEach(r => { if (r.lineUserId && !r.isReject && !farmers.has(r.lineUserId)) farmers.set(r.lineUserId, r.farmerName); });
+      const sel = document.getElementById('frFarmer'), cur = sel.value;
+      sel.innerHTML = '<option value="">（請選農友）</option>' + [...farmers].sort((a, b) => String(a[1]).localeCompare(String(b[1]), 'zh-Hant')).map(([u, n]) => `<option value="${escapeHtml(u)}">${escapeHtml(String(n).split('@')[0])}</option>`).join('');
+      if (cur && farmers.has(cur)) sel.value = cur;
+      const t = getTaiwanToday();
+      if (!document.getElementById('frFrom').value) {
+        const d = new Date(t + 'T00:00:00+08:00'); d.setDate(d.getDate() - 30);
+        document.getElementById('frFrom').value = d.toISOString().slice(0, 10) > t ? t : new Date(d.getTime() + 288e5).toISOString().slice(0, 10);
+        document.getElementById('frTo').value = t;
+      }
+      frDelivRender();
+      frListRefresh();
+    }
+    function frMode(m) {
+      document.querySelectorAll('#frListModal [data-fm]').forEach(b => b.classList.toggle('on', b.dataset.fm === m));
+      document.getElementById('frModeN').style.display = m === 'N' ? 'block' : 'none';
+      document.getElementById('frModeO').style.display = m === 'O' ? 'block' : 'none';
+    }
+    function frDelivRows() {
+      const uid = document.getElementById('frFarmer').value;
+      const from = document.getElementById('frFrom').value, to = document.getElementById('frTo').value;
+      if (!uid) return [];
+      const all = directorData.deliveries || [];
+      // 退件：原單還沒開收據的會跟原單一起算；原單已開過收據的，單獨列出來當「退件扣回」
+      const orphanRej = r => r.isReject && !r.frNo && (() => { const pr = all.find(x => x.rowIndex === r.parentRow); return !pr || !!pr.frNo; })();
+      return all.filter(r => r.lineUserId === uid && ((!r.isReject && r.verifyStatus === '已驗收') || orphanRej(r)) && (!from || r.deliveryDate >= from) && (!to || r.deliveryDate <= to))
+        .sort((a, b) => a.deliveryDate < b.deliveryDate ? 1 : a.deliveryDate > b.deliveryDate ? -1 : b.rowIndex - a.rowIndex);
+    }
+    function frNet(r) { return r.isReject ? (r.totalPrice || 0) : (r.totalPrice || 0) + (r.rejects || []).filter(x => { const xr = (directorData.deliveries || []).find(y => y.rowIndex === x.rowIndex); return !xr || !xr.frNo || xr.frNo === r.frNo; }).reduce((a, x) => a + (x.totalPrice || 0), 0); }
+    function frDelivRender() {
+      const box = document.getElementById('frDelivList');
+      const uid = document.getElementById('frFarmer').value;
+      if (!uid) { box.innerHTML = '<div class="lg-empty">先選農友</div>'; frMakeBtnRender(); return; }
+      const rows = frDelivRows();
+      box.innerHTML = rows.length ? rows.map(r => {
+        const rej = (r.rejects || []).reduce((a, x) => a + Math.abs(x.catties || 0), 0);
+        const done = !!r.frNo;
+        return `<label class="fr-b" style="cursor:${done ? 'default' : 'pointer'}; ${done ? 'background:#f8fafc;' : ''}">
+          <input type="checkbox" ${done ? 'disabled' : ''} ${frSel.has(r.rowIndex) ? 'checked' : ''} onchange="frToggle(${r.rowIndex}, this.checked)" style="width:22px; height:22px; flex:0 0 auto;">
+          <div style="flex:1; min-width:0;"><b>${r.isReject ? '<span style="color:#b91c1c;">↩️ 退件扣回</span>　' : ''}${Number(r.deliveryDate.slice(5, 7))}/${Number(r.deliveryDate.slice(8))}　${escapeHtml(r.category)}－${escapeHtml(r.variety)}${r.spec ? `（${escapeHtml(r.spec)}）` : ''}</b>
+            <small>${r.catties} 斤${rej && !r.isReject ? `・退 ${rej} 斤` : ''}・${frNet(r) < 0 ? '−' : ''}$${Math.abs(Math.round(frNet(r))).toLocaleString()}${r.isReject ? `・原單 #${escapeHtml(String(r.rejectOf || ''))} 已開過收據，請和下一張一起開` : ''}・回執 #${escapeHtml(String(r.receiptId).replace(/^#/, ''))}${isPaidRecord(r) ? '・已結算' : '・未結算'}${done ? `・<span style="color:#15803d;">已開 ${escapeHtml(r.frNo)}</span>` : ''}</small></div>
+          ${done ? `<button type="button" onclick="event.preventDefault(); frOpen({ receiptNo: '${escapeHtml(r.frNo)}' })" style="background:#64748b;">重印</button>` : `<button type="button" onclick="event.preventDefault(); frOpen({ rowIndices: [${r.rowIndex}] })">只開這筆</button>`}
+        </label>`;
+      }).join('') : '<div class="lg-empty">這段日期沒有已驗收的交貨</div>';
+      frMakeBtnRender();
+    }
+    function frToggle(n, on) { if (on) frSel.add(n); else frSel.delete(n); frMakeBtnRender(); }
+    function frSelectAll() { frDelivRows().forEach(r => { if (!r.frNo) frSel.add(r.rowIndex); }); frDelivRender(); }
+    function frMakeBtnRender() {
+      const rows = (directorData.deliveries || []).filter(r => frSel.has(r.rowIndex));
+      const btn = document.getElementById('frMakeBtn');
+      btn.disabled = !rows.length;
+      btn.style.background = rows.length ? '#7c2d12' : '#94a3b8';
+      btn.textContent = rows.length ? `🧾 開收據：已選 ${rows.length} 筆　$${Math.round(rows.reduce((a, r) => a + frNet(r), 0)).toLocaleString()}` : '請先勾選交貨';
+    }
+    function frMakeSelected() { if (frSel.size) frOpen({ rowIndices: [...frSel] }); }
+    function frListRefresh() {
+      if (document.getElementById('frListModal').style.display !== 'flex') return;
+      const idToken = getValidIdToken();
+      if (!idToken) return;
+      fetchFromGas('listFarmerReceipts', idToken).then(r => r.json()).then(d => {
+        if (handleAuthError(d)) return;
+        if (d.status !== 'success') return;
+        fr.coop = d.coop; fr.old = d.receipts || [];
+        frCoopRender(); frOldRender();
+      }).catch(() => {});
+    }
+    function frOldRender() {
+      const q = (document.getElementById('frOldSearch').value || '').trim();
+      const list = (fr.old || []).filter(x => !q || `${x.no} ${x.name} ${x.receipts}`.includes(q));
+      document.getElementById('frOldList').innerHTML = list.length ? list.map(x => `<div class="fr-b"><div style="flex:1; min-width:0;"><b>${escapeHtml(x.name)}</b>　$${Math.round(x.total).toLocaleString()}
+        <small>${escapeHtml(x.no)}・開立 ${escapeHtml(x.date)}・已印 ${x.count} 次・回執 ${escapeHtml(x.receipts)}</small></div>
+        <button type="button" onclick="frOpen({ receiptNo: '${escapeHtml(x.no)}' })" style="background:#64748b;">重印</button></div>`).join('') : `<div class="lg-empty">${(fr.old || []).length ? '沒有符合的' : '還沒有開過收據'}</div>`;
+    }
+
+    function frCoopRender() {
+      const c = fr.coop || {};
+      const box = document.getElementById('frCoopBox');
+      if (fr.editingCoop) {
+        box.innerHTML = `<b>合作社資料（印在收據的「購貨商號」）</b>
+          <label class="ri-label">購貨商號名稱（合作社全名）</label><input id="frCName" class="ri-input" maxlength="60" value="${escapeHtml(c.name || '')}">
+          <label class="ri-label">統一編號</label><input id="frCTax" class="ri-input" maxlength="8" inputmode="numeric" value="${escapeHtml(c.taxId || '')}">
+          <label class="ri-label">住址</label><input id="frCAddr" class="ri-input" maxlength="100" value="${escapeHtml(c.address || '')}">
+          <button type="button" class="lg-save" style="margin-top:10px;" onclick="frCoopSave()">💾 存檔</button>`;
+        return;
+      }
+      box.innerHTML = c.name ? `購貨商號：<b>${escapeHtml(c.name)}</b><br>統一編號：${escapeHtml(c.taxId || '（未填）')}　住址：${escapeHtml(c.address || '（未填）')}<br><button type="button" onclick="fr.editingCoop=true; frCoopRender();">修改合作社資料</button>`
+        : `⚠️ 還沒填合作社資料（收據上的購貨商號名稱、統一編號、住址）。<br><button type="button" onclick="fr.editingCoop=true; frCoopRender();">現在填寫</button>`;
+    }
+    function frCoopSave() {
+      const name = document.getElementById('frCName').value.trim(), taxId = document.getElementById('frCTax').value.trim(), address = document.getElementById('frCAddr').value.trim();
+      if (!name) { showToast('⚠️ 請填合作社全名'); return; }
+      if (taxId && !/^\d{8}$/.test(taxId)) { showToast('⚠️ 統一編號要是 8 位數字'); return; }
+      const idToken = getValidIdToken();
+      if (!idToken) return;
+      fetch(GAS_API_URL, { method: 'POST', body: JSON.stringify({ action: 'saveCoopInfo', idToken, name, taxId, address }) }).then(r => r.json()).then(d => {
+        if (handleAuthError(d)) return;
+        if (d.status !== 'success') { showToast('⚠️ ' + (d.message || '存檔失敗')); return; }
+        fr.coop = d.coop; fr.editingCoop = false; frCoopRender(); showToast('✅ 已存好');
+      }).catch(() => showToast('⚠️ 連線失敗'));
+    }
+    // ===== 🧾 農民收據資料 =====
+    const ri = { mine: null, adminList: [], adminFilter: 'TODO', target: null, busy: false };
+    function rinfoOpen(target) {
+      ri.target = target;
+      if (!target) return;
+      const info = target;
+      document.getElementById('rinfoTitle').textContent = '🧾 填寫農民收據資料';
+      document.getElementById('rinfoWho').textContent = target ? `農友：${String(target.name).split('@')[0]}（會記錄是哪位管理員填的）` : '';
+      document.getElementById('rinfoId').value = '';
+      document.getElementById('rinfoIdHint').textContent = info.filled ? `已填：${info.idMasked}。不用改就空白，要改才重打。` : '';
+      document.getElementById('rinfoId').placeholder = info.filled ? '（不改請留空）' : '例：A123456789';
+      document.getElementById('rinfoAddr').value = info.address || '';
+      document.getElementById('rinfoPhone').value = info.phone || '';
+      document.getElementById('rinfoConsent').checked = false;
+      document.getElementById('rinfoModal').style.display = 'flex';
+    }
+    function rinfoClose() { document.getElementById('rinfoModal').style.display = 'none'; }
+    function rinfoIdOk(v) {
+      if (!/^[A-Z][1289]\d{8}$/.test(v)) return false;
+      const n = 'ABCDEFGHJKLMNPQRSTUVXYWZIO'.indexOf(v[0]) + 10;
+      let sum = Math.floor(n / 10) + (n % 10) * 9;
+      for (let i = 1; i < 9; i++) sum += Number(v[i]) * (9 - i);
+      return (sum + Number(v[9])) % 10 === 0;
+    }
+    function rinfoSave() {
+      if (ri.busy) return;
+      const info = ri.target || {};
+      const idNo = document.getElementById('rinfoId').value.trim().toUpperCase().replace(/\s/g, '');
+      const address = document.getElementById('rinfoAddr').value.trim();
+      const phone = document.getElementById('rinfoPhone').value.trim();
+      if (!idNo && !info.filled) { showToast('⚠️ 請填身分證字號'); return; }
+      if (idNo && !rinfoIdOk(idNo)) { showToast('⚠️ 身分證字號不正確，請再檢查一次'); return; }
+      if (address.length < 6) { showToast('⚠️ 請填完整住址'); return; }
+      if (!document.getElementById('rinfoConsent').checked) { showToast('⚠️ 請先向農友說明並勾選「農友同意」'); return; }
+      const idToken = getValidIdToken();
+      if (!idToken || !ri.target) return;
+      ri.busy = true;
+      const btn = document.getElementById('rinfoSave'); btn.disabled = true; btn.textContent = '⏳ 存檔中...';
+      const body = { action: 'saveReceiptInfo', idToken, farmerUserId: ri.target.userId, idNo, address, phone, consent: true };
+      fetch(GAS_API_URL, { method: 'POST', body: JSON.stringify(body) }).then(r => r.json()).then(d => {
+        ri.busy = false; btn.disabled = false; btn.textContent = '💾 存檔';
+        if (handleAuthError(d)) return;
+        if (d.status !== 'success') { showToast('⚠️ ' + (d.message || '存檔失敗')); return; }
+        rinfoClose();
+        document.getElementById('rinfoId').value = '';
+        Object.assign(ri.target, d.info);
+        showToast('✅ 已存好');
+        rinfoAdminRender();
+      }).catch(() => { ri.busy = false; btn.disabled = false; btn.textContent = '💾 存檔'; showToast('⚠️ 連線失敗，請再試一次'); });
+    }
+    function rinfoAdminOpen() {
+      document.getElementById('rinfoAdminModal').style.display = 'flex';
+      document.getElementById('rinfoAdminList').innerHTML = '<div class="lg-empty">⏳ 讀取中...</div>';
+      const idToken = getValidIdToken();
+      if (!idToken) return;
+      fetchFromGas('getReceiptInfoList', idToken).then(r => r.json()).then(d => {
+        if (handleAuthError(d)) return;
+        if (d.status !== 'success') { document.getElementById('rinfoAdminList').innerHTML = `<div class="lg-empty">⚠️ ${escapeHtml(d.message || '讀取失敗')}</div>`; return; }
+        ri.adminList = d.list || [];
+        rinfoAdminRender();
+      }).catch(() => { document.getElementById('rinfoAdminList').innerHTML = '<div class="lg-empty">⚠️ 連線失敗</div>'; });
+    }
+    function rinfoAdminFilter(f) {
+      ri.adminFilter = f;
+      document.querySelectorAll('#rinfoAdminModal [data-rf]').forEach(b => b.classList.toggle('on', b.dataset.rf === f));
+      rinfoAdminRender();
+    }
+    function rinfoAdminRender() {
+      const all = ri.adminList;
+      const todo = all.filter(x => !x.filled);
+      document.getElementById('rinfoAdminSum').innerHTML = `已填 <b style="color:#15803d;">${all.length - todo.length}</b> 位・還沒填 <b style="color:#b91c1c;">${todo.length}</b> 位`;
+      const list = ri.adminFilter === 'TODO' ? todo : all;
+      const box = document.getElementById('rinfoAdminList');
+      if (!list.length) { box.innerHTML = `<div class="lg-empty">${ri.adminFilter === 'TODO' ? '🎉 大家都填好了' : '沒有農友'}</div>`; return; }
+      box.innerHTML = list.map((x, i) => `<div class="ri-row"><div style="flex:1; min-width:0;"><b>${escapeHtml(String(x.name).split('@')[0])}</b>
+        <small>${escapeHtml(x.region || '')}${x.filled ? `・${escapeHtml(x.idMasked)}・${escapeHtml(x.by || '')}` : '・<span style="color:#b91c1c;">還沒填</span>'}</small></div>
+        <button type="button" onclick="rinfoOpen(ri.adminList.find(y => y.userId === '${escapeHtml(x.userId)}'))">${x.filled ? '修改' : '填寫'}</button></div>`).join('');
+    }
+
+    // ===== 💵 收支記帳 =====
+    const LG_CATS_DEFAULT = {
+      '收入': ['通路貨款', '補助款', '社員股金', '利息收入', '其他收入'],
+      '支出': ['農友貨款', '包材資材', '運費', '薪資', '水電電話', '租金', '設備維修', '文具雜支', '會議餐費', '其他支出']
+    };
+    const lg = { rows: [], cats: LG_CATS_DEFAULT, pays: ['現金', '轉帳', '支票', '其他'], parties: [], farmers: [], filter: 'ALL', edit: null, type: '支出', cat: '', pay: '', photo: '', busy: false, loadedMonth: '', partyEdit: null, partyType: '廠商', partyFromForm: false, keepPartyId: '' };
+    const lgMoney = n => (n < 0 ? '−$' : '$') + Math.abs(Math.round(n)).toLocaleString();
+    function lgMonthRange(m) {
+      const [y, mo] = m.split('-').map(Number);
+      const last = new Date(Date.UTC(y, mo, 0)).getUTCDate();
+      return { start: `${m}-01`, end: `${m}-${String(last).padStart(2, '0')}` };
+    }
+    function lgInit() {
+      const el = document.getElementById('lgMonth');
+      if (!el.value) el.value = getTaiwanToday().slice(0, 7);
+      lgLoad();
+    }
+    function lgShiftMonth(d) {
+      const el = document.getElementById('lgMonth');
+      const [y, m] = (el.value || getTaiwanToday().slice(0, 7)).split('-').map(Number);
+      const t = new Date(Date.UTC(y, m - 1 + d, 1));
+      el.value = `${t.getUTCFullYear()}-${String(t.getUTCMonth() + 1).padStart(2, '0')}`;
+      lgLoad();
+    }
+    function lgFetch(start, end) {
+      const idToken = getValidIdToken();
+      if (!idToken) return Promise.reject(new Error('未登入'));
+      return fetchFromGas('getLedger', idToken, { start, end }).then(r => r.json()).then(d => {
+        if (handleAuthError(d)) throw new Error('auth');
+        if (d.status !== 'success') throw new Error(d.message || '讀取失敗');
+        return d;
+      });
+    }
+    function lgLoad() {
+      const m = document.getElementById('lgMonth').value;
+      if (!m) return;
+      const { start, end } = lgMonthRange(m);
+      document.getElementById('lgList').innerHTML = '<div class="lg-empty">⏳ 讀取中...</div>';
+      lgFetch(start, end).then(d => {
+        if (document.getElementById('lgMonth').value !== m) return;
+        lg.rows = d.rows || []; lg.cats = d.categories || LG_CATS_DEFAULT; lg.pays = d.payMethods || lg.pays;
+        lg.parties = d.parties || []; lg.farmers = d.farmers || [];
+        lg.loadedMonth = m;
+        lgRender();
+        if (document.getElementById('lgPartiesModal').style.display === 'flex') lgPartiesRender();
+      }).catch(err => {
+        if (err.message === 'auth') return;
+        document.getElementById('lgList').innerHTML = `<div class="lg-empty">⚠️ ${escapeHtml(err.message)}，請按「🔄 同步」或稍後再試</div>`;
+      });
+    }
+    function lgSetFilter(f) {
+      lg.filter = f;
+      document.querySelectorAll('.lg-filter [data-f]').forEach(b => b.classList.toggle('on', b.dataset.f === f));
+      lgRender();
+    }
+    function lgTotals(rows) {
+      let inc = 0, out = 0;
+      rows.forEach(r => { if (r.status === '作廢') return; if (r.type === '收入') inc += r.amount; else out += r.amount; });
+      return { inc, out, bal: inc - out };
+    }
+    function lgRender() {
+      const t = lgTotals(lg.rows);
+      document.getElementById('lgIn').textContent = lgMoney(t.inc);
+      document.getElementById('lgOut').textContent = lgMoney(t.out);
+      document.getElementById('lgBal').textContent = lgMoney(t.bal);
+      const q = (document.getElementById('lgSearch').value || '').trim();
+      const rows = lg.rows.filter(r => (lg.filter === 'ALL' || r.type === lg.filter) && (!q || `${r.memo} ${r.party} ${r.category} ${r.id}`.includes(q)));
+      const box = document.getElementById('lgList');
+      if (!rows.length) {
+        box.innerHTML = `<div class="lg-empty">${lg.rows.length ? '沒有符合的帳' : '這個月還沒有記帳，按上面的按鈕記第一筆'}</div>`;
+      } else {
+        const wk = '日一二三四五六';
+        let html = '', day = '';
+        rows.forEach(r => {
+          if (r.date !== day) {
+            day = r.date;
+            const dt = lgTotals(rows.filter(x => x.date === day));
+            const w = wk[new Date(day + 'T00:00:00+08:00').getDay()];
+            html += `<div class="lg-day"><span>${Number(day.slice(5, 7))}/${Number(day.slice(8))}（${w}）</span><span>${dt.inc ? `收 ${lgMoney(dt.inc)}` : ''}${dt.inc && dt.out ? '　' : ''}${dt.out ? `支 ${lgMoney(dt.out)}` : ''}</span></div>`;
+          }
+          const io = r.type === '收入' ? 'in' : 'out';
+          const isVoid = r.status === '作廢';
+          const sub = [String(r.party || '').split('@')[0], r.payMethod, r.photo ? '📎 有憑證' : ''].filter(Boolean).join('・');
+          html += `<div class="lg-row${isVoid ? ' void' : ''}" role="button" tabindex="0" onclick="lgOpenEdit('${escapeHtml(r.id)}')" onkeydown="if(event.key==='Enter')lgOpenEdit('${escapeHtml(r.id)}')">
+            <span class="lg-cat ${io}">${escapeHtml(r.category)}</span>
+            <div class="lg-mid"><b>${escapeHtml(r.memo || r.party || r.category)}${isVoid ? '<span class="lg-void-tag">作廢</span>' : ''}</b><small>${escapeHtml(sub)}</small></div>
+            <span class="lg-amt ${io}">${r.type === '收入' ? '+' : '−'}$${Math.round(r.amount).toLocaleString()}</span></div>`;
+        });
+        box.innerHTML = html;
+      }
+      // 科目小計
+      const sum = {};
+      lg.rows.forEach(r => { if (r.status === '作廢') return; const k = r.type + '｜' + r.category; sum[k] = sum[k] || { n: 0, amt: 0, type: r.type, cat: r.category }; sum[k].n++; sum[k].amt += r.amount; });
+      const ks = Object.values(sum).sort((a, b) => (a.type === b.type ? b.amt - a.amt : (a.type === '收入' ? -1 : 1)));
+      document.getElementById('lgSum').innerHTML = ks.length ? `<table>${ks.map(k => `<tr><td><span class="lg-cat ${k.type === '收入' ? 'in' : 'out'}">${k.type}</span> ${escapeHtml(k.cat)}</td><td style="color:#64748b; text-align:right;">${k.n} 筆</td><td style="color:${k.type === '收入' ? '#15803d' : '#b91c1c'};">${lgMoney(k.amt)}</td></tr>`).join('')}</table>` : '<div style="color:#94a3b8; padding:6px 0;">還沒有資料</div>';
+    }
+    function lgChips(id, list, cur, fn) {
+      document.getElementById(id).innerHTML = list.map(x => `<button type="button" class="${x === cur ? 'on' : ''}" onclick="${fn}('${escapeHtml(x)}')">${escapeHtml(x)}</button>`).join('');
+    }
+    function lgPickType(t) {
+      lg.type = t;
+      if ((lg.cats[t] || []).indexOf(lg.cat) < 0) lg.cat = '';
+      document.querySelectorAll('.lg-type button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+      document.getElementById('lgPartyLabel').textContent = t === '收入' ? '對象（誰付的錢）' : '對象（付給誰）';
+      document.getElementById('lgMTitle').textContent = (lg.edit ? '修改' : '記一筆') + t;
+      lgChips('lgCats', lg.cats[t] || [], lg.cat, 'lgPickCat');
+      lgPartyOptions();
+    }
+    function lgPickCat(c) { lg.cat = c; lgChips('lgCats', lg.cats[lg.type] || [], c, 'lgPickCat'); lgPartyOptions(); }
+    // 對象選單：收入先列客戶、支出先列廠商；科目是「農友貨款」時先列農友
+    function lgPartyOptions(selectId) {
+      const sel = document.getElementById('lgPartySel');
+      const cur = selectId !== undefined ? selectId : sel.value;
+      const keep = lg.keepPartyId;
+      const act = p => p.status !== '停用' || p.id === keep || p.id === cur;
+      const grp = (label, list) => list.length ? `<optgroup label="${label}">${list.map(p => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)}${p.status === '停用' ? '（已停用）' : ''}</option>`).join('')}</optgroup>` : '';
+      const by = t => lg.parties.filter(p => p.type === t && act(p)).sort((a, b) => a.name.localeCompare(b.name, 'zh-Hant'));
+      const farmers = lg.farmers.filter(f => f.active || f.id === keep || f.id === cur).map(f => ({ id: f.id, name: f.name.split('@')[0], status: '啟用' }));
+      const groups = { '客戶': grp('客戶', by('客戶')), '廠商': grp('廠商', by('廠商')), '其他': grp('其他', by('其他')), '農友': grp('農友（綁定名冊）', farmers) };
+      const order = lg.cat === '農友貨款' ? ['農友', '廠商', '其他', '客戶'] : lg.type === '收入' ? ['客戶', '其他', '廠商', '農友'] : ['廠商', '其他', '農友', '客戶'];
+      sel.innerHTML = '<option value="">（不指定）</option>' + order.map(k => groups[k]).join('');
+      sel.value = cur && [...sel.options].some(o => o.value === cur) ? cur : '';
+    }
+    function lgPickPay(p) { lg.pay = p; lgChips('lgPays', lg.pays, p, 'lgPickPay'); }
+    function lgFill(r) {
+      lg.edit = r ? r.id : null;
+      lg.cat = r ? r.category : ''; lg.pay = r ? r.payMethod : '現金'; lg.photo = '';
+      document.getElementById('lgMId').textContent = r ? `編號 ${r.id}・${r.by} 於 ${r.at} 登記` : '';
+      document.getElementById('lgDate').value = r ? r.date : getTaiwanToday();
+      document.getElementById('lgAmt').value = r ? String(Math.round(r.amount)) : '';
+      lg.keepPartyId = r ? (r.partyId || '') : '';
+      lgPartyOptions(r ? (r.partyId || '') : '');
+      document.getElementById('lgMemo').value = r ? r.memo : '';
+      document.getElementById('lgPhoto').value = '';
+      document.getElementById('lgPhotoWrap').style.display = 'none';
+      document.getElementById('lgOldPhoto').innerHTML = r && r.photo ? `<button type="button" data-url="${escapeHtml(r.photo)}" data-title="🧾 ${escapeHtml(r.id)} 憑證" onclick="openProtectedImage(this)" style="border:1px solid #cbd5e1; background:#fff; border-radius:8px; padding:8px 12px; font-size:14px; cursor:pointer;">📎 看目前的憑證照片</button>` : '';
+      const log = document.getElementById('lgLog');
+      log.style.display = r && r.log ? 'block' : 'none';
+      log.textContent = r && r.log ? '修改紀錄：\n' + r.log : '';
+      const isVoid = r && r.status === '作廢';
+      document.getElementById('lgSaveBtn').style.display = isVoid ? 'none' : 'block';
+      document.getElementById('lgVoidBtn').style.display = r && !isVoid ? 'block' : 'none';
+      if (isVoid) { log.style.display = 'block'; log.textContent = '🚫 這筆已作廢，不能修改。\n' + (r.log || ''); }
+      lgChips('lgPays', lg.pays, lg.pay, 'lgPickPay');
+    }
+    function lgOpen(type) {
+      lgFill(null);
+      lgPickType(type);
+      document.getElementById('lgModal').style.display = 'flex';
+      setTimeout(() => document.getElementById('lgAmt').focus(), 50);
+    }
+    function lgOpenEdit(id) {
+      const r = lg.rows.find(x => x.id === id);
+      if (!r) return;
+      lgFill(r);
+      lgPickType(r.type);
+      document.getElementById('lgModal').style.display = 'flex';
+    }
+    function lgClose() { document.getElementById('lgModal').style.display = 'none'; lg.photo = ''; }
+    async function lgPhotoPick(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      try {
+        const canvas = await readPhotoToCanvas(file, 1400);
+        lg.photo = canvas.toDataURL('image/jpeg', 0.8);
+        document.getElementById('lgPhotoPrev').src = lg.photo;
+        document.getElementById('lgPhotoWrap').style.display = 'block';
+      } catch (e) {
+        lgPhotoClear();
+        alert(`⚠️ 這張照片讀不出來（${describePhotoFile(file)}），請改用截圖或重拍。`);
+      }
+    }
+    function lgPhotoClear() { lg.photo = ''; document.getElementById('lgPhoto').value = ''; document.getElementById('lgPhotoWrap').style.display = 'none'; }
+    function lgCollect() {
+      const amtTxt = String(document.getElementById('lgAmt').value || '').replace(/[,，\s$元]/g, '');
+      const amount = Number(amtTxt);
+      const date = document.getElementById('lgDate').value;
+      const memo = document.getElementById('lgMemo').value.trim();
+      if (!date) return { err: '請選日期' };
+      if (!amtTxt || !isFinite(amount) || amount <= 0 || Math.round(amount) !== amount) return { err: '金額請填大於 0 的整數' };
+      if (!lg.cat) return { err: '請選科目' };
+      if (/^其他/.test(lg.cat) && !memo) return { err: '科目選「其他」時，請在摘要寫明是什麼' };
+      if (!lg.pay) return { err: '請選付款方式' };
+      const sel = document.getElementById('lgPartySel');
+      const partyId = sel.value;
+      const party = partyId ? sel.options[sel.selectedIndex].text.replace('（已停用）', '') : '';
+      return { v: { date, type: lg.type, category: lg.cat, amount, partyId, party, memo, payMethod: lg.pay } };
+    }
+    function lgSave() {
+      if (lg.busy) return;
+      const c = lgCollect();
+      if (c.err) { showToast('⚠️ ' + c.err); return; }
+      const v = c.v;
+      const summary = `${v.type}　${v.category}　$${v.amount.toLocaleString()}`;
+      openConfirmModal(`${lg.edit ? '確定修改這筆？' : `確定記這筆${v.type}？`}\n\n${v.date}\n${summary}${v.memo ? '\n' + v.memo : ''}${v.party ? '\n對象：' + v.party : ''}`, () => lgSubmit(v));
+    }
+    function lgSubmit(v) {
+      const idToken = getValidIdToken();
+      if (!idToken) return;
+      lg.busy = true;
+      const btn = document.getElementById('lgSaveBtn');
+      btn.disabled = true; btn.textContent = '⏳ 存檔中...';
+      const payload = Object.assign({}, v, { idToken, photoBase64: lg.photo || '' });
+      delete payload.party;
+      const done = d => {
+        lg.busy = false; btn.disabled = false; btn.textContent = '💾 存檔';
+        if (handleAuthError(d)) return;
+        if (d && d.status === 'success') {
+          lgClose();
+          showToast(lg.edit ? '✅ 已修改' : `✅ 已記帳（${d.id || ''}）${d.photoSaved === false ? '，但照片沒存成功，可再點開補拍' : ''}`);
+          const m = v.date.slice(0, 7);
+          document.getElementById('lgMonth').value = m;
+          lgLoad();
+        } else if (d && d.status === 'duplicate_suspect') {
+          openConfirmModal('好像記過了：10 分鐘內已經記過一筆一模一樣的帳。\n確定還要再記一筆嗎？', () => { lg.busy = true; postSubmitOnce(Object.assign(payload, { action: 'addLedger', confirmDuplicate: true })).then(done).catch(() => done({ status: 'error', message: '連線失敗' })); });
+        } else {
+          showToast('⚠️ ' + ((d && d.message) || '存檔失敗，請再試一次'));
+        }
+      };
+      if (lg.edit) {
+        fetch(GAS_API_URL, { method: 'POST', body: JSON.stringify(Object.assign(payload, { action: 'updateLedger', id: lg.edit })) })
+          .then(r => r.json()).then(done).catch(() => done({ status: 'error', message: '連線失敗，請確認網路後再試' }));
+      } else {
+        postSubmitOnce(Object.assign(payload, { action: 'addLedger', submitToken: 'lg' + Date.now() + Math.random().toString(36).slice(2, 8) }))
+          .then(done).catch(() => done({ status: 'error', message: '連線失敗，請確認網路後再試' }));
+      }
+    }
+    function lgVoid() {
+      const id = lg.edit;
+      if (!id) return;
+      const reason = (prompt('請寫作廢原因（例：重複登記、金額記錯已重記）') || '').trim();
+      if (!reason) { showToast('沒有寫原因，所以沒有作廢'); return; }
+      const idToken = getValidIdToken();
+      if (!idToken) return;
+      fetch(GAS_API_URL, { method: 'POST', body: JSON.stringify({ action: 'voidLedger', idToken, id, reason }) })
+        .then(r => r.json()).then(d => {
+          if (handleAuthError(d)) return;
+          if (d.status === 'success') { lgClose(); showToast('✅ 已作廢（紀錄保留）'); lgLoad(); }
+          else showToast('⚠️ ' + (d.message || '作廢失敗'));
+        }).catch(() => showToast('⚠️ 連線失敗，請再試一次'));
+    }
+    // ---- 👥 客戶／廠商清單 ----
+    function lgPartiesOpen() {
+      document.getElementById('lgPartySearch').value = '';
+      document.getElementById('lgPartiesModal').style.display = 'flex';
+      lgPartiesRender();
+    }
+    function lgPartiesRender() {
+      const q = (document.getElementById('lgPartySearch').value || '').trim();
+      const showOff = document.getElementById('lgPartyShowOff').checked;
+      const list = lg.parties.filter(p => (showOff || p.status !== '停用') && (!q || `${p.name} ${p.taxId} ${p.phone} ${p.contact}`.includes(q)));
+      const box = document.getElementById('lgPartiesList');
+      if (!list.length) { box.innerHTML = `<div class="lg-empty">${lg.parties.length ? '沒有符合的' : '還沒有資料，按「＋ 新增」'}</div>`; return; }
+      box.innerHTML = ['客戶', '廠商', '其他'].map(t => {
+        const ps = list.filter(p => p.type === t).sort((a, b) => a.name.localeCompare(b.name, 'zh-Hant'));
+        if (!ps.length) return '';
+        return `<div class="lgp-sec">${t}（${ps.length}）</div>` + ps.map(p => `<div class="lgp-row${p.status === '停用' ? ' off' : ''}" role="button" tabindex="0" onclick="lgPartyEdit('${escapeHtml(p.id)}')">
+          <div style="flex:1; min-width:0;"><b>${escapeHtml(p.name)}</b>${p.status === '停用' ? '<span class="lg-void-tag">停用</span>' : ''}<small>${escapeHtml([p.taxId ? '統編 ' + p.taxId : '', p.contact, p.phone, p.note].filter(Boolean).join('・') || '　')}</small></div><span style="color:#94a3b8;">✏️</span></div>`).join('');
+      }).join('');
+    }
+    function lgPartyTypes() { lgChips('lgPTypes', ['客戶', '廠商', '其他'], lg.partyType, 'lgPartyPickType'); }
+    function lgPartyPickType(t) { lg.partyType = t; lgPartyTypes(); }
+    function lgPartyNew(fromForm) {
+      lg.partyEdit = null; lg.partyFromForm = !!fromForm;
+      lg.partyType = fromForm ? (lg.type === '收入' ? '客戶' : '廠商') : '廠商';
+      document.getElementById('lgPTitle').textContent = '新增客戶／廠商';
+      ['lgPName', 'lgPTax', 'lgPContact', 'lgPPhone', 'lgPNote'].forEach(i => document.getElementById(i).value = '');
+      document.getElementById('lgPStatusWrap').style.display = 'none';
+      document.getElementById('lgPOff').checked = false;
+      lgPartyTypes();
+      document.getElementById('lgPartyModal').style.display = 'flex';
+      setTimeout(() => document.getElementById('lgPName').focus(), 50);
+    }
+    function lgPartyEdit(id) {
+      const p = lg.parties.find(x => x.id === id);
+      if (!p) return;
+      lg.partyEdit = id; lg.partyFromForm = false; lg.partyType = p.type;
+      document.getElementById('lgPTitle').textContent = '修改：' + p.name;
+      document.getElementById('lgPName').value = p.name; document.getElementById('lgPTax').value = p.taxId;
+      document.getElementById('lgPContact').value = p.contact; document.getElementById('lgPPhone').value = p.phone; document.getElementById('lgPNote').value = p.note;
+      document.getElementById('lgPStatusWrap').style.display = 'block';
+      document.getElementById('lgPOff').checked = p.status === '停用';
+      lgPartyTypes();
+      document.getElementById('lgPartyModal').style.display = 'flex';
+    }
+    function lgPartyClose() { document.getElementById('lgPartyModal').style.display = 'none'; }
+    function lgPartySave() {
+      const name = document.getElementById('lgPName').value.trim();
+      const taxId = document.getElementById('lgPTax').value.trim();
+      if (!name) { showToast('⚠️ 請填名稱'); return; }
+      if (taxId && !/^\d{8}$/.test(taxId)) { showToast('⚠️ 統一編號要是 8 位數字'); return; }
+      const idToken = getValidIdToken();
+      if (!idToken) return;
+      const btn = document.getElementById('lgPSave');
+      btn.disabled = true; btn.textContent = '⏳ 存檔中...';
+      const body = { action: 'saveParty', idToken, id: lg.partyEdit || '', name, type: lg.partyType, taxId,
+        contact: document.getElementById('lgPContact').value.trim(), phone: document.getElementById('lgPPhone').value.trim(),
+        note: document.getElementById('lgPNote').value.trim(), status: document.getElementById('lgPOff').checked ? '停用' : '啟用' };
+      fetch(GAS_API_URL, { method: 'POST', body: JSON.stringify(body) }).then(r => r.json()).then(d => {
+        btn.disabled = false; btn.textContent = '💾 存檔';
+        if (handleAuthError(d)) return;
+        if (d.status !== 'success') { showToast('⚠️ ' + (d.message || '存檔失敗')); return; }
+        const p = lg.parties.find(x => x.id === d.id);
+        const rec = { id: d.id, name, type: body.type, taxId, contact: body.contact, phone: body.phone, note: body.note, status: body.status };
+        if (p) Object.assign(p, rec); else lg.parties.push(rec);
+        const wasEdit = !!lg.partyEdit;
+        lgPartyClose();
+        showToast(wasEdit ? '✅ 已修改' : `✅ 已新增「${name}」`);
+        if (lg.partyFromForm) lgPartyOptions(d.id); else lgPartyOptions();
+        lgPartiesRender();
+        lg.rows.forEach(r => { if (r.partyId === d.id) r.party = name; });
+        lgRender();
+      }).catch(() => { btn.disabled = false; btn.textContent = '💾 存檔'; showToast('⚠️ 連線失敗，請再試一次'); });
+    }
+
+    function lgExport(btn) {
+      const m = document.getElementById('lgMonth').value || getTaiwanToday().slice(0, 7);
+      const isYear = document.getElementById('lgExportRange').value === 'YEAR';
+      const range = isYear ? { start: `${m.slice(0, 4)}-01-01`, end: `${m.slice(0, 4)}-12-31` } : lgMonthRange(m);
+      const label = isYear ? `${m.slice(0, 4)}年` : `${m.slice(0, 4)}年${Number(m.slice(5))}月`;
+      if (typeof XLSX === 'undefined') { showToast('⚠️ Excel 元件沒載入，請重新整理再試'); return; }
+      const orig = btn.textContent; btn.disabled = true; btn.textContent = '⏳ 產生中...';
+      const finish = () => { btn.disabled = false; btn.textContent = orig; };
+      lgFetch(range.start, range.end).then(d => {
+        const rows = (d.rows || []).slice().sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : (a.id < b.id ? -1 : 1));
+        const t = lgTotals(rows);
+        const taxOf = {}; (d.parties || []).forEach(p => taxOf[p.id] = p.taxId || '');
+        const head = ['日期', '編號', '收支', '科目', '對象', '統一編號', '摘要', '收入', '支出', '付款方式', '憑證連結', '登記人', '登記時間', '狀態', '修改紀錄'];
+        // 作廢的不放金額，避免會計師加總欄位時算進去；原金額寫在摘要
+        const body = rows.map(r => { const v = r.status === '作廢';
+          return [r.date, r.id, r.type, r.category, String(r.party || '').split('@')[0], taxOf[r.partyId] || '', v ? `【作廢】${r.memo}（原金額 ${Math.round(r.amount).toLocaleString()}）` : r.memo,
+            !v && r.type === '收入' ? r.amount : '', !v && r.type === '支出' ? r.amount : '', r.payMethod, r.photo, r.by, r.at, r.status, r.log]; });
+        const sheet1 = [[`然婕軒合作社 收支明細（${label}）`], [], head, ...body, [], ['合計（不含作廢）', '', '', '', '', '', '', t.inc, t.out], ['收入 − 支出', '', '', '', '', '', '', t.bal]];
+        const sum = {};
+        rows.forEach(r => { if (r.status === '作廢') return; const k = r.type + '｜' + r.category; sum[k] = sum[k] || [r.type, r.category, 0, 0]; sum[k][2]++; sum[k][3] += r.amount; });
+        const sheet2 = [[`科目彙總（${label}，不含作廢）`], [], ['收支', '科目', '筆數', '金額'], ...Object.values(sum).sort((a, b) => a[0] === b[0] ? b[3] - a[3] : (a[0] === '收入' ? -1 : 1)), [], ['收入合計', '', '', t.inc], ['支出合計', '', '', t.out], ['收入 − 支出', '', '', t.bal]];
+        const wb = XLSX.utils.book_new();
+        const ws1 = XLSX.utils.aoa_to_sheet(sheet1); ws1['!cols'] = [12, 14, 6, 10, 14, 10, 28, 10, 10, 8, 30, 8, 16, 6, 30].map(w => ({ wch: w }));
+        const ws2 = XLSX.utils.aoa_to_sheet(sheet2); ws2['!cols'] = [8, 12, 6, 12].map(w => ({ wch: w }));
+        XLSX.utils.book_append_sheet(wb, ws1, '收支明細');
+        XLSX.utils.book_append_sheet(wb, ws2, '科目彙總');
+        const fileName = `然婕軒合作社_收支明細_${label}.xlsx`;
+        const inLine = (() => { try { return typeof liff !== 'undefined' && liff.isInClient && liff.isInClient(); } catch (e) { return false; } })();
+        if (!inLine) { try { XLSX.writeFile(wb, fileName); } catch (e) {} }
+        const idToken = getValidIdToken();
+        if (!idToken) { finish(); return; }
+        return fetch(GAS_API_URL, { method: 'POST', body: JSON.stringify({ action: 'saveChannelExcel', idToken, reportType: 'FINANCE', fileName, fileBase64: XLSX.write(wb, { bookType: 'xlsx', type: 'base64' }) }) })
+          .then(r => r.json()).then(s2 => {
+            finish();
+            if (handleAuthError(s2)) return;
+            if (s2.status === 'success') {
+              showToast(`✅ 已存到雲端硬碟「${s2.folderName || '財務貨款報表'}」${inLine ? '，正在開啟' : '，也已下載到這台電腦'}`);
+              if (inLine && s2.fileUrl) triggerExternalDownload(s2.fileUrl);
+            } else showToast('⚠️ ' + (s2.message || '雲端存檔失敗') + (inLine ? '' : '（檔案已下載到這台電腦）'));
+          });
+      }).catch(err => { finish(); if (err.message !== 'auth') showToast('⚠️ ' + err.message); });
+    }
 
     // ===== 🖨️ 小番茄收貨統計表（照紙本格式；件數＝每筆交貨扣掉退件後，20 斤 1 件進位）=====
     const TS_COLS = [
@@ -8560,6 +9535,10 @@
     }
 
     // ---------- 完成畫面 ----------
+    function flowTomatoPcsRow(items) {
+      const pcs = (items || []).reduce((t, it) => t + (isTomatoCategory(it.category) ? calcSingleTomatoPieces(it.qty) : 0), 0);
+      return pcs ? [['🍅 小番茄件數', `共 ${pcs} 件（20斤=1件）`]] : [];
+    }
     function showFlowDone(title, rows, receiptText, nextText) {
       document.getElementById('toastEl').style.display = 'none';
       document.getElementById('flowDoneTitle').innerText = title;
@@ -9649,7 +10628,7 @@
           document.getElementById('forecastNote').value = '';
           renderForecastFlow();
           loadInitData();
-          showFlowDone('預報完成', [['回執編號', `#${data.receiptId}`], ['預計交貨日', formatShortDate(forecastDate)], ['預估總量', `${totalKg} 斤`]],
+          showFlowDone('預報完成', [['回執編號', `#${data.receiptId}`], ['預計交貨日', formatShortDate(forecastDate)], ['預估總量', `${totalKg} 斤`]].concat(flowTomatoPcsRow(items)),
             `📅 交貨預報回執 #${data.receiptId}`, '數量有變動，可以在「下週預報」修改或取消。');
         } else {
           throw new Error(data.message || '預報失敗');
@@ -9757,7 +10736,7 @@
           signedContentKey = '';
           goDeliveryStep(1);
           loadInitData();
-          showFlowDone('交貨完成', [['回執編號', `#${data.receiptId}`], ['總斤數', `${totalKg} 斤`], ['預估貨款', `$${grandTotal.toLocaleString()}`]],
+          showFlowDone('交貨完成', [['回執編號', `#${data.receiptId}`], ['總斤數', `${totalKg} 斤`]].concat(flowTomatoPcsRow(items), [['預估貨款', `$${grandTotal.toLocaleString()}`]]),
             `🧾 交貨簽收回執 #${data.receiptId}`, '合作社驗收後，可以在「我的看板」查看。');
         } else {
           throw new Error(data.message || '交貨登記失敗');
