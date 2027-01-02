@@ -1820,7 +1820,7 @@
         <button type="button" class="func-tile" style="grid-column: span 2; border-color:#0f766e;" onclick="openAdminSubPage(9)">🧮 配貨小幫手<span>通路需求扣掉預報，算缺口、產生群組訊息</span></button>
         <button type="button" class="func-tile" style="grid-column: span 2; border-color:#1e40af;" onclick="openAdminSubPage(8)">🖨️ 列印簽收單<span>整張簽收單或簽收清冊，可存 PDF</span></button>
         <button type="button" class="func-tile" style="grid-column: span 2; border-color:#15803d;" onclick="openAdminSubPage(10)">💵 收支記帳<span>記錄合作社的收入與支出，匯出給會計師</span></button>
-        <button type="button" class="func-tile" style="grid-column: span 2;" onclick="openAdminSubPage(5)">🗓️ 開放交貨日<span id="homeBadgeOpenDates">未來 14 天逐天開關</span></button>
+        <button type="button" class="func-tile" style="grid-column: span 2;" onclick="openAdminSubPage(5)">🗓️ 開放交貨日<span id="homeBadgeOpenDates">自動開放前後 7 天</span></button>
       </div>
     </div>
 
@@ -1885,6 +1885,7 @@
         <input type="search" id="verifySearch" class="vf-search" placeholder="🔍 找農友名字或回執編號（會找全部的單）" oninput="openVerifyRow = null; renderDirectorVerifyList()">
         <div id="verifyChips" class="chip-row"></div>
       </div>
+      <div id="priceUpdatedLine" style="display:none; font-size:14px; color:#374151; background:#f9fafb; border:1px solid #e5e7eb; border-radius:8px; padding:7px 10px; margin-bottom:8px;"></div>
       <div id="dirJustVerified"></div>
       <div id="dirDupBanner" class="dup-alert-banner" style="display:none;"></div>
       <div id="dirVerifyList">⏳ 讀取中...</div>
@@ -1922,6 +1923,14 @@
         </div>
       </div>
 
+      <div style="background:#ecfdf5; border:1.5px solid #6ee7b7; border-radius:10px; padding:10px 12px; margin-bottom:10px;">
+        <div style="font-weight:bold; color:#065f46; font-size:15px;">💬 用文字更新小番茄價格</div>
+        <div style="font-size:13.5px; color:#065f46; margin:4px 0 8px; line-height:1.5;">
+          直接在 LINE 傳給合作社官方帳號，或貼在這裡都可以。例如：<b>1/1 玉女68 其他65 黃47 聖女25</b><br>
+          整篇社群記事本貼上也看得懂（會用每種最新的日期和價格）。
+        </div>
+        <button type="button" onclick="ptOpen()" style="width:100%; padding:11px; border:none; border-radius:8px; background:#059669; color:#fff; font-size:15.5px; font-weight:bold; cursor:pointer;">📋 貼上價格文字</button>
+      </div>
       <div id="dirTomatoGroupPanel"></div>
       <div id="dirPriceCatTabs" style="display:flex; gap:6px; overflow-x:auto; padding-bottom:6px; margin-bottom:8px;"></div>
       <div style="margin-bottom:10px;">
@@ -1976,8 +1985,10 @@
     <!-- 子分頁 5：🗓️ 未來 14 天一鍵開關開放交貨日 -->
     <div id="dirView5" style="display:none;">
       <div style="background:#e8f5e9; border:1.5px solid #81c784; border-radius:10px; padding:12px; margin-bottom:10px; font-size:14px; color:#1b5e20; line-height:1.5;">
-        <b>👆 點一下日期即可切換開放狀態</b><br>
-        綠色代表「開放農友預報與交貨」，灰色代表「關閉」；過期日期會自動隱藏。
+        <b>📅 系統會自動開放「前 7 天～後 7 天」，不用每天來開</b><br>
+        ・前 7 天給農友補登，後 7 天給農友預報和交貨。<br>
+        ・哪天不收貨（例如公休），點一下就能<b>關閉</b>那天；再點一下恢復。<br>
+        ・8 天以後的日期預設不開放，有需要可以點一下提早開放。
       </div>
       <div id="dirOpenDateGrid" class="date-toggle-grid"></div>
     </div>
@@ -2377,7 +2388,76 @@
       }
     }
 
+    // 💲 驗收畫面：目前價格是什麼時候更新的
+    function renderPriceUpdatedLine() {
+      const el = document.getElementById('priceUpdatedLine');
+      if (!el) return;
+      const t = directorData.priceUpdatedAt || '';
+      if (!t) { el.style.display = 'none'; return; }
+      const d = t.slice(0, 10), today = getTaiwanToday();
+      const days = Math.round((new Date(today) - new Date(d)) / 86400000);
+      const when = `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))} ${t.slice(11, 16)}`;
+      el.innerHTML = `💲 目前價格：<b>${escapeHtml(when)}</b> 更新${days === 0 ? '（今天）' : `（${days} 天前）`}　<a href="javascript:void(0)" onclick="openAdminSubPage(4)" style="color:#2563eb;">看價格</a>`;
+      el.style.display = 'block';
+    }
+
+    // 💬 貼上價格文字 → 預覽 → 確認
+    let ptState = null;
+    function ptOpen() {
+      ptState = null;
+      document.getElementById('ptText').value = '';
+      document.getElementById('ptResult').innerHTML = '';
+      document.getElementById('ptModal').style.display = 'flex';
+      setTimeout(() => document.getElementById('ptText').focus(), 50);
+    }
+    function ptClose() { document.getElementById('ptModal').style.display = 'none'; }
+    function ptPreview() {
+      const text = document.getElementById('ptText').value.trim();
+      if (!text) { showToast('請先貼上價格文字'); return; }
+      const idToken = getValidIdToken(); if (!idToken) return;
+      const box = document.getElementById('ptResult');
+      box.innerHTML = '⏳ 看一下…';
+      postAdmin({ action: 'pricePreviewText', idToken, text }).then(d => {
+        if (handleAuthError(d)) return;
+        if (d.status !== 'success') { box.innerHTML = `<div style="color:#b91c1c; font-weight:bold;">⚠️ ${escapeHtml(d.message || '看不懂')}</div>`; return; }
+        ptState = d;
+        const md = x => `${Number(x.slice(5, 7))}/${Number(x.slice(8, 10))}`;
+        const items = d.items.map(it => {
+          const same = Math.abs(it.price - it.old) < 0.001;
+          const far = it.old && Math.abs(it.price - it.old) / it.old > 0.3;
+          return `<div style="display:flex; justify-content:space-between; padding:6px 0; border-bottom:1px dashed #e5e7eb; font-size:15.5px;">
+            <span><b>${escapeHtml(it.group)}</b>　<small style="color:#6b7280;">${md(it.date)} 起</small></span>
+            <span>${it.old} → <b style="color:${same ? '#6b7280' : '#047857'};">${it.price}</b>${same ? '（沒變）' : ''}${far ? ' ⚠️' : ''}</span></div>`;
+        }).join('');
+        const rp = d.reprice || [];
+        const rpHtml = rp.length ? `<div style="margin-top:10px; background:#fffbeb; border:1px solid #fcd34d; border-radius:8px; padding:8px 10px; font-size:14px;">
+            <b style="color:#b45309;">⚠️ 生效日之後有 ${rp.length} 筆交貨還是舊價格（還沒結算）</b>，合計差 ${d.diff > 0 ? '+' : (d.diff < 0 ? '−' : '')}$${Math.abs(Math.round(d.diff)).toLocaleString()}
+            ${rp.slice(0, 12).map(x => `<div style="color:#374151;">・${md(x.date)} ${escapeHtml(x.name)} ${escapeHtml(x.variety)} ${x.catties} 斤　${x.oldPrice}→${x.newPrice}${x.verified ? '' : '（未驗收）'}</div>`).join('')}
+            ${rp.length > 12 ? `<div>…還有 ${rp.length - 12} 筆</div>` : ''}</div>` : '';
+        const skip = d.skippedReceipt ? `<div style="margin-top:6px; color:#b91c1c; font-size:13.5px;">另有 ${d.skippedReceipt} 筆已經印了農民收據，不會自動改，請手動處理。</div>` : '';
+        const far = d.items.some(it => it.old && Math.abs(it.price - it.old) / it.old > 0.3) ? '<div style="margin-top:6px; color:#b45309; font-size:13.5px;">⚠️ 有價格跟原本差很多，請再看一下有沒有打錯。</div>' : '';
+        const btn = (label, fix, bg) => `<button type="button" onclick="ptApply(${fix})" style="flex:1; padding:12px; border:none; border-radius:8px; background:${bg}; color:#fff; font-size:15px; font-weight:bold; cursor:pointer;">${label}</button>`;
+        const btns = d.changedCount === 0 ? '<div style="margin-top:10px; color:#6b7280;">價格都跟系統一樣，不用改。</div>'
+          : `<div style="display:flex; gap:8px; margin-top:12px;">${rp.length ? btn(`✅ 更新價格＋改正 ${rp.length} 筆`, true, '#059669') + btn('只更新價格', false, '#6b7280') : btn('✅ 確認更新', false, '#059669')}</div>`;
+        box.innerHTML = `<div style="margin-top:6px;">${items}</div>${far}${rpHtml}${skip}${btns}`;
+      }).catch(e => { box.innerHTML = '⚠️ ' + escapeHtml(e.message || e); });
+    }
+    function ptApply(fix) {
+      if (!ptState) return;
+      const idToken = getValidIdToken(); if (!idToken) return;
+      const box = document.getElementById('ptResult');
+      box.querySelectorAll('button').forEach(b => { b.disabled = true; });
+      postAdmin({ action: 'priceApplyProposal', idToken, id: ptState.id, fix: fix === true }).then(d => {
+        if (handleAuthError(d)) return;
+        if (d.status !== 'success') { showToast('⚠️ ' + (d.message || '更新失敗')); ptPreview(); return; }
+        ptClose();
+        showToast(`✅ 價格已更新${d.fixed ? `，改正 ${d.fixed} 筆交貨` : ''}`);
+        loadDirectorData(false);
+      }).catch(e => showToast('⚠️ ' + (e.message || e)));
+    }
+
     function openVerifyWith(filter) {
+      renderPriceUpdatedLine();
       verifyFilter = filter;
       const sb = document.getElementById('verifySearch'); if (sb) sb.value = '';
       renderDirectorVerifyList();
@@ -2565,6 +2645,8 @@
 
     function buildForecastDateSelectOptionsHtml(currentVal) {
       const active = openForecastDates || [];
+      // 沒選過時預設：今天（或之後第一個開放日），不要預設到過去的補登日
+      if (!currentVal) { const t = getTaiwanToday(); currentVal = active.find(d => d >= t) || ''; }
       if (active.length === 0 && !currentVal) {
         return '<option value="">⚠️ 目前尚未開放日期，請洽管理員</option>';
       }
@@ -2765,7 +2847,7 @@
       const selDel = document.getElementById('deliveryDate');
       if (selDel) {
         const todayStr = getTaiwanToday();
-        const prevDelVal = selDel.value || ((openForecastDates || []).includes(todayStr) ? todayStr : '');
+        const prevDelVal = selDel.value || ((openForecastDates || []).includes(todayStr) ? todayStr : ((openForecastDates || []).find(d => d >= todayStr) || ''));
         selDel.innerHTML = buildForecastDateSelectOptionsHtml(prevDelVal);
       }
       renderFlowDates();
@@ -3116,7 +3198,7 @@
       const foreCatties = activeFore.reduce((s, r) => s + (parseFloat(r.catties) || 0), 0) + (olderFore.catties || 0);
       setText('homeBadgeForecast', `累計 ${activeFore.length + (olderFore.count || 0)} 筆・${round1(foreCatties)} 斤`);
       setText('homeBadgePriceChan', `${channels.length} 通路・${prices.length} 品種`);
-      setText('homeBadgeOpenDates', `已開放 ${openDates.length} 天・逐天開關`);
+      setText('homeBadgeOpenDates', `自動開放前後 7 天・目前 ${openDates.length} 天可選`);
 
       const diffData = buildForecastDiffDataset();
       const isDiffToday = (diffData.start === today && diffData.end === today);
@@ -3461,9 +3543,11 @@
             loadedFrom: data.loadedFrom || '',
             olderCount: data.olderCount || 0,
             olderForecast: data.olderForecast || { count: 0, catties: 0 },
-            forecastDates: data.forecastDates || []
+            forecastDates: data.forecastDates || [],
+            priceUpdatedAt: data.priceUpdatedAt || ''
           };
           if (directorData.prices.length > 0) productPrices = directorData.prices;
+          try { renderPriceUpdatedLine(); } catch (e) {}
           openForecastDates = directorData.openDates || [];
           verifyDrafts = {};   // 列號可能已變動，清除舊的暫存修改
           openVerifyRow = (keepOpenRow && directorData.deliveries.some(r => r.rowIndex === keepOpenRow)) ? keepOpenRow : null;
@@ -8918,10 +9002,13 @@
       if (!grid) return;
       const openSet = new Set(directorData.openDates || openForecastDates || []);
       const week = ['日', '一', '二', '三', '四', '五', '六'];
-      const today = new Date();
+      const tp = getTaiwanToday().split('-').map(Number);
+      const today = new Date(tp[0], tp[1] - 1, tp[2]);
       let html = '';
 
-      for (let i = 0; i < 14; i++) {
+      for (let i = -7; i < 15; i++) {
+        if (i === 0) html += '<div style="grid-column:1 / -1; font-weight:bold; color:#1b5e20; margin-top:4px;">⬇️ 今天以後</div>';
+        if (i === 8) html += '<div style="grid-column:1 / -1; font-weight:bold; color:#6b7280; margin-top:4px;">⬇️ 8 天以後（預設不開放，需要可以先開）</div>';
         const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() + i);
         const yyyy = d.getFullYear();
         const mm = String(d.getMonth() + 1).padStart(2, '0');
@@ -8932,8 +9019,8 @@
 
         html += `
           <button type="button" class="date-toggle-btn ${isOpen ? 'open' : ''}" onclick="toggleOneOpenDate('${dateStr}', this)">
-            ${escapeHtml(label)}
-            <span class="date-toggle-status">${isOpen ? '✅ 已開放' : '⬜ 未開放'}</span>
+            ${i === 0 ? '今天 ' : ''}${escapeHtml(label)}
+            <span class="date-toggle-status">${isOpen ? '✅ 已開放' : (i >= -7 && i <= 7 ? '⛔ 已關閉' : '⬜ 未開放')}</span>
           </button>
         `;
       }
@@ -8964,7 +9051,7 @@
           renderFarmerForecastDateDropdown();
           renderDirectorForecastDateFilter();
           renderAdminHomeBadges();
-          showToast(data.isOpen ? `✅ 已開放 ${dateStr} 供農友預報與交貨` : `⬜ 已關閉 ${dateStr}`);
+          showToast(data.isOpen ? `✅ 已開放 ${dateStr} 供農友預報與交貨` : `⛔ 已關閉 ${dateStr}（農友不能選這天）`);
         } else {
           showToast('切換失敗：' + (data.message || '未知錯誤'));
         }
@@ -9241,7 +9328,7 @@
         const opts = [...sel.options].filter(o => o.value);
         document.getElementById(boxId).innerHTML = opts.length === 0
           ? '<div class="flow-hint" style="grid-column:1 / -1; color:#9a3412; font-weight:bold; font-size:16px;">⚠️ 目前尚未開放日期，請洽管理員</div>'
-          : opts.map(o => `<button type="button" class="pick-btn${o.value === sel.value ? ' on' : ''}" aria-pressed="${o.value === sel.value}" data-kind="${kind}" data-date="${escapeHtml(o.value)}" onclick="pickFlowDate(this)">${o.value === today ? '今天 ' : ''}${escapeHtml(formatShortDate(o.value))}</button>`).join('');
+          : opts.map(o => `<button type="button" class="pick-btn${o.value === sel.value ? ' on' : ''}" aria-pressed="${o.value === sel.value}" data-kind="${kind}" data-date="${escapeHtml(o.value)}" onclick="pickFlowDate(this)"${o.value < today ? ' style="color:#6b7280;"' : ''}>${o.value === today ? '今天 ' : ''}${escapeHtml(formatShortDate(o.value))}${o.value < today ? '<br><small>補登</small>' : ''}</button>`).join('');
       };
       document.getElementById('dlvDatePick').className = 'pick-grid';
       document.getElementById('dlvDatePick').style.gridTemplateColumns = '1fr 1fr';
@@ -10749,5 +10836,17 @@
       });
     }
   </script>
+<div id="ptModal" class="modal-overlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:10040; align-items:flex-start; justify-content:center; overflow:auto; padding:16px;" onclick="if(event.target===this)ptClose()">
+  <div style="background:#fff; border-radius:14px; width:100%; max-width:560px; padding:16px; margin-top:20px;">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <div style="font-size:18px; font-weight:bold; color:#065f46;">💬 貼上價格文字</div>
+      <button type="button" onclick="ptClose()" style="border:none; background:none; font-size:22px; cursor:pointer;" aria-label="關閉">✕</button>
+    </div>
+    <textarea id="ptText" rows="6" placeholder="例：1/1 玉女68 其他65 黃47 聖女25&#10;或把社群記事本整篇貼上" style="width:100%; margin-top:10px; font-size:16px; padding:10px; border:1.5px solid #6ee7b7; border-radius:8px; box-sizing:border-box;"></textarea>
+    <div style="font-size:13px; color:#6b7280; margin-top:4px;">「其他」＝蜜系（184、183、蜜緹、蜜2）；「黃」＝橙蜜、金瑩、麗金。沒寫日期就當今天。</div>
+    <button type="button" onclick="ptPreview()" style="width:100%; margin-top:10px; padding:12px; border:none; border-radius:8px; background:#2563eb; color:#fff; font-size:16px; font-weight:bold; cursor:pointer;">🔍 先看看會改什麼</button>
+    <div id="ptResult"></div>
+  </div>
+</div>
 </body>
 </html>
